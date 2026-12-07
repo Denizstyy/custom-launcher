@@ -1,0 +1,147 @@
+"""Yenilikler: her sürümün değişiklik listesi (Türkçe, İngilizce). TEK KAYNAK.
+
+Buradan beslenenler:
+- Uygulama içi "🎉 Yenilikler" penceresi (güncellemeden sonra bir kez kendiliğinden açılır, ⚙ menüsünde de var)
+- GitHub sürüm notları (scripts/release_notes.py → .github/workflows/release.yml)
+- README'lerdeki "Yenilikler" bölümü, AppStream metainfo ve winget ReleaseNotes (scripts/release_notes.py --check
+  bunların güncel olduğunu denetler; testler de çalıştırır)
+
+Yeni sürümde: __init__.py'deki __version__ ile aynı sürüm numaralı girdiyi listenin EN BAŞINA ekleyin.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Release:
+    version: str
+    date: str
+    title: tuple[str, str]
+    items: tuple[tuple[str, str], ...]
+
+
+RELEASES: tuple[Release, ...] = (
+    Release("1.9.0", "2026-12-07", ("macOS ve VR", "macOS and VR"), (
+        ("🍎 macOS desteği: kartlarda macOS profili, /Applications taraması (ikonlarla), macOS Steam ve Heroic, "
+         "/Volumes diskleri, Terminal, bildirimler, oturum açılışında başlatma",
+         "🍎 macOS support: a macOS profile on cards, /Applications scan (with icons), macOS Steam and Heroic, "
+         "/Volumes disks, Terminal, notifications, start at login"),
+        ("🍎 Apple Silicon için .dmg paketi; kurulum betiği (install.sh) macOS'ta da çalışır",
+         "🍎 A .dmg package for Apple Silicon; the install script (install.sh) works on macOS too"),
+        ("🥽 VR oyunları: VR oyunundan önce SteamVR, Monado, WiVRn, ALVR, Meta Quest Link veya Virtual Desktop "
+         "açılır ve hazır olması beklenir",
+         "🥽 VR games: SteamVR, Monado, WiVRn, ALVR, Meta Quest Link or Virtual Desktop starts and is awaited "
+         "before a VR game"),
+        ("🥽 VR başlığı algılama, Steam taramasında VR oyunlarını otomatik etiketleme, üst çubukta 🥽 menüsü ve "
+         "\"yalnızca VR oyunları\" süzgeci",
+         "🥽 VR headset detection, automatic VR tagging in the Steam scan, a 🥽 menu in the top bar and a "
+         "\"VR games only\" filter"),
+        ("⏻ Dual-boot otomatik algılama: tek işletim sistemli bilgisayarlarda ⏻ düğmesi gizlenir "
+         "(Ayarlar → Gelişmiş → Dual-boot)",
+         "⏻ Automatic dual-boot detection: the ⏻ button is hidden on single-OS computers "
+         "(Settings → Advanced → Dual-boot)"),
+        ("🎉 Bu \"Yenilikler\" penceresi: güncellemeden sonra bir kez açılır, ⚙ menüsünde de var",
+         "🎉 This \"What's new\" window: opens once after an update and lives in the ⚙ menu"),
+        ("Proje yeni GitHub hesabına taşındı: Denizstyy/custom-launcher; yeni sürümler otomatik yayınlanır",
+         "The project moved to a new GitHub account: Denizstyy/custom-launcher; new versions are published "
+         "automatically"),
+    )),
+    Release("1.8.0", "2026-12-06", ("Büyük ekran, servisler, eklentiler", "Big screen, services, plugins"), (
+        ("📺 Büyük ekran (TV) modu: tam ekran karolar, oyun kolu veya klavyeyle gezinme (F11, --bigscreen)",
+         "📺 Big screen (TV) mode: fullscreen tiles, navigate with a gamepad or keyboard (F11, --bigscreen)"),
+        ("🐳 Docker, Compose, systemd ve SSH kartları; durdurunca doğru komut çalışır",
+         "🐳 Docker, Compose, systemd and SSH cards; stopping runs the right command"),
+        ("Her komut kartı için terminalde aç seçeneği ve özel durdurma komutu",
+         "Open in terminal option and a custom stop command for every command card"),
+        ("Discord \"Oynuyor\" durumu (isteğe bağlı)", "Discord \"Playing\" status (optional)"),
+        ("🧩 Eklentiler (plugins/*.py) ve 10 hazır şablon", "🧩 Plugins (plugins/*.py) and 10 ready-made templates"),
+        ("Linux AppImage; uygulama içinden kendini günceller", "Linux AppImage that updates itself in the app"),
+    )),
+    Release("1.7.0", "2026-12-06", ("Bilgisayarı tamamen tara", "Full computer scan"), (
+        ("Linux: uygulama menüsü, Flatpak, Snap, AppImage, /opt, Wine önekleri ve bağlı Windows diski",
+         "Linux: app menu, Flatpak, Snap, AppImage, /opt, Wine prefixes and a mounted Windows disk"),
+        ("Windows: Başlat menüsü, Microsoft Store, kayıt defteri ve Program Files",
+         "Windows: Start menu, Microsoft Store, registry and Program Files"),
+        ("Aynı adlı Linux + Windows programları tek kartta iki profil olur",
+         "Linux + Windows programs with the same name become one card with two profiles"),
+    )),
+)
+
+
+def _key(version: str) -> tuple[int, ...]:
+    out = []
+    for part in version.lstrip("v").split("."):
+        digits = "".join(ch for ch in part if ch.isdigit())
+        out.append(int(digits or 0))
+    return tuple(out)
+
+
+def get(version: str) -> Release | None:
+    return next((r for r in RELEASES if r.version == version.lstrip("v")), None)
+
+
+def since(previous: str | None, current: str) -> list[Release]:
+    """`previous` (hariç) ile `current` (dahil) arasındaki sürümler, yeniden eskiye."""
+    lo = _key(previous) if previous else (-1,)
+    hi = _key(current)
+    return [r for r in RELEASES if lo < _key(r.version) <= hi]
+
+
+def text(item: tuple[str, str], lang: str) -> str:
+    return item[1] if lang == "en" else item[0]
+
+
+def markdown(version: str, lang: str | None = None) -> str:
+    """Sürüm notu (GitHub sürümü için). lang=None → Türkçe + İngilizce."""
+    rel = get(version)
+    if rel is None:
+        return ""
+    langs = [lang] if lang else ["tr", "en"]
+    parts: list[str] = []
+    for i, lg in enumerate(langs):
+        if i:
+            parts.append("\n---\n")
+        heading = "Yenilikler" if lg == "tr" else "What's new"
+        parts.append(f"## {heading} — v{rel.version}: {text(rel.title, lg)}\n")
+        parts.extend(f"- {text(it, lg)}" for it in rel.items)
+    return "\n".join(parts) + "\n"
+
+
+# --------------------------------------------------------------------------- #
+# Son görülen sürüm (uygulama içi pencere bir kez açılsın)
+# --------------------------------------------------------------------------- #
+def _state_file(data_dir: Path) -> Path:
+    return data_dir / "whatsnew.json"
+
+
+def last_seen(data_dir: Path) -> str | None:
+    try:
+        return json.loads(_state_file(data_dir).read_text(encoding="utf-8")).get("last_seen") or None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def mark_seen(data_dir: Path, version: str) -> None:
+    try:
+        data_dir.mkdir(parents=True, exist_ok=True)
+        _state_file(data_dir).write_text(json.dumps({"last_seen": version}), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def pending(data_dir: Path, current: str, first_run: bool) -> list[Release]:
+    """Gösterilecek sürümler. İlk kurulumda (ve sürüm zaten görüldüyse) boş; yalnızca kaydedilir."""
+    seen = last_seen(data_dir)
+    if seen is None:
+        if first_run:
+            mark_seen(data_dir, current)
+            return []
+        rel = get(current)  # bu özellikten önceki bir sürümden güncellendi: yalnızca son sürümü göster
+        return [rel] if rel else []
+    if seen == current:
+        return []
+    return since(seen, current)

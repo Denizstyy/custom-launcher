@@ -13,6 +13,17 @@ Her öğe için ayrı `linux` / `windows` / `macos` profili tanımlanır; açıl
 - **Çekirdek:** Yalnızca standart kütüphane. Config, süreç motoru ve CLI, PySide6 olmadan da çalışır.
 - **İki dil:** Türkçe ve İngilizce. Üst çubuktaki 🌐 butonundan, `--lang en` ile ya da `settings.json` → `"language"` ile değiştirilir.
 
+### Yenilikler (v1.9.0)
+- 🍎 macOS desteği: kartlarda macOS profili, /Applications taraması (ikonlarla), macOS Steam ve Heroic, /Volumes diskleri, Terminal, bildirimler, oturum açılışında başlatma
+- 🍎 Apple Silicon için .dmg paketi; kurulum betiği (install.sh) macOS'ta da çalışır
+- 🥽 VR oyunları: VR oyunundan önce SteamVR, Monado, WiVRn, ALVR, Meta Quest Link veya Virtual Desktop açılır ve hazır olması beklenir
+- 🥽 VR başlığı algılama, Steam taramasında VR oyunlarını otomatik etiketleme, üst çubukta 🥽 menüsü ve "yalnızca VR oyunları" süzgeci
+- ⏻ Dual-boot otomatik algılama: tek işletim sistemli bilgisayarlarda ⏻ düğmesi gizlenir (Ayarlar → Gelişmiş → Dual-boot)
+- 🎉 Bu "Yenilikler" penceresi: güncellemeden sonra bir kez açılır, ⚙ menüsünde de var
+- Proje yeni GitHub hesabına taşındı: Denizstyy/custom-launcher; yeni sürümler otomatik yayınlanır
+
+Tüm sürümler: [sürüm geçmişi](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). Uygulamada: ⚙ → 🎉 Yenilikler.
+
 ### Öne çıkanlar
 - **JSON yazmadan ekleme:** **＋** menüsünden form ile öğe ekleyin; kurulu programları (`.desktop`, flatpak, snap / Başlat menüsü) veya **Steam, Heroic, Lutris** oyunlarını tek tıkla içe aktarın. Diğer işletim sisteminin diskindeki oyunlar `${WIN_C}/…` yoluyla eklenir.
 - **Gerçek ikonlar ve Steam kapakları**, Windows'ta exe ikonları.

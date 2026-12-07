@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+PackageIdentifier: Denizsty.CustomLauncher
+PackageVersion: 1.9.0
+PackageLocale: en-US
+Publisher: Denizsty
+PublisherUrl: https://github.com/Denizstyy
+PublisherSupportUrl: https://github.com/Denizstyy/custom-launcher/issues
+PackageName: Custom Launcher
+PackageUrl: https://custom-launcher.vercel.app
+License: MIT
+LicenseUrl: https://github.com/Denizstyy/custom-launcher/blob/main/LICENSE
+ShortDescription: Card-based launcher for games, apps, servers and scripts on Windows, Linux and macOS
+Description: |-
+  Custom Launcher finds the programs and games on your computer (including a mounted Linux/Windows disk),
+  starts servers with health checks, starts the VR runtime before VR games, and has a big screen mode
+  for TVs and gamepads. Turkish and English.
+Moniker: custom-launcher
+Tags:
+  - launcher
+  - games
+  - dual-boot
+  - steam
+  - gamepad
+  - vr
+ReleaseNotesUrl: https://github.com/Denizstyy/custom-launcher/releases/tag/v1.9.0
+ReleaseNotes: |-
+  - 🍎 macOS support: a macOS profile on cards, /Applications scan (with icons), macOS Steam and Heroic, /Volumes disks, Terminal, notifications, start at login
+  - 🍎 A .dmg package for Apple Silicon; the install script (install.sh) works on macOS too
+  - 🥽 VR games: SteamVR, Monado, WiVRn, ALVR, Meta Quest Link or Virtual Desktop starts and is awaited before a VR game
+  - 🥽 VR headset detection, automatic VR tagging in the Steam scan, a 🥽 menu in the top bar and a 'VR games only' filter
+  - ⏻ Automatic dual-boot detection: the ⏻ button is hidden on single-OS computers (Settings → Advanced → Dual-boot)
+  - 🎉 This 'What's new' window: opens once after an update and lives in the ⚙ menu
+  - The project moved to a new GitHub account: Denizstyy/custom-launcher; new versions are published automatically
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

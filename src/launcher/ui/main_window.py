@@ -135,6 +135,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self.log_panel.filter_changed.connect(self._update_console)
         if not self.ctx.settings.setup_done:
             QTimer.singleShot(1800, self.open_setup_wizard)
+        QTimer.singleShot(2200, self._maybe_show_whatsnew)
 
         self._quitting = False
         self._relayout_timer = QTimer(self)
@@ -255,6 +256,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         cfg_menu.addSeparator()
         cfg_menu.addAction(T.OPEN_CONFIG_DIR, lambda: self._safe_open(str(self.ctx.config.config_dir)))
         cfg_menu.addSeparator()
+        cfg_menu.addAction(T.WN_MENU, self.show_whatsnew)
         cfg_menu.addAction(T.ST_MENU, self.show_stats)
         cfg_menu.addSeparator()
         cfg_menu.addAction(T.BK_MENU, self.show_backups)
@@ -757,6 +759,25 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
     # ================================================================== #
     # Aksiyonlar
     # ================================================================== #
+    # ------------------------------------------------------------------ #
+    # 🎉 Yenilikler
+    # ------------------------------------------------------------------ #
+    def _maybe_show_whatsnew(self) -> None:
+        from .. import __version__, whatsnew
+
+        releases = whatsnew.pending(self.ctx.data_dir, __version__, first_run=not self.ctx.settings.setup_done)
+        if releases:
+            self.show_whatsnew(releases)
+
+    def show_whatsnew(self, releases: list | None = None) -> None:
+        from .. import __version__, whatsnew
+        from .whatsnew_dialog import WhatsNewDialog
+
+        if not releases:
+            releases = list(whatsnew.RELEASES)
+        WhatsNewDialog(self, releases).exec()
+        whatsnew.mark_seen(self.ctx.data_dir, __version__)
+
     def request_start(self, item_id: str, force_preview: bool = False) -> None:
         item = self.ctx.items_by_id.get(item_id)
         if item is None:

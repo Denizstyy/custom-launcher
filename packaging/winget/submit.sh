@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # winget-pkgs'e yeni paket PR'ı açar. ÇALIŞTIRMADAN ÖNCE: bu, GitHub hesabınızda
 # microsoft/winget-pkgs'in bir fork'unu oluşturur ve herkese açık bir PR açar.
-#   bash packaging/winget/submit.sh 1.8.0
+#   bash packaging/winget/submit.sh 1.9.0
 set -euo pipefail
-VER="${1:?sürüm, ör. 1.8.0}"
+VER="${1:?sürüm, ör. 1.9.0}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$HERE/manifests/d/Denizsty/CustomLauncher/$VER"
 [[ -d "$SRC" ]] || { echo "Yok: $SRC" >&2; exit 1; }

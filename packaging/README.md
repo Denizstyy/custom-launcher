@@ -7,7 +7,7 @@
 | macOS .app + .dmg (Apple Silicon) | `custom-launcher.spec`, `macos/build-dmg.sh` | GitHub Actions, her `v*` etiketinde | Otomatik (imzasız, notarize edilmemiş) |
 | AUR | `aur/PKGBUILD` | Elle gönderilir | Hazır, gönderilmedi |
 | Flatpak / Flathub | `flatpak/io.github.denizsty.CustomLauncher.yml` | Elle gönderilir | Hazır, gönderilmedi |
-| winget | `winget/manifests/…/1.8.0/`, `winget/submit.sh` | `submit.sh` ile PR | Hazır ve doğrulandı, gönderilmedi |
+| winget | `winget/manifests/…/1.9.0/`, `winget/submit.sh` | `submit.sh` ile PR | Hazır ve doğrulandı, gönderilmedi |
 
 Ortak masaüstü dosyaları `linux/` altındadır: `.desktop` (hızlı başlatıcı ve büyük ekran kısayollarıyla) ve AppStream `metainfo.xml`.
 
@@ -55,7 +55,7 @@ flatpak run io.github.denizsty.CustomLauncher
 Manifests (schema 1.12.0, `en-US` + `tr-TR`) are in `winget/manifests/d/Denizsty/CustomLauncher/<version>/`. They are checked against the official JSON schemas, and `InstallerSha256` is taken from the release asset.
 
 - To test on Windows: `winget validate --manifest <folder>`, then `winget install --manifest <folder>`.
-- To submit, run `bash packaging/winget/submit.sh 1.8.0`. It forks `microsoft/winget-pkgs` on your GitHub account and opens a public PR with the text in `winget/PR.md`.
+- To submit, run `bash packaging/winget/submit.sh 1.9.0`. It forks `microsoft/winget-pkgs` on your GitHub account and opens a public PR with the text in `winget/PR.md`.
 - For each new version: copy the folder, update `PackageVersion`, `InstallerUrl`, `InstallerSha256` and `ReleaseDate`, then open a PR titled "New version". `wingetcreate update` can do this for you.
 
 > Note: the Windows exe is currently unsigned, so the winget bot may raise a SmartScreen / reputation warning. The PR is usually still accepted.

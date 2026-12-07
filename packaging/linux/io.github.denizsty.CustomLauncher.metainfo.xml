@@ -21,7 +21,39 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.9.0" date="2026-12-07"/>
-    <release version="1.8.0" date="2026-12-06"/>
+    <release version="1.9.0" date="2026-12-07">
+      <description>
+        <ul>
+          <li>🍎 macOS support: a macOS profile on cards, /Applications scan (with icons), macOS Steam and Heroic, /Volumes disks, Terminal, notifications, start at login</li>
+          <li>🍎 A .dmg package for Apple Silicon; the install script (install.sh) works on macOS too</li>
+          <li>🥽 VR games: SteamVR, Monado, WiVRn, ALVR, Meta Quest Link or Virtual Desktop starts and is awaited before a VR game</li>
+          <li>🥽 VR headset detection, automatic VR tagging in the Steam scan, a 🥽 menu in the top bar and a &quot;VR games only&quot; filter</li>
+          <li>⏻ Automatic dual-boot detection: the ⏻ button is hidden on single-OS computers (Settings → Advanced → Dual-boot)</li>
+          <li>🎉 This &quot;What&#x27;s new&quot; window: opens once after an update and lives in the ⚙ menu</li>
+          <li>The project moved to a new GitHub account: Denizstyy/custom-launcher; new versions are published automatically</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.8.0" date="2026-12-06">
+      <description>
+        <ul>
+          <li>📺 Big screen (TV) mode: fullscreen tiles, navigate with a gamepad or keyboard (F11, --bigscreen)</li>
+          <li>🐳 Docker, Compose, systemd and SSH cards; stopping runs the right command</li>
+          <li>Open in terminal option and a custom stop command for every command card</li>
+          <li>Discord &quot;Playing&quot; status (optional)</li>
+          <li>🧩 Plugins (plugins/*.py) and 10 ready-made templates</li>
+          <li>Linux AppImage that updates itself in the app</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.7.0" date="2026-12-06">
+      <description>
+        <ul>
+          <li>Linux: app menu, Flatpak, Snap, AppImage, /opt, Wine prefixes and a mounted Windows disk</li>
+          <li>Windows: Start menu, Microsoft Store, registry and Program Files</li>
+          <li>Linux + Windows programs with the same name become one card with two profiles</li>
+        </ul>
+      </description>
+    </release>
   </releases>
 </component>
