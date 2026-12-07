@@ -1,6 +1,6 @@
-New package: Denizsty.CustomLauncher version 1.8.0
+New package: Denizsty.CustomLauncher version 1.9.0
 
-Custom Launcher is an open-source (MIT) launcher for games, apps, servers and scripts on dual-boot Linux + Windows PCs.
+Custom Launcher is an open-source (MIT) launcher for games, apps, servers and scripts on Windows, Linux and macOS (dual-boot and VR aware).
 
 - Homepage: https://custom-launcher.vercel.app
 - Source: https://github.com/Denizstyy/custom-launcher
