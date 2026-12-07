@@ -2,6 +2,7 @@
 
 Linux  : XDG .desktop dosyaları (sistem, kullanıcı, flatpak, snap).
 Windows: Başlat menüsü kısayolları (.lnk); hedefleri tek bir PowerShell çağrısıyla çözülür.
+macOS  : /Applications, ~/Applications ve /System/Applications içindeki .app paketleri (Info.plist).
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ from __future__ import annotations
 import configparser
 import json
 import os
+import plistlib
 import re
 import shlex
 import subprocess
@@ -232,5 +234,95 @@ def _guess_windows_category(name: str, folder: str) -> str:
     return "Araç"
 
 
+# --------------------------------------------------------------------------- #
+# macOS
+# --------------------------------------------------------------------------- #
+# LSApplicationCategoryType → launcher kategorisi
+_MAC_CATEGORY = [
+    ("games", "Oyun"),
+    ("developer-tools", "Proje"), ("graphics-design", "Proje"), ("video", "Araç"),
+]
+# Ayarlar, yardımcı ve sistem bileşenleri (varsayılan listede gizli)
+_MAC_HIDDEN = re.compile(r"uninstall|kaldır|updater|helper|crash ?reporter|installer|migration assistant|"
+                         r"boot camp|system information|feedback assistant|ticket viewer", re.I)
+
+
+def mac_app_dirs() -> list[tuple[Path, str]]:
+    home = Path.home()
+    return [(Path("/Applications"), "applications"), (home / "Applications", "user-applications"),
+            (Path("/System/Applications"), "system"), (Path("/Applications/Utilities"), "utilities"),
+            (Path("/System/Applications/Utilities"), "system")]
+
+
+def read_info_plist(app: Path) -> dict[str, Any]:
+    try:
+        with (app / "Contents" / "Info.plist").open("rb") as fh:
+            data = plistlib.load(fh)
+    except (OSError, ValueError, plistlib.InvalidFileException):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def mac_app_icon(app: Path, info: dict[str, Any]) -> str | None:
+    """CFBundleIconFile → Contents/Resources/<ad>.icns (Qt'nin icns eklentisi okur)."""
+    name = str(info.get("CFBundleIconFile") or info.get("CFBundleIconName") or "").strip()
+    if not name:
+        return None
+    res = app / "Contents" / "Resources"
+    for cand in (res / name, res / f"{name}.icns"):
+        if cand.is_file():
+            return str(cand)
+    return None
+
+
+def _mac_category(info: dict[str, Any], name: str) -> str:
+    kind = str(info.get("LSApplicationCategoryType") or "").rsplit(".", 1)[-1]
+    if kind.endswith("-games") or kind == "games":
+        return "Oyun"
+    for key, value in _MAC_CATEGORY:
+        if kind == key:
+            return value
+    return _guess_windows_category(name, "")
+
+
+def parse_app_bundle(app: Path, source: str, include_hidden: bool = False) -> Candidate | None:
+    info = read_info_plist(app)
+    if info.get("LSUIElement") in (True, "1", 1) or info.get("LSBackgroundOnly") in (True, "1", 1):
+        return None  # menü çubuğu / arka plan bileşeni
+    name = str(info.get("CFBundleDisplayName") or info.get("CFBundleName") or app.stem).strip() or app.stem
+    hidden = bool(_MAC_HIDDEN.search(name)) or source == "utilities"
+    if hidden and not include_hidden:
+        return None
+    profile: dict[str, Any] = {"type": "executable", "target": str(app)}
+    home = str(Path.home())
+    if profile["target"].startswith(home + "/"):
+        profile["target"] = "${HOME}" + profile["target"][len(home):]
+    cand = Candidate(name=name, category=_mac_category(info, name), source="macapp", os_name="macos",
+                     profile=profile, description=str(info.get("CFBundleIdentifier") or ""),
+                     icon=mac_app_icon(app, info), hidden=hidden)
+    cand.key = profile_key(profile)
+    return cand
+
+
+def scan_macos(include_hidden: bool = False) -> list[Candidate]:
+    found: dict[str, Candidate] = {}
+    for directory, source in mac_app_dirs():
+        try:
+            apps = sorted(p for p in directory.iterdir() if p.suffix.lower() == ".app" and p.is_dir())
+        except OSError:
+            continue
+        for app in apps:
+            if app.stem == "Custom Launcher":
+                continue
+            cand = parse_app_bundle(app, source, include_hidden)
+            if cand and cand.key not in found:
+                found[cand.key] = cand
+    return sorted(found.values(), key=lambda c: c.name.casefold())
+
+
 def scan_installed(os_name: str) -> list[Candidate]:
-    return scan_windows() if os_name == "windows" else scan_linux()
+    if os_name == "windows":
+        return scan_windows()
+    if os_name == "macos":
+        return scan_macos()
+    return scan_linux()

@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from .. import strings as T
-from ..core.models import AppItem, category_label
+from ..core.models import OS_ICONS, OS_LABELS, OS_NAMES, AppItem, category_label
 from ..core.deepscan import combine_by_name
 from ..core.scanner import Candidate, profile_key
 from .icons import item_pixmap
@@ -39,7 +39,7 @@ class _Signals(QObject):
     progress = Signal(str)
 
 
-_OS_BADGE = {"linux": "🐧 Linux", "windows": "🪟 Windows"}
+_OS_BADGE = {o: f"{OS_ICONS[o]} {OS_LABELS[o]}" for o in OS_NAMES}
 _ICON_LIMIT = 700  # çok uzun listelerde ikon yüklemesini sınırla (açılış hızı)
 
 
@@ -66,8 +66,8 @@ class ScanDialog(QDialog):
         self.filter.textChanged.connect(lambda _t: self._apply_filter())
         self.os_filter = QComboBox()
         self.os_filter.addItem(T.ALL, None)
-        self.os_filter.addItem(_OS_BADGE["linux"], "linux")
-        self.os_filter.addItem(_OS_BADGE["windows"], "windows")
+        for os_key in sorted(OS_NAMES, key=lambda o: o != os_name):
+            self.os_filter.addItem(_OS_BADGE[os_key], os_key)
         self.os_filter.currentIndexChanged.connect(lambda _i: self._apply_filter())
         self.show_hidden = QCheckBox(T.SCAN_SHOW_HIDDEN.format(n=0))
         self.show_hidden.setToolTip(T.SCAN_SHOW_HIDDEN_TIP)
@@ -163,8 +163,10 @@ class ScanDialog(QDialog):
         visible = [c for c in result if not c.hidden]
         n_new = sum(1 for c in visible if self._classify(c)[0] != "exists")
         n_lin = sum(1 for c in visible if c.os_name == "linux")
+        n_mac = sum(1 for c in visible if c.os_name == "macos")
         self.show_hidden.setText(T.SCAN_SHOW_HIDDEN.format(n=n_hidden))
-        self.info.setText(T.SCAN_RESULT_FULL.format(n=len(visible), new=n_new, lin=n_lin, win=len(visible) - n_lin, h=n_hidden))
+        text = T.SCAN_RESULT_FULL.format(n=len(visible), new=n_new, lin=n_lin, win=len(visible) - n_lin - n_mac, h=n_hidden)
+        self.info.setText(text + (f"  ·  macOS: {n_mac}" if n_mac else ""))
         self._apply_filter()
         self._update_count()
 

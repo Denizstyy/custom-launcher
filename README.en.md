@@ -4,11 +4,12 @@
 
 A dark-themed, card-based app launcher for dual-boot (Linux + Windows) systems.
 Manage your games, development tools, local servers, scripts and web tools from one place.
-Each item has separate `linux` / `windows` profiles, and the active OS is detected automatically at startup.
+Each item has separate `linux` / `windows` / `macos` profiles, and the active OS is detected automatically at startup.
+**macOS** is supported too, and VR games work with **SteamVR, Monado, WiVRn, ALVR, Meta Quest Link** and **Virtual Desktop**.
 
 ![Screenshot](docs/screenshot-en.png)
 
-- **UI:** Python 3.10+ and PySide6 (Qt 6). Runs natively on Wayland, X11 and Windows.
+- **UI:** Python 3.10+ and PySide6 (Qt 6). Runs natively on Wayland, X11, Windows and macOS.
 - **Core:** Standard library only. The config, process engine and CLI also work without PySide6.
 - **Languages:** English and Turkish. Switch from the 🌐 button in the top bar, with `--lang en`, or with `"language"` in `settings.json`.
 
@@ -34,6 +35,8 @@ Each item has separate `linux` / `windows` profiles, and the active OS is detect
 - **Big screen (TV) mode:** fullscreen tiles, navigate with a **gamepad** (Linux joystick, Windows XInput) or keyboard. `F11`, the tray menu or `--bigscreen`.
 - **Docker, Compose, systemd and SSH cards:** stopping runs `docker stop` / `compose down` / `systemctl stop`; the full scan finds containers, user services and `~/.ssh/config` hosts. Any command card can open in a terminal.
 - **Discord "Playing" status** (optional), **plugins** (`plugins/*.py`) and **10 ready-made templates** (＋ → Add from template).
+- **🥽 VR support:** headset and runtime detection; before a VR game starts, SteamVR / Monado / WiVRn / ALVR / Quest Link is started and awaited; the Steam scan tags VR games automatically; a "VR games only" filter.
+- **🍎 macOS:** scans `.app` apps in `/Applications` (with icons), macOS Steam and Heroic libraries, `/Volumes` drives, `.dmg` package.
 
 Full guide: **[custom-launcher.vercel.app/docs](https://custom-launcher.vercel.app/docs)** · Release history: **[/changelog](https://custom-launcher.vercel.app/changelog)**
 
@@ -55,6 +58,15 @@ curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/inst
 ### Linux (AppImage)
 Download **CustomLauncher-x86_64.AppImage** from the [Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) page, make it executable (`chmod +x`) and open it. No install needed; it updates itself from inside the app.
 AUR, Flatpak and winget manifests are ready in [packaging/](packaging/README.md) (not submitted to those repositories yet).
+
+### macOS
+Download **CustomLauncher-macOS-arm64.dmg** (Apple Silicon) from the [Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) page, open it and drag **Custom Launcher** to **Applications**.
+The app is not notarized by Apple, so the first time **right-click → Open** it in Finder (or System Settings → Privacy & Security → **Open Anyway**).
+On Intel Macs, or to install from source, the Linux one-liner works on macOS too (needs `python@3.12` and `git` from Homebrew); it adds a **Custom Launcher** app to `~/Applications`:
+```bash
+curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash
+```
+Notes: on macOS app cards open the `.app` bundle with `open`; **Stop** politely asks the app to quit (it may ask to save documents). The first time you stop an app, macOS may ask to let the launcher control other apps. ⏻ (switch OS) is not available on macOS.
 
 ### Windows
 From the [Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) page:
@@ -84,6 +96,7 @@ At most every 6 hours the launcher asks only the GitHub API (`api.github.com`) f
 |---|---|
 | Linux | `~/.config/custom-launcher/` (`config/apps.json`, `config/settings.json`, `data/`) |
 | Windows | `%APPDATA%\CustomLauncher\` |
+| macOS | `~/Library/Application Support/CustomLauncher/` |
 | Portable | If `config/apps.json` exists in the program folder, that folder is used |
 
 An example configuration is created on first run (in English if your system language isn't Turkish). `custom-launcher --where` prints the location; the `CUSTOM_LAUNCHER_HOME` environment variable changes it.
@@ -200,6 +213,23 @@ Modes appear in a bar above the cards: click to start the items in order, click 
 **Switching OS (⏻):** on Linux, `efibootmgr` finds the Windows Boot Manager entry; on Windows, `bcdedit` finds the Linux entry (ubuntu, grub, fedora…). **Only the next boot** is set; the permanent boot order is unchanged. You'll be asked for an administrator password or UAC permission. If no entry is found, put its name in `settings.json` → `"reboot_target"`.
 At startup the launcher **detects automatically** whether a second operating system is installed (Linux: EFI entries, the EFI partition, NTFS/Windows partitions; Windows: Linux partition types) and hides the ⏻ button on single-OS computers. Choose "Always show" / "Hide" in Settings → Advanced → **Dual-boot**.
 
+### 🥽 VR games
+To make an item a VR game, tick **🥽 VR game** in the editor (or set `"vr": true` / a `"vr"` tag in `apps.json`). The **Steam scan** adds the `vr` tag automatically to games whose folder contains OpenVR / OpenXR / Oculus libraries.
+
+When you launch a VR game, the launcher:
+1. Checks whether the VR runtime is running; if not, starts it and **waits until it is ready** (up to 45 s), then launches the game.
+   Which runtime: Settings → Advanced → **VR runtime**. "Automatic" picks the one already running, then the active OpenXR runtime (`active_runtime.json` / registry), then the first one found. "Don't start" leaves it alone.
+   For Steam games launched through `steam://`, Steam starts SteamVR itself; the launcher only waits.
+2. Writes a warning to the log panel if no wired **VR headset** is visible on USB (it does not block the game). Wireless links such as Quest Air Link, ALVR, WiVRn and Virtual Desktop don't show up on USB; the warning can be turned off in Settings.
+
+| Runtime | Linux | Windows |
+|---|---|---|
+| SteamVR | in the Steam library (app 250820) | in the Steam library |
+| Monado / WiVRn / ALVR | `monado-service`, `wivrn-server` (or Flatpak), `alvr_dashboard` | ALVR |
+| Meta Quest Link, Virtual Desktop | — | under Program Files |
+
+The **🥽** menu in the top bar shows the headset, the installed runtimes and whether they are running; you can start a runtime by hand and list **VR games only**. VR is off on macOS because SteamVR has no macOS version.
+
 ## 4. Configuring dual-boot drive paths
 
 In `config/settings.json` → `drives`, define each disk's root path as seen from both operating systems:
@@ -214,6 +244,7 @@ In `config/settings.json` → `drives`, define each disk's root path as seen fro
   }
 }
 ```
+On macOS add `"macos": "/Volumes/DiskName"` for the same disk (Settings → Drives → **Detect drives** finds disks under `/Volumes`).
 
 Writing `${WIN_C}/Program Files (x86)/Steam/...` in `apps.json` resolves under the mount point on Linux and to `C:\Program Files (x86)\Steam\...` on Windows.
 You can also use `${HOME}`, `${LAUNCHER}` (program folder) and any environment variable (`${USERPROFILE}`, `${LOCALAPPDATA}`, `${PROGRAMFILES}`…).
@@ -275,7 +306,9 @@ For Steam games, the tracked process is the `steam` command, not the game itself
 | `view` | `"grid"` | `grid`, `compact` or `list` |
 | `sort` | `"favorites"` | `favorites`, `name`, `usage` or `manual` (drag-and-drop ordering) |
 | `minimize_to_tray` | `true` | Keep running in the system tray when the window is closed |
-| `dual_boot` | `"auto"` | ⏻ button: `auto` (detect), `on` (always show), `off` (hide) |
+| `dual_boot` | `"auto"` | ⏻ button: `auto` (detect), `on` (always show), `off` (hide). There is no button on macOS. |
+| `vr_runtime` | `"auto"` | Runtime started before VR games: `auto`, `steamvr`, `monado`, `wivrn`, `alvr`, `oculus`, `virtualdesktop` or `none` (don't start) |
+| `vr_headset_warning` | `true` | Log a warning when a VR game starts and no headset is visible on USB |
 | `reboot_target` | `""` | Boot entry name of the other OS (detected automatically if empty) |
 | `animations` | `true` | Splash screen and staggered card fade-in (also toggled in the ▦ menu) |
 | `notifications` | `true` | Desktop notifications for crashes, health failures, updates and schedules |

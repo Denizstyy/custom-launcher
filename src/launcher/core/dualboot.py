@@ -184,6 +184,9 @@ def _detect_on_windows() -> DualBootInfo:
 
 def detect(os_name: str) -> DualBootInfo:
     """Ağır olabilir (alt süreç çalıştırır); arayüzde arka plan thread'inde çağrılmalı."""
+    if os_name == "macos":
+        # Boot Camp geçişi launcher'dan yapılmaz (⏻ düğmesi macOS'te her zaman gizli)
+        return DualBootInfo(False, "windows", "macos")
     if os.environ.get("FLATPAK_ID"):
         # Kum havuzunda diskler/EFI görünmez; yanlış "yok" dememek için bilinmiyor
         return DualBootInfo(None, "windows" if os_name == "linux" else "linux", "flatpak")
@@ -193,8 +196,10 @@ def detect(os_name: str) -> DualBootInfo:
         return DualBootInfo(None, "windows" if os_name == "linux" else "linux", repr(exc))
 
 
-def resolve(mode: str, info: DualBootInfo | None) -> bool:
+def resolve(mode: str, info: DualBootInfo | None, os_name: str = "") -> bool:
     """Ayar + algılama sonucuna göre ⏻ düğmesinin gösterilip gösterilmeyeceği."""
+    if os_name == "macos":
+        return False  # yeniden başlatma komutları yalnızca Linux (efibootmgr) ve Windows (bcdedit) için
     if mode == "on":
         return True
     if mode == "off":

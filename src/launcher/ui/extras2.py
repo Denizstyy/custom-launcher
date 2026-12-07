@@ -137,6 +137,8 @@ class V16Mixin:
 
     def _start_deps(self, item) -> bool:
         """Bağımlılıklar (#30): çalışmıyorlarsa önce onları başlatır; hazır olunca öğe kendiliğinden başlar."""
+        if hasattr(self, "_vr_ready") and not self._vr_ready(item):
+            return False  # VR çalışma ortamı açılıyor; hazır olunca buraya geri dönülür
         missing = [d for d in item.requires if d in self.ctx.items_by_id and not self.ctx.runner.is_running(d)]
         if not missing:
             return True

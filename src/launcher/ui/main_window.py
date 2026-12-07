@@ -37,7 +37,7 @@ from .. import strings as T
 from ..i18n import LANGUAGE_NAMES, LANGUAGES, get_language
 from ..context import AppContext
 from ..core.errors import LauncherError
-from ..core.models import CATEGORIES, CATEGORY_ICONS, OS_LABELS, Status, category_label
+from ..core.models import CATEGORIES, CATEGORY_ICONS, OS_ICONS, OS_LABELS, Status, category_label
 from ..core.platform import mount_command, open_path
 from ..core.runner import SYSTEM_LOG_ID
 from .bridge import RunnerBridge
@@ -55,6 +55,7 @@ from .mw_monitor import MonitorMixin
 from .mw_settings import SettingsMixin
 from .mw_shell import ShellMixin
 from .extras2 import V16Mixin
+from .mw_vr import VRMixin
 from .mw_v18 import V18Mixin
 from ..core import system
 from ..core.monitor import UsageSampler
@@ -84,7 +85,7 @@ def fold(text: str) -> str:
 
 
 class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixin,
-                 V18Mixin, V16Mixin, ExtrasMixin, QMainWindow):
+                 V18Mixin, V16Mixin, VRMixin, ExtrasMixin, QMainWindow):
     def __init__(self, root: Path, dry_run: bool = False, app_dir: Path | None = None):
         super().__init__()
         self.bridge = RunnerBridge()
@@ -128,6 +129,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         QTimer.singleShot(1500, self._autostart)
         self._setup_extras()
         self._setup_v16()
+        self._setup_vr()
         self._refresh_saved_filters()
         self.log_panel.command_entered.connect(self.send_console)
         self.log_panel.filter_changed.connect(self._update_console)
@@ -188,7 +190,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self.subtitle.setObjectName("AppSubtitle")
         title_box.addWidget(title)
         title_box.addWidget(self.subtitle)
-        self.os_badge = QLabel(f"{'🐧' if self.ctx.os_name == 'linux' else '🪟'} {OS_LABELS[self.ctx.os_name]}")
+        self.os_badge = QLabel(f"{OS_ICONS.get(self.ctx.os_name, '•')} {OS_LABELS[self.ctx.os_name]}")
         self.os_badge.setObjectName("OsBadge")
         self.os_badge.setToolTip(T.OS_PROFILE_TIP)
         self.search = QLineEdit()
@@ -305,6 +307,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         h.addWidget(self.lang_btn)
         h.addWidget(self.update_btn)
         h.addWidget(self.power_btn)
+        self.vr_btn = self._build_vr_button()
+        h.insertWidget(h.indexOf(self.power_btn), self.vr_btn)
         self.bell_btn = self._build_bell()
         h.insertWidget(h.indexOf(self.lang_btn), self.bell_btn)
         outer.addWidget(header)
@@ -578,6 +582,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         if not self.hidden_btn.isChecked() and not self._supported(item):
             return False
         if self.fav_btn.isChecked() and not item.favorite:
+            return False
+        if getattr(self, "vr_only", False) and not item.is_vr:
             return False
         if self.category_filter and item.category != self.category_filter:
             return False

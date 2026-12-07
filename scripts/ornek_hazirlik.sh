@@ -19,7 +19,15 @@ echo "--- $T_DISK ---"
 df -h --output=target,size,used,avail,pcent -x tmpfs -x devtmpfs -x squashfs -x efivarfs 2>/dev/null || df -h
 echo
 echo "--- $T_MEM ---"
-free -h
+if command -v free >/dev/null; then
+    free -h
+else  # macOS
+    vm_stat | head -6
+fi
 echo
 echo "--- $T_DRIVES ---"
-findmnt -rn -t ntfs,ntfs3,fuseblk,vfat,exfat -o TARGET,FSTYPE,OPTIONS | sed 's/^/  /' || echo "  $T_NONE"
+if command -v findmnt >/dev/null; then
+    findmnt -rn -t ntfs,ntfs3,fuseblk,vfat,exfat -o TARGET,FSTYPE,OPTIONS | sed 's/^/  /' || echo "  $T_NONE"
+else  # macOS: /Volumes altındaki NTFS / FAT / exFAT birimleri
+    mount | grep -E '\((ntfs|msdos|exfat)' | sed 's/^/  /' || echo "  $T_NONE"
+fi

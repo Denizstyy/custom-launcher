@@ -58,7 +58,7 @@ class ShellMixin:
         if mode == "auto" and self._dualboot_info is None:
             visible = False  # algılama bitene kadar gizli (kısa süre)
         else:
-            visible = dualboot.resolve(mode, self._dualboot_info)
+            visible = dualboot.resolve(mode, self._dualboot_info, self.ctx.os_name)
         self.power_btn.setVisible(visible)
 
     def _setup_tray(self) -> None:
@@ -173,6 +173,8 @@ class ShellMixin:
             self._quitting = False
 
     def reboot_to_other_os(self) -> None:
+        if self.ctx.os_name == "macos":
+            return  # düğme macOS'te gizli; kısayolla tetiklenirse hiçbir şey yapma
         other = "windows" if self.ctx.os_name == "linux" else "linux"
         try:
             if self.ctx.os_name == "linux":

@@ -224,16 +224,19 @@ class AppCard(QFrame):
             self.chips_layout.removeWidget(lbl)
             lbl.deleteLater()
         self.tag_labels = []
-        for tag in item.tags[:3]:
-            lbl = QLabel(f"#{tag}")
+        tags = list(item.tags)
+        if item.vr and not any(t.casefold() == "vr" for t in tags):
+            tags.insert(0, "vr")
+        for tag in tags[:3]:
+            lbl = QLabel("🥽 VR" if tag.casefold() == "vr" else f"#{tag}")
             lbl.setObjectName("TagChip")
             lbl.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
             self.chips_layout.insertWidget(self.chips_layout.count() - 1, lbl)
             self.tag_labels.append(lbl)
-        if len(item.tags) > 3:
-            more = QLabel(f"+{len(item.tags) - 3}")
+        if len(tags) > 3:
+            more = QLabel(f"+{len(tags) - 3}")
             more.setObjectName("TagChip")
-            more.setToolTip(", ".join(item.tags))
+            more.setToolTip(", ".join(tags))
             self.chips_layout.insertWidget(self.chips_layout.count() - 1, more)
             self.tag_labels.append(more)
         self.desc.setText(item.description or "—")

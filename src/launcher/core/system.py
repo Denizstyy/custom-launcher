@@ -47,9 +47,53 @@ def _alias_from(label: str, fallback: str, taken: set[str]) -> str:
 
 
 def detect_drives(existing: dict[str, DriveSpec]) -> list[DetectedDrive]:
-    """Bağlı NTFS / exFAT / FAT bölümlerini (Linux) veya sürücü harflerini (Windows) listeler."""
+    """Bağlı NTFS / exFAT / FAT bölümlerini (Linux), sürücü harflerini (Windows) veya /Volumes (macOS) listeler."""
     taken = set(existing)
-    return _detect_windows(taken) if sys.platform.startswith("win") else _detect_linux(taken)
+    if sys.platform.startswith("win"):
+        return _detect_windows(taken)
+    if sys.platform == "darwin":
+        return _detect_macos(taken)
+    return _detect_linux(taken)
+
+
+def parse_diskutil_info(data: dict) -> tuple[str, str, str | None, str]:
+    """`diskutil info -plist` → (dosya sistemi, UUID, aygıt, boyut)."""
+    fs = str(data.get("FilesystemType") or data.get("FilesystemName") or "").lower()
+    uuid = str(data.get("VolumeUUID") or data.get("DiskUUID") or "")
+    dev = data.get("DeviceIdentifier") or None
+    total = data.get("TotalSize") or data.get("Size") or 0
+    size = f"{int(total) / 1000 ** 3:.0f}G" if isinstance(total, int) and total else ""
+    return fs, uuid, dev, size
+
+
+def _detect_macos(taken: set[str]) -> list[DetectedDrive]:
+    import plistlib
+
+    out: list[DetectedDrive] = []
+    volumes = Path("/Volumes")
+    try:
+        entries = sorted(volumes.iterdir())
+    except OSError:
+        return out
+    for vol in entries:
+        try:
+            if vol.is_symlink() or not vol.is_dir():  # "Macintosh HD" → / bağlantısı
+                continue
+        except OSError:
+            continue
+        fs, uuid, dev, size = "", "", None, ""
+        try:
+            cp = subprocess.run(["diskutil", "info", "-plist", str(vol)], capture_output=True, timeout=10)
+            if cp.returncode == 0:
+                fs, uuid, dev, size = parse_diskutil_info(plistlib.loads(cp.stdout))
+        except (OSError, subprocess.SubprocessError, ValueError):
+            pass
+        is_win = (vol / "Windows" / "System32").is_dir()
+        label = vol.name
+        alias = "WIN_C" if is_win and "WIN_C" not in taken else _alias_from(label, "DISK", taken)
+        taken.add(alias)
+        out.append(DetectedDrive(alias, "Windows (C:)" if is_win else label, str(vol), fs, uuid or label, dev, size, is_win))
+    return out
 
 
 def _detect_linux(taken: set[str]) -> list[DetectedDrive]:
@@ -142,6 +186,8 @@ def merge_detected(drives: dict[str, dict], detected: list[DetectedDrive], os_na
         entry.setdefault("uuid", d.uuid)
         if d.device and os_name == "linux":
             entry["device"] = d.device
+        elif d.device and os_name == "macos":
+            entry.setdefault("device", d.device)  # Linux'un udisksctl aygıtını ezme
     return out
 
 
@@ -199,7 +245,8 @@ def disable_fast_startup_command() -> list[str]:
 def focus_process_window(pid: int) -> bool:
     """Süreç ağacına ait bir pencereyi öne getirmeye çalışır. Başarılıysa True.
 
-    Windows: EnumWindows + SetForegroundWindow. Linux: X11/XWayland pencereleri için wmctrl.
+    Windows: EnumWindows + SetForegroundWindow. macOS: System Events (AppleScript).
+    Linux: X11/XWayland pencereleri için wmctrl.
     Yerel Wayland pencereleri güvenlik gereği dışarıdan öne getirilemez.
     """
     pids = {pid}
@@ -211,6 +258,8 @@ def focus_process_window(pid: int) -> bool:
         pass
     if sys.platform.startswith("win"):
         return _focus_windows(pids)
+    if sys.platform == "darwin":
+        return _focus_macos(pids)
     if shutil.which("wmctrl"):
         try:
             cp = subprocess.run(["wmctrl", "-lp"], capture_output=True, text=True, timeout=3)
@@ -353,6 +402,33 @@ def _launch_command() -> list[str]:
     return [exe, str(APP_DIR / "launcher.py")]
 
 
+def _focus_macos(pids: set[int]) -> bool:
+    for pid in sorted(pids):
+        script = f'tell application "System Events" to set frontmost of (first process whose unix id is {int(pid)}) to true'
+        try:
+            cp = subprocess.run(["osascript", "-e", script], capture_output=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            return False
+        if cp.returncode == 0:
+            return True
+    return False
+
+
+MAC_AGENT_LABEL = "io.github.denizsty.CustomLauncher"
+
+
+def _autostart_agent() -> Path:
+    """macOS: oturum açılınca çalışan LaunchAgent tanımı."""
+    return Path.home() / "Library" / "LaunchAgents" / f"{MAC_AGENT_LABEL}.plist"
+
+
+def mac_agent_plist(cmd: list[str]) -> bytes:
+    import plistlib
+
+    return plistlib.dumps({"Label": MAC_AGENT_LABEL, "ProgramArguments": cmd, "RunAtLoad": True,
+                           "ProcessType": "Interactive"})
+
+
 def _autostart_desktop() -> Path:
     base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     return base / "autostart" / "custom-launcher.desktop"
@@ -368,6 +444,8 @@ def autostart_enabled() -> bool:
                 return True
         except OSError:
             return False
+    if sys.platform == "darwin":
+        return _autostart_agent().exists()
     return _autostart_desktop().exists()
 
 
@@ -386,6 +464,14 @@ def set_autostart(enabled: bool) -> None:
                     winreg.DeleteValue(key, "CustomLauncher")
                 except OSError:
                     pass
+        return
+    if sys.platform == "darwin":
+        agent = _autostart_agent()
+        if not enabled:
+            agent.unlink(missing_ok=True)
+            return
+        agent.parent.mkdir(parents=True, exist_ok=True)
+        agent.write_bytes(mac_agent_plist(cmd))
         return
     path = _autostart_desktop()
     if not enabled:

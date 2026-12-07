@@ -15,14 +15,23 @@ from urllib.parse import urlparse
 from . import sandbox
 from ..i18n import _
 from .errors import LauncherError
-from .models import OS_LABELS, AppItem, DriveSpec, Profile, Status
+from .models import OS_LABELS, AppItem, DriveSpec, Profile, Status, is_posix
 
 PLACEHOLDER_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
 def current_os() -> str:
-    """Aktif işletim sistemini 'linux' veya 'windows' olarak döndürür."""
-    return "windows" if sys.platform.startswith("win") else "linux"
+    """Aktif işletim sistemini 'linux', 'windows' veya 'macos' olarak döndürür."""
+    if sys.platform.startswith("win"):
+        return "windows"
+    if sys.platform == "darwin":
+        return "macos"
+    return "linux"
+
+
+def is_app_bundle(path: str) -> bool:
+    """macOS uygulama paketi (.app klasörü) mi?"""
+    return path.rstrip("/").lower().endswith(".app")
 
 
 # --------------------------------------------------------------------------- #
@@ -154,6 +163,10 @@ def drive_status(spec: DriveSpec, os_name: str) -> DriveStatus:
                 except OSError:
                     mounted = False
         read_only = mounted and "ro" in _linux_mount_options(str(p.resolve()))
+    elif os_name == "macos":
+        # /Volumes/AD: bağlı değilse klasör yoktur; kök diskin kendisi ('/') her zaman bağlıdır
+        mounted = p.is_dir() and (os.path.ismount(root) or root.rstrip("/") == "" or _nonempty(p))
+        read_only = mounted and not os.access(root, os.W_OK)
     else:
         mounted = p.exists()
         read_only = mounted and not os.access(root, os.W_OK)
@@ -161,9 +174,20 @@ def drive_status(spec: DriveSpec, os_name: str) -> DriveStatus:
     return DriveStatus(spec, root, mounted, read_only, hibernated)
 
 
+def _nonempty(p: Path) -> bool:
+    try:
+        return any(p.iterdir())
+    except OSError:
+        return False
+
+
 def mount_command(spec: DriveSpec, os_name: str) -> list[str] | None:
-    """Sürücüyü bağlamak için çalıştırılacak komut (yalnızca Linux + udisksctl)."""
-    if os_name != "linux" or not spec.device or not shutil.which("udisksctl"):
+    """Sürücüyü bağlamak için çalıştırılacak komut (Linux: udisksctl, macOS: diskutil)."""
+    if not spec.device:
+        return None
+    if os_name == "macos" and shutil.which("diskutil") and not spec.device.startswith("/dev/disk/by-"):
+        return ["diskutil", "mount", spec.device]
+    if os_name != "linux" or not shutil.which("udisksctl"):
         return None
     return ["udisksctl", "mount", "-b", spec.device]
 
@@ -221,7 +245,7 @@ def _check_profile(profile: Profile, resolver: PathResolver) -> CheckResult:
             drives.append(resolver.drives[profile.require_mount])
         else:
             mp = resolver.expand_path(profile.require_mount)
-            if not (os.path.ismount(mp) if os_name == "linux" else os.path.exists(mp)):
+            if not (os.path.ismount(mp) if is_posix(os_name) else os.path.exists(mp)):
                 return CheckResult(
                     Status.UNMOUNTED,
                     _("Gerekli bağlama noktası bağlı değil: {m}", "Required mount point is not mounted: {m}", m=mp),
@@ -271,13 +295,14 @@ def _check_profile(profile: Profile, resolver: PathResolver) -> CheckResult:
         resolved = resolve_executable(target, os_name)
         if resolved is None:
             return CheckResult(Status.MISSING, _("Hedef bulunamadı:\n{p}", "Target not found:\n{p}", p=target), warnings)
-        if os.path.isdir(resolved):
+        if os.path.isdir(resolved) and not (os_name == "macos" and is_app_bundle(resolved)):
             return CheckResult(Status.ERROR, _("Hedef bir klasör, dosya olmalı:\n{p}", "Target is a folder; it must be a file:\n{p}", p=resolved), warnings)
-        if os_name == "linux" and profile.type == "executable":
+        if is_posix(os_name) and profile.type == "executable" and not is_app_bundle(resolved):
             if resolved.lower().endswith((".exe", ".msi", ".bat")) and not profile.runner:
                 warnings.append(
-                    _("Windows dosyası Linux'ta doğrudan çalışmayabilir; wine/Proton ile 'command' türü önerilir.",
-                      "Windows files may not run directly on Linux; use the 'command' type with wine/Proton.")
+                    _("Windows dosyası {o}'ta doğrudan çalışmayabilir; wine/Proton ile 'command' türü önerilir.",
+                      "Windows files may not run directly on {o}; use the 'command' type with wine/Proton.",
+                      o=OS_LABELS[os_name])
                 )
             elif not profile.runner and not os.access(resolved, os.X_OK):
                 return CheckResult(
@@ -342,6 +367,9 @@ def open_path(path: str, os_name: str) -> None:
     """Dosya veya klasörü sistemin varsayılan uygulamasıyla açar."""
     if os_name == "windows":
         os.startfile(path)  # type: ignore[attr-defined]  # noqa: S606
+    elif os_name == "macos":
+        subprocess.Popen(["open", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
     else:
         subprocess.Popen(["xdg-open", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          start_new_session=True)

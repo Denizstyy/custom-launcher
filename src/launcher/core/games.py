@@ -10,11 +10,11 @@ import json
 import os
 import re
 import sqlite3
-import sys
 from pathlib import Path
 from typing import Any
 
 from .models import DriveSpec
+from . import vr
 from .scanner import Candidate
 
 # Oyun olmayan Steam araçları
@@ -72,6 +72,8 @@ def steam_roots(os_name: str, drives: dict[str, DriveSpec]) -> list[Path]:
     if os_name == "linux":
         roots += [home / ".steam/steam", home / ".local/share/Steam",
                   home / ".var/app/com.valvesoftware.Steam/.local/share/Steam"]
+    elif os_name == "macos":
+        roots.append(home / "Library" / "Application Support" / "Steam")
     else:
         roots.append(Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Steam")
         try:
@@ -137,8 +139,15 @@ def scan_steam(os_name: str, drives: dict[str, DriveSpec]) -> list[Candidate]:
                 profile: dict[str, Any] = {"type": "url", "target": f"steam://rungameid/{appid}"}
                 if install.is_dir():
                     profile["check_path"] = to_alias_path(str(install), drives, os_name)
-                cand = Candidate(name=name, category="Oyun", source="steam", os_name=os_name, profile=profile,
-                                 description=f"Steam · {lib.parent}", icon=_steam_cover(root, appid), tags=["steam"])
+                tags = ["steam"]
+                category = "Oyun"
+                if appid == vr.STEAMVR_APPID:
+                    tags.append("vr")
+                    category = "Araç"
+                elif install.is_dir() and vr.looks_like_vr_game(install):
+                    tags.append("vr")
+                cand = Candidate(name=name, category=category, source="steam", os_name=os_name, profile=profile,
+                                 description=f"Steam · {lib.parent}", icon=_steam_cover(root, appid), tags=tags)
                 cand.key = f"steam|{appid}"
                 found[appid] = cand
     return list(found.values())
@@ -168,6 +177,8 @@ def _heroic_dirs(os_name: str) -> list[Path]:
     home = Path.home()
     if os_name == "windows":
         return [Path(os.environ.get("APPDATA", home)) / "heroic"]
+    if os_name == "macos":
+        return [home / "Library" / "Application Support" / "heroic"]
     return [home / ".config/heroic", home / ".var/app/com.heroicgameslauncher.hgl/config/heroic"]
 
 
@@ -353,5 +364,7 @@ def scan_games(os_name: str, drives: dict[str, DriveSpec]) -> list[Candidate]:
 
 
 if __name__ == "__main__":  # hızlı elle deneme: python -m launcher.core.games
-    for g in scan_games("windows" if sys.platform.startswith("win") else "linux", {}):
+    from .platform import current_os
+
+    for g in scan_games(current_os(), {}):
         print(g.source, g.name, g.profile, g.icon)

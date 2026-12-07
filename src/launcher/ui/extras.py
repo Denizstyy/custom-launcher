@@ -263,6 +263,11 @@ class ExtrasMixin:
         elif sys.platform.startswith("linux") and shutil.which("notify-send"):
             subprocess.Popen(["notify-send", "-a", "Custom Launcher", title, text],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        elif sys.platform == "darwin":
+            from ..core.runner import _applescript_str
+
+            script = f"display notification {_applescript_str(text)} with title {_applescript_str(title)}"
+            subprocess.Popen(["osascript", "-e", script], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     # ================================================================== #
     # Zamanlanmış başlatma / durdurma (#27)

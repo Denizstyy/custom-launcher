@@ -32,7 +32,7 @@ from typing import Any
 
 from .games import _registry_rows, scan_games, to_alias_path
 from .models import DriveSpec
-from .scanner import Candidate, _guess_windows_category, _split_windows_args, profile_key, scan_linux, scan_windows
+from .scanner import Candidate, _guess_windows_category, _split_windows_args, profile_key, scan_linux, scan_macos, scan_windows
 
 Progress = Callable[[str], None]
 
@@ -595,6 +595,8 @@ def full_scan(os_name: str, drives: dict[str, DriveSpec], progress: Progress | N
         results += step("/opt ve ~/.local/bin taranıyor…", "Scanning /opt and ~/.local/bin…", lambda: scan_local_bins(home))
         results += step("Wine önekleri taranıyor…", "Scanning Wine prefixes…", lambda: scan_wine(home))
         results += step("Windows diski taranıyor…", "Scanning the Windows disk…", lambda: scan_mounted_windows(drives))
+    elif os_name == "macos":
+        results += step("Uygulamalar klasörü taranıyor…", "Scanning the Applications folder…", lambda: scan_macos(True))
     else:
         results += step("Başlat menüsü taranıyor…", "Scanning the Start menu…", lambda: scan_windows(True))
         results += step("Microsoft Store uygulamaları taranıyor…", "Scanning Microsoft Store apps…", scan_store_apps)

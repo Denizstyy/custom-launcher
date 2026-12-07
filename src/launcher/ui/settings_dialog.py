@@ -33,8 +33,9 @@ from PySide6.QtWidgets import (
 from .. import strings as T
 from ..core.system import detect_drives, merge_detected
 from ..core.models import DriveSpec
+from ..core.vr import RUNTIME_NAMES
 
-_DRIVE_COLS = ("alias", "label", "linux", "windows", "device", "uuid")
+_DRIVE_COLS = ("alias", "label", "linux", "windows", "macos", "device", "uuid")
 
 
 class DrivesTable(QWidget):
@@ -49,11 +50,12 @@ class DrivesTable(QWidget):
         info.setObjectName("WizardText")
         lay.addWidget(info)
         self.table = QTableWidget(0, len(_DRIVE_COLS))
-        self.table.setHorizontalHeaderLabels([T.SET_DRV_ALIAS, T.SET_DRV_LABEL, "Linux", "Windows", T.SET_DRV_DEVICE, "UUID"])
+        self.table.setHorizontalHeaderLabels([T.SET_DRV_ALIAS, T.SET_DRV_LABEL, "Linux", "Windows", "macOS",
+                                              T.SET_DRV_DEVICE, "UUID"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.verticalHeader().setVisible(False)
-        for col, width in enumerate((90, 130, 230, 80, 200)):
+        for col, width in enumerate((90, 130, 230, 80, 160, 200)):
             self.table.setColumnWidth(col, width)
         lay.addWidget(self.table, 1)
         row = QHBoxLayout()
@@ -79,7 +81,7 @@ class DrivesTable(QWidget):
         r = self.table.rowCount()
         self.table.insertRow(r)
         values = [alias, spec.get("label", ""), spec.get("linux") or "", spec.get("windows") or "",
-                  spec.get("device") or "", spec.get("uuid") or ""]
+                  spec.get("macos") or "", spec.get("device") or "", spec.get("uuid") or ""]
         for c, v in enumerate(values):
             self.table.setItem(r, c, QTableWidgetItem(str(v)))
         self._extra[alias] = {k: v for k, v in spec.items() if k not in _DRIVE_COLS}
@@ -95,7 +97,7 @@ class DrivesTable(QWidget):
             for key, value in zip(_DRIVE_COLS[1:], cells[1:]):
                 if value:
                     spec[key] = value
-                elif key in ("linux", "windows", "device", "uuid"):
+                elif key in ("linux", "windows", "macos", "device", "uuid"):
                     spec[key] = None
             out[alias] = spec
         return out
@@ -211,6 +213,10 @@ class SettingsDialog(QDialog):
                                raw.get("dual_boot", "auto"))
         self.reboot_target = QLineEdit(raw.get("reboot_target", ""))
         self.reboot_target.setPlaceholderText(T.BOOT_AUTO)
+        self.vr_runtime = combo([("auto", T.SET_VR_AUTO), *((rid, name) for rid, name in RUNTIME_NAMES.items()),
+                                 ("none", T.SET_VR_NONE)], raw.get("vr_runtime", "auto"))
+        self.vr_headset_warning = QCheckBox(T.SET_VR_HEADSET_WARN)
+        self.vr_headset_warning.setChecked(bool(raw.get("vr_headset_warning", True)))
         self.disk_warn = QSpinBox()
         self.disk_warn.setRange(0, 50)
         self.disk_warn.setSuffix(" %")
@@ -226,8 +232,12 @@ class SettingsDialog(QDialog):
         self.refresh.setSuffix(" s")
         self.refresh.setValue(float(raw.get("status_refresh_seconds", 5)))
         f3.addRow(T.SET_SGDB, self.sgdb)
-        f3.addRow(T.SET_DUALBOOT, self.dual_boot)
-        f3.addRow(T.SET_REBOOT_TARGET, self.reboot_target)
+        if os_name != "macos":  # ⏻ düğmesi macOS'te yok
+            f3.addRow(T.SET_DUALBOOT, self.dual_boot)
+            f3.addRow(T.SET_REBOOT_TARGET, self.reboot_target)
+        if os_name != "macos":
+            f3.addRow(T.SET_VR_RUNTIME, self.vr_runtime)
+            f3.addRow("", self.vr_headset_warning)
         f3.addRow(T.SET_DISK_WARN, self.disk_warn)
         f3.addRow(T.SET_RECENT, self.recent)
         f3.addRow(T.SET_LOG_LINES, self.log_lines)
@@ -276,6 +286,8 @@ class SettingsDialog(QDialog):
             "shell_linux": self.shell.text().strip() or "/bin/bash", "editor": self.editor.text().strip(),
             "steamgriddb_api_key": self.sgdb.text().strip(), "reboot_target": self.reboot_target.text().strip(),
             "dual_boot": self.dual_boot.currentData(),
+            "vr_runtime": self.vr_runtime.currentData(),
+            "vr_headset_warning": self.vr_headset_warning.isChecked(),
             "disk_warn_percent": self.disk_warn.value(), "recent_limit": self.recent.value(),
             "log_max_lines": self.log_lines.value(), "status_refresh_seconds": self.refresh.value(),
         })

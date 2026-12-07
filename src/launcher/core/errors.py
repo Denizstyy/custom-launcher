@@ -152,7 +152,7 @@ def explain_exit_code(code: int, os_name: str) -> str:
     """Çıkış kodu için kısa açıklama."""
     if code == 0:
         return _("başarılı", "success")
-    if os_name == "linux":
+    if os_name in ("linux", "macos"):
         if code < 0:
             return _signal_text(-code)
         if code == 1:

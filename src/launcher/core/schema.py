@@ -85,6 +85,7 @@ ITEM_SCHEMA: dict[str, Any] = {
         "os_override": {"enum": list(OS_OVERRIDES)},
         "icon": _OPT_STR,
         "autostart": {"type": "boolean"},
+        "vr": {"type": "boolean"},
         "schedule": {
             "type": "array",
             "items": {
@@ -110,7 +111,7 @@ ITEM_SCHEMA: dict[str, Any] = {
             "minProperties": 1,
             "additionalProperties": False,
             "patternProperties": _COMMENT,
-            "properties": {"linux": PROFILE_SCHEMA, "windows": PROFILE_SCHEMA},
+            "properties": {"linux": PROFILE_SCHEMA, "windows": PROFILE_SCHEMA, "macos": PROFILE_SCHEMA},
         },
     },
 }
@@ -149,6 +150,7 @@ DRIVE_SCHEMA: dict[str, Any] = {
         "label": {"type": "string"},
         "linux": _OPT_STR,
         "windows": _OPT_STR,
+        "macos": _OPT_STR,
         "device": _OPT_STR,
         "uuid": _OPT_STR,
     },
@@ -181,6 +183,8 @@ SETTINGS_SCHEMA: dict[str, Any] = {
         "sort": {"enum": ["favorites", "name", "usage", "manual"]},
         "minimize_to_tray": {"type": "boolean"},
         "dual_boot": {"enum": ["auto", "on", "off"]},
+        "vr_runtime": {"enum": ["auto", "steamvr", "monado", "wivrn", "alvr", "oculus", "virtualdesktop", "none"]},
+        "vr_headset_warning": {"type": "boolean"},
         "reboot_target": {"type": "string"},
         "animations": {"type": "boolean"},
         "gamepad": {"type": "boolean"},
