@@ -13,6 +13,17 @@ Each item has separate `linux` / `windows` / `macos` profiles, and the active OS
 - **Core:** Standard library only. The config, process engine and CLI also work without PySide6.
 - **Languages:** English and Turkish. Switch from the 🌐 button in the top bar, with `--lang en`, or with `"language"` in `settings.json`.
 
+### What's new (v1.9.0)
+- 🍎 macOS support: a macOS profile on cards, /Applications scan (with icons), macOS Steam and Heroic, /Volumes disks, Terminal, notifications, start at login
+- 🍎 A .dmg package for Apple Silicon; the install script (install.sh) works on macOS too
+- 🥽 VR games: SteamVR, Monado, WiVRn, ALVR, Meta Quest Link or Virtual Desktop starts and is awaited before a VR game
+- 🥽 VR headset detection, automatic VR tagging in the Steam scan, a 🥽 menu in the top bar and a "VR games only" filter
+- ⏻ Automatic dual-boot detection: the ⏻ button is hidden on single-OS computers (Settings → Advanced → Dual-boot)
+- 🎉 This "What's new" window: opens once after an update and lives in the ⚙ menu
+- The project moved to a new GitHub account: Denizstyy/custom-launcher; new versions are published automatically
+
+All versions: [changelog](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). In the app: ⚙ → 🎉 What's new.
+
 ### Highlights
 - **No JSON required:** add items with a form from the **＋** menu, or import installed programs (`.desktop`, flatpak, snap / Start menu) and **Steam, Heroic, Lutris** games in one click. Games on the other OS's disk are added with `${WIN_C}/…` paths.
 - **Real icons and Steam covers**, exe icons on Windows.
