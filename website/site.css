@@ -101,6 +101,7 @@ h2 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -.025em; line-height: 1.
 
 /* --- Dual-boot şeridi --- */
 .split { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+.split > *, .install > *, .gallery > * { min-width: 0; }  /* uzun kod satırları sütunu genişletmesin (telefonda yana taşma) */
 .os {
   display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center;
 }
