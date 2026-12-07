@@ -5,6 +5,7 @@
       "label": "Windows (C:)",
       "linux": "/mnt/windows",
       "windows": "C:\\",
+      "macos": null,
       "device": null
     }
   },
@@ -21,5 +22,7 @@
   "check_updates": true,
   "animations": true,
   "setup_done": false,
-  "notifications": true
+  "notifications": true,
+  "vr_runtime": "auto",
+  "vr_headset_warning": true
 }

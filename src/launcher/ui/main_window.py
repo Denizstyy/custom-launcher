@@ -37,7 +37,7 @@ from .. import strings as T
 from ..i18n import LANGUAGE_NAMES, LANGUAGES, get_language
 from ..context import AppContext
 from ..core.errors import LauncherError
-from ..core.models import CATEGORIES, CATEGORY_ICONS, OS_LABELS, Status, category_label
+from ..core.models import CATEGORIES, CATEGORY_ICONS, OS_ICONS, OS_LABELS, Status, category_label
 from ..core.platform import mount_command, open_path
 from ..core.runner import SYSTEM_LOG_ID
 from .bridge import RunnerBridge
@@ -55,6 +55,7 @@ from .mw_monitor import MonitorMixin
 from .mw_settings import SettingsMixin
 from .mw_shell import ShellMixin
 from .extras2 import V16Mixin
+from .mw_vr import VRMixin
 from .mw_v18 import V18Mixin
 from ..core import system
 from ..core.monitor import UsageSampler
@@ -84,7 +85,7 @@ def fold(text: str) -> str:
 
 
 class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixin,
-                 V18Mixin, V16Mixin, ExtrasMixin, QMainWindow):
+                 V18Mixin, V16Mixin, VRMixin, ExtrasMixin, QMainWindow):
     def __init__(self, root: Path, dry_run: bool = False, app_dir: Path | None = None):
         super().__init__()
         self.bridge = RunnerBridge()
@@ -128,6 +129,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         QTimer.singleShot(1500, self._autostart)
         self._setup_extras()
         self._setup_v16()
+        self._setup_vr()
         self._refresh_saved_filters()
         self.log_panel.command_entered.connect(self.send_console)
         self.log_panel.filter_changed.connect(self._update_console)
@@ -144,6 +146,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self.quick.launch_group.connect(self.launch_group)
         self.tray: QSystemTrayIcon | None = None
         self._setup_tray()
+        self._setup_dualboot()
         self._setup_v18()
 
         self.updates = UpdateController(self, self.update_btn, self.ctx.app_dir, self.ctx.data_dir,
@@ -187,7 +190,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self.subtitle.setObjectName("AppSubtitle")
         title_box.addWidget(title)
         title_box.addWidget(self.subtitle)
-        self.os_badge = QLabel(f"{'🐧' if self.ctx.os_name == 'linux' else '🪟'} {OS_LABELS[self.ctx.os_name]}")
+        self.os_badge = QLabel(f"{OS_ICONS.get(self.ctx.os_name, '•')} {OS_LABELS[self.ctx.os_name]}")
         self.os_badge.setObjectName("OsBadge")
         self.os_badge.setToolTip(T.OS_PROFILE_TIP)
         self.search = QLineEdit()
@@ -304,6 +307,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         h.addWidget(self.lang_btn)
         h.addWidget(self.update_btn)
         h.addWidget(self.power_btn)
+        self.vr_btn = self._build_vr_button()
+        h.insertWidget(h.indexOf(self.power_btn), self.vr_btn)
         self.bell_btn = self._build_bell()
         h.insertWidget(h.indexOf(self.lang_btn), self.bell_btn)
         outer.addWidget(header)
@@ -578,6 +583,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
             return False
         if self.fav_btn.isChecked() and not item.favorite:
             return False
+        if getattr(self, "vr_only", False) and not item.is_vr:
+            return False
         if self.category_filter and item.category != self.category_filter:
             return False
         if self.tag_filter and not self.tag_filter.intersection(item.tags):
@@ -641,7 +648,10 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         if self.tag_filter:
             title += "  ·  " + ", ".join(f"#{t}" for t in sorted(self.tag_filter, key=fold))
         self.section_title.setText(title)
-        self.section_count.setText(T.ITEMS_COUNT.format(n=visible) + (f'  ·  "{self.search.text()}"' if words else ""))
+        suffix = f'  ·  "{self.search.text()}"' if words else ""
+        if getattr(self, "vr_only", False):
+            suffix += "  ·  🥽 VR"
+        self.section_count.setText(T.ITEMS_COUNT.format(n=visible) + suffix)
         self._update_subtitle()
         n_hidden = sum(1 for i in self.ctx.items if not self._supported(i))
         self.hidden_btn.setVisible(n_hidden > 0)
@@ -987,6 +997,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self.hidden_btn.blockSignals(True)
         self.hidden_btn.setChecked(not self.ctx.settings.hide_unsupported)
         self.hidden_btn.blockSignals(False)
+        self._apply_dualboot()
         self._populate()
         self._show_report(report)
         self.statusBar().showMessage(T.STATUS_CONFIG_RELOADED.format(n=len(self.ctx.items)), 4000)

@@ -40,7 +40,7 @@ from PySide6.QtWidgets import (
 from .. import strings as T
 from ..core.config import slugify
 from ..core.games import to_alias_path
-from ..core.models import CATEGORIES, OS_LABELS, PROFILE_TYPES, DriveSpec, category_label
+from ..core.models import CATEGORIES, OS_ICONS, OS_LABELS, OS_NAMES, PROFILE_TYPES, DriveSpec, category_label, is_posix
 from ..core.schema import ITEM_SCHEMA, validate
 
 _TYPE_LABELS = {
@@ -361,7 +361,7 @@ class ItemEditorDialog(QDialog):
 
         def convert(path: str) -> str:
             alias = to_alias_path(path, drives, os_name)
-            if alias == path.replace("\\", "/") and alias.startswith(home.replace("\\", "/")) and os_name == "linux":
+            if alias == path.replace("\\", "/") and alias.startswith(home.replace("\\", "/")) and is_posix(os_name):
                 alias = "${HOME}" + alias[len(home):]
             return alias
 
@@ -390,8 +390,11 @@ class ItemEditorDialog(QDialog):
         self.favorite.setChecked(bool(self.original.get("favorite")))
         self.autostart = QCheckBox(T.ED_AUTOSTART)
         self.autostart.setChecked(bool(self.original.get("autostart")))
+        self.vr = QCheckBox(T.ED_VR)
+        self.vr.setToolTip(T.ED_VR_TIP)
+        self.vr.setChecked(bool(self.original.get("vr")))
         self.os_override = QComboBox()
-        for value, label in (("auto", T.ED_OS_AUTO), ("linux", "Linux"), ("windows", "Windows")):
+        for value, label in (("auto", T.ED_OS_AUTO), *((o, OS_LABELS[o]) for o in OS_NAMES)):
             self.os_override.addItem(label, value)
         self.os_override.setCurrentIndex(max(self.os_override.findData(self.original.get("os_override", "auto")), 0))
         form.addRow(T.ED_NAME, self.name)
@@ -403,6 +406,7 @@ class ItemEditorDialog(QDialog):
         form.addRow(T.ED_OS_OVERRIDE, self.os_override)
         form.addRow("", self.favorite)
         form.addRow("", self.autostart)
+        form.addRow("", self.vr)
         tabs.addTab(general, T.ED_TAB_GENERAL)
 
         tabs.addTab(self._build_schedule_tab(convert), T.ED_TAB_SCHEDULE)
@@ -411,13 +415,13 @@ class ItemEditorDialog(QDialog):
         profiles = self.original.get("profiles") or {}
         self.profile_editors: dict[str, ProfileEditor] = {}
         # Aktif OS sekmesi önce gelsin
-        for os_key in sorted(("linux", "windows"), key=lambda o: o != os_name):
+        for os_key in sorted(OS_NAMES, key=lambda o: o != os_name):
             raw_profile = profiles.get(os_key)
             if not profiles and os_key == os_name:
                 raw_profile = {"type": "executable", "target": ""}
             editor = ProfileEditor(os_key, raw_profile, drives, convert)
             self.profile_editors[os_key] = editor
-            tabs.addTab(editor, f"{'🐧' if os_key == 'linux' else '🪟'} {OS_LABELS[os_key]}")
+            tabs.addTab(editor, f"{OS_ICONS[os_key]} {OS_LABELS[os_key]}")
 
         self.error = QLabel()
         self.error.setObjectName("FormError")
@@ -581,6 +585,7 @@ class ItemEditorDialog(QDialog):
         put("icon", self.icon.text())
         put("favorite", self.favorite.isChecked())
         put("autostart", self.autostart.isChecked())
+        put("vr", self.vr.isChecked())
         override = self.os_override.currentData()
         put("os_override", None if override == "auto" else override)
         schedule = []
@@ -605,7 +610,7 @@ class ItemEditorDialog(QDialog):
                 profiles[os_key] = p
         raw["profiles"] = profiles
         # Sözlükte alan sırası okunaklı kalsın
-        order = ["id", "name", "description", "category", "tags", "favorite", "autostart", "os_override", "icon",
+        order = ["id", "name", "description", "category", "tags", "favorite", "autostart", "vr", "os_override", "icon",
                  "requires", "close_before", "requires_network", "daily_limit_minutes",
                  "schedule", "saves", "backup_saves_on_exit", "profiles"]
         return {k: raw[k] for k in order if k in raw} | {k: v for k, v in raw.items() if k not in order}

@@ -3,12 +3,12 @@ PackageIdentifier: Denizsty.CustomLauncher
 PackageVersion: 1.8.0
 PackageLocale: en-US
 Publisher: Denizsty
-PublisherUrl: https://github.com/Denizsty
-PublisherSupportUrl: https://github.com/Denizsty/custom-launcher/issues
+PublisherUrl: https://github.com/Denizstyy
+PublisherSupportUrl: https://github.com/Denizstyy/custom-launcher/issues
 PackageName: Custom Launcher
 PackageUrl: https://custom-launcher.vercel.app
 License: MIT
-LicenseUrl: https://github.com/Denizsty/custom-launcher/blob/main/LICENSE
+LicenseUrl: https://github.com/Denizstyy/custom-launcher/blob/main/LICENSE
 ShortDescription: Card-based launcher for games, apps, servers and scripts on dual-boot PCs
 Description: |-
   Custom Launcher finds the programs and games on your computer (including a mounted Linux/Windows disk),
@@ -20,6 +20,6 @@ Tags:
   - dual-boot
   - steam
   - gamepad
-ReleaseNotesUrl: https://github.com/Denizsty/custom-launcher/releases/tag/v1.8.0
+ReleaseNotesUrl: https://github.com/Denizstyy/custom-launcher/releases/tag/v1.8.0
 ManifestType: defaultLocale
 ManifestVersion: 1.12.0

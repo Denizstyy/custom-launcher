@@ -63,6 +63,45 @@ jobs:
         with:
           files: dist/CustomLauncher-x86_64.AppImage
 
+  macos-dmg:
+    name: macOS dmg (Apple Silicon)
+    runs-on: macos-latest   # arm64
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bağımlılıklar
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller pillow
+      - name: Birim testleri (macOS)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -t .
+      - name: .app ve .dmg oluştur
+        run: bash packaging/macos/build-dmg.sh
+      - name: Duman testi (--where, --check)
+        env:
+          CUSTOM_LAUNCHER_HOME: ${{ runner.temp }}/cl-test
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          BIN="dist/Custom Launcher.app/Contents/MacOS/CustomLauncher"
+          "$BIN" --version
+          "$BIN" --where
+          "$BIN" --check
+          test -f "$CUSTOM_LAUNCHER_HOME/config/apps.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CustomLauncher-macos
+          path: dist/CustomLauncher-macOS-arm64.dmg
+      - name: Sürüme ekle
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/CustomLauncher-macOS-arm64.dmg
+
   windows-exe:
     name: Windows exe
     runs-on: windows-latest

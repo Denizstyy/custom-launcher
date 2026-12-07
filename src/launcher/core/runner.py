@@ -31,8 +31,8 @@ from typing import Callable
 from . import sandbox
 from .errors import LauncherError, explain_exception, explain_exit_code
 from .history import History
-from .models import OS_LABELS, AppItem, Settings, Status
-from .platform import PathResolver, _looks_like_path, _split
+from .models import OS_LABELS, AppItem, Settings, Status, is_posix
+from .platform import PathResolver, _looks_like_path, _split, is_app_bundle
 from ..i18n import _, get_language
 from .safety import Finding, phase_label, scan_command
 
@@ -235,9 +235,47 @@ def gpu_env(choice: str, os_name: str) -> dict[str, str]:
     return env
 
 
+def _applescript_str(text: str) -> str:
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def app_bundle_id(app: str) -> str | None:
+    """macOS .app paketinin CFBundleIdentifier değeri (Info.plist)."""
+    import plistlib
+
+    try:
+        with open(os.path.join(app, "Contents", "Info.plist"), "rb") as fh:
+            ident = plistlib.load(fh).get("CFBundleIdentifier")
+    except (OSError, ValueError, plistlib.InvalidFileException):
+        return None
+    return ident if isinstance(ident, str) and ident else None
+
+
+def mac_app_commands(app: str, args: list[str]) -> tuple[list[str], str]:
+    """macOS uygulama paketi: (başlatma argv'si, durdurma komutu).
+
+    `open -W` uygulama kapanana kadar bekler; böylece kart 'Çalışıyor' kalır. (`-n` kullanılmaz:
+    Steam gibi tek kopya çalışan uygulamalar ikinci kez açılmasın.)
+    Durdurma, uygulamaya AppleScript ile kibarca 'quit' gönderir (kaydetme sorabilir).
+    """
+    argv = ["open", "-W", app]
+    if args:
+        argv += ["--args", *args]
+    ident = app_bundle_id(app)
+    spec = f"application id {_applescript_str(ident)}" if ident else \
+        f"application {_applescript_str(os.path.basename(app.rstrip('/'))[:-4])}"
+    return argv, shlex.join(["osascript", "-e", f"tell {spec} to quit"])
+
+
 def _elevate(step: "Step", os_name: str, settings: Settings) -> None:
     """Ana adımı yönetici yetkisiyle çalışacak şekilde sarar."""
-    if os_name == "linux":
+    if os_name == "macos":
+        inner = shlex.join(step.argv) if step.argv else (step.shell_cmd or step.display)
+        script = f"do shell script {_applescript_str(inner)} with administrator privileges"
+        step.argv = ["osascript", "-e", script]
+        step.shell_cmd = None
+        step.display = f"[sudo] {inner}"
+    elif os_name == "linux":
         keep = [f"{k}={os.environ[k]}" for k in ("DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR")
                 if os.environ.get(k)]
         inner = step.argv if step.argv else [settings.shell_linux, "-c", step.shell_cmd or step.display]
@@ -274,6 +312,12 @@ def terminal_argv(argv: list[str], os_name: str, warnings: list[str]) -> list[st
         if sandbox.which("wt"):
             return ["wt", "new-tab", *argv]
         return ["cmd.exe", "/c", "start", '""', "/wait", *argv]
+    if os_name == "macos":
+        # Terminal.app yeni pencerede çalıştırır; launcher pencere kapanana kadar izleyemez
+        warnings.append(_("macOS'te komut Terminal penceresinde açılır; durdurma ve çıktı izleme o pencereden yapılır.",
+                          "On macOS the command opens in a Terminal window; stop it and read its output there."))
+        return ["osascript", "-e", f'tell application "Terminal" to do script {_applescript_str(shlex.join(argv))}',
+                "-e", 'tell application "Terminal" to activate']
     term = os.environ.get("TERMINAL")
     if term and sandbox.which(term):
         return [term, "-e", *argv]
@@ -377,7 +421,7 @@ def build_plan(item: AppItem, resolver: PathResolver, settings: Settings) -> Lau
         if wrap:
             cmd = f"{_join_cmd(wrap, os_name)} {cmd}"
         if profile.terminal:
-            argv = terminal_argv(([settings.shell_linux, "-c", cmd] if os_name == "linux" else ["cmd.exe", "/k", cmd]),
+            argv = terminal_argv(([settings.shell_linux, "-c", cmd] if is_posix(os_name) else ["cmd.exe", "/k", cmd]),
                                  os_name, warnings)
             steps.append(Step("main", _join_cmd(argv, os_name), argv=argv))
         else:
@@ -395,12 +439,17 @@ def build_plan(item: AppItem, resolver: PathResolver, settings: Settings) -> Lau
             prefix = []
         if os_name == "windows" and not prefix and target.lower().endswith((".cmd", ".bat")):
             prefix = ["cmd.exe", "/c"]  # .cmd dosyaları CreateProcess ile doğrudan çalışmaz
-        if os_name == "linux" and profile.runner and not prefix:
+        if profile.runner and not prefix and (os_name == "linux" or (os_name == "macos" and profile.runner == "wine")):
             prefix = _runner_prefix(item, profile, exp, env, warnings)
-        if os_name == "linux" and target.lower().endswith(".exe") and not prefix:
-            warnings.append(_("Windows .exe dosyası Linux'ta doğrudan çalışmaz; editörde Wine/Proton seçin.",
-                              "Windows .exe files don't run directly on Linux; pick Wine/Proton in the editor."))
-        argv = [*_wrapper_argv(profile, os_name, warnings), *prefix, target, *args]
+        if is_posix(os_name) and target.lower().endswith(".exe") and not prefix:
+            warnings.append(_("Windows .exe dosyası {o}'ta doğrudan çalışmaz; editörde Wine/Proton seçin.",
+                              "Windows .exe files don't run directly on {o}; pick Wine/Proton in the editor.",
+                              o=OS_LABELS[os_name]))
+        if os_name == "macos" and not prefix and is_app_bundle(target):
+            argv, quit_cmd = mac_app_commands(target, args)
+            stop_command = stop_command or quit_cmd
+        else:
+            argv = [*_wrapper_argv(profile, os_name, warnings), *prefix, target, *args]
         if profile.terminal:
             argv = terminal_argv(argv, os_name, warnings)
         steps.append(Step("main", _join_cmd(argv, os_name), argv=argv))

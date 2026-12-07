@@ -1,6 +1,8 @@
-# PyInstaller tanımı — tek dosyalık, konsolsuz CustomLauncher.exe üretir.
+# PyInstaller tanımı.
 #   pyinstaller packaging/custom-launcher.spec --noconfirm
-# (Windows exe yalnızca Windows'ta üretilebilir; GitHub Actions bunu otomatik yapar.)
+# Windows / Linux: tek dosyalık, konsolsuz CustomLauncher(.exe)
+# macOS          : "Custom Launcher.app" paketi (onedir; .dmg için packaging/macos/build-dmg.sh)
+# (Her paket yalnızca kendi işletim sisteminde üretilebilir; GitHub Actions bunu otomatik yapar.)
 # -*- mode: python ; coding: utf-8 -*-
 import os
 import sys
@@ -41,15 +43,46 @@ a = Analysis(
 )
 pyz = PYZ(a.pure)
 
-exe = EXE(
-    pyz,
-    a.scripts,
-    a.binaries,
-    a.datas,
-    [],
-    name="CustomLauncher",
-    console=False,
-    icon=os.path.join(ROOT, "assets", "icons", "app.ico"),
-    upx=False,
-    version=os.path.join(SPECPATH, "version_info.txt") if sys.platform.startswith("win") else None,
-)
+if sys.platform == "darwin":
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    from launcher import __version__
+
+    exe = EXE(
+        pyz,
+        a.scripts,
+        [],
+        exclude_binaries=True,
+        name="CustomLauncher",
+        console=False,
+        upx=False,
+    )
+    coll = COLLECT(exe, a.binaries, a.datas, name="CustomLauncher", upx=False)
+    app = BUNDLE(
+        coll,
+        name="Custom Launcher.app",
+        icon=os.path.join(ROOT, "assets", "icons", "app.png"),  # Pillow ile .icns'e çevrilir
+        bundle_identifier="io.github.denizsty.CustomLauncher",
+        version=__version__,
+        info_plist={
+            "CFBundleDisplayName": "Custom Launcher",
+            "CFBundleShortVersionString": __version__,
+            "LSApplicationCategoryType": "public.app-category.utilities",
+            "LSMinimumSystemVersion": "11.0",
+            "NSHighResolutionCapable": True,
+            "NSRequiresAquaSystemAppearance": False,   # koyu tema
+            "NSAppleEventsUsageDescription": "Uygulamaları kapatmak için (Durdur) / To quit apps (Stop).",
+        },
+    )
+else:
+    exe = EXE(
+        pyz,
+        a.scripts,
+        a.binaries,
+        a.datas,
+        [],
+        name="CustomLauncher",
+        console=False,
+        icon=os.path.join(ROOT, "assets", "icons", "app.ico"),
+        upx=False,
+        version=os.path.join(SPECPATH, "version_info.txt") if sys.platform.startswith("win") else None,
+    )

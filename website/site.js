@@ -34,7 +34,7 @@
   });
 
   // En son sürüm numarası (GitHub API; başarısızsa sabit metin kalır)
-  fetch("https://api.github.com/repos/Denizsty/custom-launcher/releases/latest")
+  fetch("https://api.github.com/repos/Denizstyy/custom-launcher/releases/latest")
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) { var v = document.querySelector(".ver"); if (d && d.tag_name && v) v.textContent = d.tag_name; })
     .catch(function () {});

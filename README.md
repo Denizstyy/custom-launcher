@@ -4,11 +4,12 @@
 
 Dual-boot (Linux + Windows) sistemler için karanlık temalı, kart tabanlı uygulama başlatıcı.
 Oyunları, geliştirme ortamlarını, yerel sunucuları, scriptleri ve web araçlarını tek yerden yönetir.
-Her öğe için ayrı `linux` / `windows` profili tanımlanır; açılışta aktif işletim sistemi otomatik algılanır.
+Her öğe için ayrı `linux` / `windows` / `macos` profili tanımlanır; açılışta aktif işletim sistemi otomatik algılanır.
+**macOS** da desteklenir; VR oyunları için **SteamVR, Monado, WiVRn, ALVR, Meta Quest Link** ve **Virtual Desktop** ile çalışır.
 
 ![Ekran görüntüsü](docs/screenshot.png)
 
-- **Arayüz:** Python 3.10+ ve PySide6 (Qt 6). Wayland, X11 ve Windows'ta yerel çalışır.
+- **Arayüz:** Python 3.10+ ve PySide6 (Qt 6). Wayland, X11, Windows ve macOS'ta yerel çalışır.
 - **Çekirdek:** Yalnızca standart kütüphane. Config, süreç motoru ve CLI, PySide6 olmadan da çalışır.
 - **İki dil:** Türkçe ve İngilizce. Üst çubuktaki 🌐 butonundan, `--lang en` ile ya da `settings.json` → `"language"` ile değiştirilir.
 
@@ -34,6 +35,8 @@ Her öğe için ayrı `linux` / `windows` profili tanımlanır; açılışta akt
 - **Büyük ekran (TV) modu:** tam ekran karolar, **oyun kolu** (Linux joystick, Windows XInput) veya klavyeyle gezinme. `F11`, tepsi menüsü veya `--bigscreen`.
 - **Docker, Compose, systemd ve SSH kartları:** durdurunca `docker stop` / `compose down` / `systemctl stop` çalışır; tam taramada kapsayıcılar, kullanıcı servisleri ve `~/.ssh/config` sunucuları bulunur. Her komut kartı terminalde açılabilir.
 - **Discord "Oynuyor" durumu** (isteğe bağlı), **eklentiler** (`plugins/*.py`) ve **10 hazır şablon** (＋ → Şablondan ekle).
+- **🥽 VR desteği:** VR başlığı ve çalışma ortamı algılama, VR oyunundan önce SteamVR / Monado / WiVRn / ALVR / Quest Link'i açıp hazır olmasını bekleme, Steam taramasında VR oyunlarını otomatik etiketleme, "yalnızca VR oyunları" süzgeci.
+- **🍎 macOS:** `/Applications` içindeki `.app` uygulamalarını tarama ve ikonları, macOS Steam ve Heroic kütüphaneleri, `/Volumes` sürücüleri, `.dmg` paketi.
 
 Ayrıntılı kılavuz: **[custom-launcher.vercel.app/docs](https://custom-launcher.vercel.app/docs)** · Sürüm geçmişi: **[/changelog](https://custom-launcher.vercel.app/changelog)**
 
@@ -43,21 +46,30 @@ Ayrıntılı kılavuz: **[custom-launcher.vercel.app/docs](https://custom-launch
 
 ### Linux (tek komut)
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Denizsty/custom-launcher/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash
 ```
 Gereksinimler: `git`, Python 3.10+ ve `python3-venv`. Eksik olanlar varsa betik dağıtımına uygun kurulum komutunu söyler.
 Program `~/.local/share/custom-launcher` içine kurulur. Uygulama menüsüne **Custom Launcher** ve terminale `custom-launcher` komutu eklenir.
 Güncellemek için aynı komutu tekrar çalıştırın. Kaldırmak için:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Denizsty/custom-launcher/main/install.sh | bash -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash -s -- --uninstall
 ```
 
 ### Linux (AppImage)
-[Releases](https://github.com/Denizsty/custom-launcher/releases/latest) sayfasından **CustomLauncher-x86_64.AppImage** dosyasını indirin, çalıştırılabilir yapın (`chmod +x`) ve açın. Kurulum istemez, uygulamanın içinden kendini günceller.
+[Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) sayfasından **CustomLauncher-x86_64.AppImage** dosyasını indirin, çalıştırılabilir yapın (`chmod +x`) ve açın. Kurulum istemez, uygulamanın içinden kendini günceller.
 AUR, Flatpak ve winget tanımları [packaging/](packaging/README.md) klasöründe hazırdır (henüz bu depolara gönderilmedi).
 
+### macOS
+[Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) sayfasından **CustomLauncher-macOS-arm64.dmg** (Apple Silicon) dosyasını indirin, açın ve **Custom Launcher**'ı **Uygulamalar** klasörüne sürükleyin.
+Uygulama Apple tarafından onaylanmadığı (notarize edilmediği) için ilk açılışta Finder'da **sağ tık → Aç** deyin (ya da Sistem Ayarları → Gizlilik ve Güvenlik → **Yine de Aç**).
+Intel Mac'lerde veya kaynak koddan kurmak için Linux'taki tek komut macOS'ta da çalışır (Homebrew ile `python@3.12` ve `git` gerekir); `~/Applications` içine **Custom Launcher** uygulaması eklenir:
+```bash
+curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash
+```
+Notlar: macOS'te uygulama kartları `.app` paketini `open` ile açar; **Durdur** uygulamaya kibarca "çık" der (kaydedilmemiş belge varsa uygulama sorar). İlk durdurmada macOS, launcher'ın uygulamaları kontrol etmesine izin isteyebilir. ⏻ (diğer işletim sistemine geçiş) macOS'te yoktur.
+
 ### Windows
-[Releases](https://github.com/Denizsty/custom-launcher/releases/latest) sayfasından:
+[Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) sayfasından:
 - **CustomLauncher-Setup.exe** (önerilen): Başlat menüsü ve masaüstü kısayolu, isteğe bağlı "Windows açılınca tepside başlat", `Ctrl+Alt+Space` hızlı başlatıcı kısayolu ve kaldırıcı ekler. Kullanıcı klasörüne kurulur, yönetici izni istemez.
 - **CustomLauncher.exe**: Kurulumsuz, taşınabilir tek dosya.
 
@@ -65,7 +77,7 @@ Python gerekmez. İmzasız olduğu için SmartScreen ilk açılışta uyarı ver
 
 ### Kaynak koddan (geliştiriciler)
 ```bash
-git clone https://github.com/Denizsty/custom-launcher.git && cd custom-launcher
+git clone https://github.com/Denizstyy/custom-launcher.git && cd custom-launcher
 python3 -m pip install -r requirements.txt
 python3 launcher.py
 ```
@@ -84,6 +96,7 @@ Launcher en fazla 6 saatte bir yalnızca GitHub API'sine (`api.github.com`) son 
 |---|---|
 | Linux | `~/.config/custom-launcher/` (`config/apps.json`, `config/settings.json`, `data/`) |
 | Windows | `%APPDATA%\CustomLauncher\` |
+| macOS | `~/Library/Application Support/CustomLauncher/` |
 | Taşınabilir | Program klasöründe `config/apps.json` varsa o klasör kullanılır |
 
 İlk çalıştırmada örnek bir yapılandırma oluşturulur. `custom-launcher --where` konumu yazdırır, `CUSTOM_LAUNCHER_HOME` ortam değişkeni konumu değiştirir.
@@ -198,6 +211,24 @@ Kartlara sağ tıklayıp **Düzenle / Çoğalt / Sil** seçilebilir. Elle düzen
 Modlar kartların üstündeki bantta görünür: tıklayınca öğeleri sırayla başlatır, çalışıyorsa durdurur.
 
 **Diğer işletim sistemine geçiş (⏻):** Linux'ta `efibootmgr` ile Windows Boot Manager kaydı, Windows'ta `bcdedit` ile Linux kaydı (ubuntu, grub, fedora…) bulunur ve **yalnızca bir sonraki açılış** ayarlanır; kalıcı önyükleme sırası değişmez. Yönetici parolası veya UAC izni istenir. Kayıt bulunamazsa `settings.json` → `"reboot_target"` alanına kaydın adını yazın.
+Launcher açılışta bilgisayarda ikinci bir işletim sistemi olup olmadığını **otomatik algılar** (Linux: EFI kayıtları, EFI bölümü, NTFS/Windows bölümleri; Windows: Linux bölüm türleri) ve tek işletim sistemli bilgisayarlarda ⏻ düğmesini gizler. Ayarlar → Gelişmiş → **Dual-boot** ile "Her zaman göster" / "Gizle" seçilebilir.
+
+### 🥽 VR oyunları
+Bir öğeyi VR oyunu yapmak için düzenleyicide **🥽 VR oyunu** kutusunu işaretleyin (ya da `apps.json`'da `"vr": true` veya `"vr"` etiketi). **Steam taraması**, oyun klasöründe OpenVR / OpenXR / Oculus kitaplıkları bulunan oyunlara `vr` etiketini kendiliğinden ekler.
+
+VR oyununu başlattığınızda launcher:
+1. VR çalışma ortamının açık olup olmadığına bakar; kapalıysa açar ve **hazır olmasını bekler** (en fazla 45 sn), sonra oyunu başlatır.
+   Hangi ortamın açılacağı: Ayarlar → Gelişmiş → **VR çalışma ortamı**. "Otomatik" önce açık olanı, sonra OpenXR'da etkin olanı (`active_runtime.json` / kayıt defteri), yoksa ilk bulduğunu seçer. "Açma" seçilirse launcher karışmaz.
+   `steam://` ile başlatılan Steam oyunlarında SteamVR'ı Steam kendisi açar; launcher yalnızca bekler.
+2. Kablolu bir **VR başlığı** USB'de görünmüyorsa log paneline uyarı yazar (oyunu engellemez). Quest Air Link, ALVR, WiVRn ve Virtual Desktop gibi kablosuz bağlantılar USB'de görünmez; bu uyarı Ayarlar'dan kapatılabilir.
+
+| Ortam | Linux | Windows |
+|---|---|---|
+| SteamVR | Steam kütüphanesinde (uygulama 250820) | Steam kütüphanesinde |
+| Monado / WiVRn / ALVR | `monado-service`, `wivrn-server` (veya Flatpak), `alvr_dashboard` | ALVR |
+| Meta Quest Link, Virtual Desktop | — | Program Files altında |
+
+Üst çubuktaki **🥽** menüsü başlığı, kurulu ortamları ve çalışıp çalışmadıklarını gösterir; ortamı elle başlatabilir ve **yalnızca VR oyunlarını** listeleyebilirsiniz (süzgeç açıkken başlıkta **· 🥽 VR** görünür). VR, SteamVR'ın macOS sürümü olmadığı için macOS'te kapalıdır.
 
 ## 4. Dual-boot disk yollarını yapılandırma
 
@@ -213,6 +244,7 @@ Modlar kartların üstündeki bantta görünür: tıklayınca öğeleri sırayla
   }
 }
 ```
+macOS'te aynı disk için `"macos": "/Volumes/DiskAdı"` eklenir (Ayarlar → Sürücüler → **Sürücüleri algıla** `/Volumes` altındaki diskleri bulur).
 
 `apps.json` içinde `${WIN_C}/Program Files (x86)/Steam/...` yazdığınızda yol Linux'ta bağlama noktasının altına, Windows'ta `C:\Program Files (x86)\Steam\...` olarak çözülür.
 Ayrıca `${HOME}`, `${LAUNCHER}` (program klasörü) ve tüm ortam değişkenleri (`${USERPROFILE}`, `${LOCALAPPDATA}`, `${PROGRAMFILES}`…) kullanılabilir.
@@ -274,6 +306,9 @@ Steam ile başlatılan oyunlarda takip edilen süreç `steam` komutudur, oyunun 
 | `view` | `"grid"` | `grid`, `compact` veya `list` |
 | `sort` | `"favorites"` | `favorites`, `name`, `usage` veya `manual` (kartları sürükle-bırakla sıralama) |
 | `minimize_to_tray` | `true` | Pencere kapatılınca sistem tepsisinde çalışmaya devam et |
+| `dual_boot` | `"auto"` | ⏻ düğmesi: `auto` (algıla), `on` (her zaman göster), `off` (gizle). macOS'te düğme yoktur. |
+| `vr_runtime` | `"auto"` | VR oyunlarından önce açılacak ortam: `auto`, `steamvr`, `monado`, `wivrn`, `alvr`, `oculus`, `virtualdesktop` veya `none` (açma) |
+| `vr_headset_warning` | `true` | VR oyununda başlık USB'de görünmüyorsa log'a uyarı yaz |
 | `reboot_target` | `""` | Diğer işletim sisteminin önyükleme kaydı adı (boşsa otomatik bulunur) |
 | `animations` | `true` | Açılış ekranı ve kartların kademeli belirme animasyonu (▦ menüsünden de kapatılır) |
 | `notifications` | `true` | Çökme, sağlık hatası, güncelleme ve zamanlama için masaüstü bildirimi |

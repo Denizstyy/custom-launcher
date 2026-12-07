@@ -8,6 +8,7 @@
     3. Taşınabilir/geliştirici modu: APP_DIR/config/apps.json varsa APP_DIR
     4. Linux: $XDG_CONFIG_HOME/custom-launcher (varsayılan ~/.config/custom-launcher)
        Windows: %APPDATA%\\CustomLauncher
+       macOS  : ~/Library/Application Support/CustomLauncher
 """
 
 from __future__ import annotations
@@ -29,6 +30,8 @@ def user_root() -> Path:
     if sys.platform.startswith("win"):
         base = os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")
         return Path(base) / "CustomLauncher"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "CustomLauncher"
     base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
     return Path(base) / "custom-launcher"
 

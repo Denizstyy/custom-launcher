@@ -153,6 +153,11 @@ def cmd_reboot_other(root: Path, app_dir: Path, assume_yes: bool) -> int:
 
     ctx = AppContext(root, app_dir=app_dir)
     target = ctx.settings.reboot_target
+    if ctx.os_name == "macos":
+        print(_("macOS'te diğer işletim sistemine geçiş desteklenmiyor (Başlangıç Diski: Sistem Ayarları → Genel).",
+                "Switching OS is not supported on macOS (use System Settings → General → Startup Disk)."),
+              file=sys.stderr)
+        return 1
     try:
         if ctx.os_name == "linux":
             entry = bootswitch.find_windows_entry(target)

@@ -23,7 +23,8 @@ def category_label(name: str) -> str:
     """Kategorinin aktif dildeki görünen adı."""
     return _(name, CATEGORY_EN.get(name, name))
 PROFILE_TYPES = ("executable", "command", "url", "script", "docker", "compose", "systemd", "ssh")
-OS_NAMES = ("linux", "windows")
+OS_NAMES = ("linux", "windows", "macos")
+POSIX_OS = ("linux", "macos")
 OS_OVERRIDES = ("auto", *OS_NAMES)
 
 CATEGORY_ICONS = {
@@ -35,7 +36,14 @@ CATEGORY_ICONS = {
     "Web": "🌐",
 }
 
-OS_LABELS = {"linux": "Linux", "windows": "Windows"}
+OS_LABELS = {"linux": "Linux", "windows": "Windows", "macos": "macOS"}
+VR_RUNTIME_CHOICES = ("auto", "steamvr", "monado", "wivrn", "alvr", "oculus", "virtualdesktop", "none")
+OS_ICONS = {"linux": "🐧", "windows": "🪟", "macos": "🍎"}
+
+
+def is_posix(os_name: str) -> bool:
+    """Linux ve macOS: POSIX kabuğu, sinyaller, çalıştırma izni, '/' ayırıcı."""
+    return os_name in POSIX_OS
 
 
 class Status(str, Enum):
@@ -140,6 +148,7 @@ class AppItem:
     os_override: str = "auto"
     icon: str | None = None
     autostart: bool = False
+    vr: bool = False                                        # VR oyunu: önce VR çalışma ortamı açılır
     schedule: list[dict[str, Any]] = field(default_factory=list)  # [{"time": "08:30", "days": [0..6], "action": "start"}]
     saves: list[str] = field(default_factory=list)                # oyun kayıt klasörleri (yer tutuculu)
     backup_saves_on_exit: bool = False
@@ -161,6 +170,7 @@ class AppItem:
             os_override=data.get("os_override", "auto"),
             icon=data.get("icon"),
             autostart=bool(data.get("autostart", False)),
+            vr=bool(data.get("vr", False)),
             schedule=list(data.get("schedule") or []),
             saves=list(data.get("saves") or []),
             backup_saves_on_exit=bool(data.get("backup_saves_on_exit", False)),
@@ -174,6 +184,11 @@ class AppItem:
                 if not os_name.startswith("_")
             },
         )
+
+    @property
+    def is_vr(self) -> bool:
+        """'vr': true ya da 'vr' etiketi."""
+        return self.vr or any(t.casefold() == "vr" for t in self.tags)
 
     def effective_os(self, current_os: str) -> str:
         """Hangi profilin kullanılacağını belirler (os_override 'auto' ise aktif OS)."""
@@ -207,11 +222,12 @@ class DriveSpec:
     label: str = ""
     linux: str | None = None
     windows: str | None = None
+    macos: str | None = None   # macOS'te kök yol (ör. /Volumes/Oyunlar)
     device: str | None = None  # Linux'ta udisksctl ile bağlamak için blok aygıtı
     uuid: str | None = None    # bölüm UUID'si / birim seri no (iki OS'te aynı diski eşleştirmek için)
 
     def root_for(self, os_name: str) -> str | None:
-        return self.linux if os_name == "linux" else self.windows
+        return {"linux": self.linux, "windows": self.windows, "macos": self.macos}.get(os_name)
 
     @property
     def display(self) -> str:
@@ -239,6 +255,9 @@ class Settings:
     view: str = "grid"             # grid | compact | list
     sort: str = "favorites"        # favorites | name | usage | manual
     minimize_to_tray: bool = True  # pencere kapatılınca sistem tepsisinde çalışmaya devam et
+    vr_runtime: str = "auto"       # VR oyunlarından önce açılacak ortam: auto | steamvr | monado | wivrn | alvr | oculus | virtualdesktop | none
+    vr_headset_warning: bool = True  # VR oyununda başlık bağlı görünmüyorsa günlüğe uyarı yaz
+    dual_boot: str = "auto"        # auto | on | off — ⏻ düğmesi (auto: diskler/EFI kayıtlarından algılanır)
     reboot_target: str = ""        # diğer OS'in önyükleme kaydı adı (boşsa otomatik bulunur)
     animations: bool = True        # açılış ekranı ve kart animasyonları
     notifications: bool = True     # çökme, sağlık hatası, güncelleme için masaüstü bildirimi
@@ -264,6 +283,7 @@ class Settings:
                 label=spec.get("label", ""),
                 linux=spec.get("linux"),
                 windows=spec.get("windows"),
+                macos=spec.get("macos"),
                 device=spec.get("device"),
                 uuid=spec.get("uuid"),
             )
@@ -291,6 +311,9 @@ class Settings:
             view=data.get("view", defaults.view) or "grid",
             sort=data.get("sort", defaults.sort) or "favorites",
             minimize_to_tray=bool(data.get("minimize_to_tray", defaults.minimize_to_tray)),
+            vr_runtime=data.get("vr_runtime") if data.get("vr_runtime") in VR_RUNTIME_CHOICES else defaults.vr_runtime,
+            vr_headset_warning=bool(data.get("vr_headset_warning", defaults.vr_headset_warning)),
+            dual_boot=data.get("dual_boot", defaults.dual_boot) if data.get("dual_boot") in ("auto", "on", "off") else defaults.dual_boot,
             reboot_target=data.get("reboot_target", defaults.reboot_target) or "",
             animations=bool(data.get("animations", defaults.animations)),
             notifications=bool(data.get("notifications", defaults.notifications)),

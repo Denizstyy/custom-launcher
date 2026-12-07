@@ -15,7 +15,7 @@ AppsAndFeaturesEntries:
 ReleaseDate: 2026-12-06
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/Denizsty/custom-launcher/releases/download/v1.8.0/CustomLauncher-Setup.exe
+    InstallerUrl: https://github.com/Denizstyy/custom-launcher/releases/download/v1.8.0/CustomLauncher-Setup.exe
     InstallerSha256: C3FDC2D2E5F10E4A9B5B9537DDCC3FD5FE8410D290ED27B5DBDB06993E95164B
 ManifestType: installer
 ManifestVersion: 1.12.0

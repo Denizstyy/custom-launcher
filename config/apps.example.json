@@ -19,6 +19,10 @@
         "windows": {
           "type": "executable",
           "target": "${SYSTEMDRIVE}/Program Files (x86)/Steam/steam.exe"
+        },
+        "macos": {
+          "type": "executable",
+          "target": "/Applications/Steam.app"
         }
       }
     },
@@ -52,6 +56,26 @@
       }
     },
     {
+      "id": "steamvr",
+      "name": "SteamVR",
+      "description": "VR çalışma ortamı. 🥽 VR işaretli oyunlardan önce kendiliğinden açılır.",
+      "category": "Araç",
+      "tags": [
+        "vr",
+        "steam"
+      ],
+      "profiles": {
+        "linux": {
+          "type": "url",
+          "target": "steam://rungameid/250820"
+        },
+        "windows": {
+          "type": "url",
+          "target": "steam://rungameid/250820"
+        }
+      }
+    },
+    {
       "id": "vscode",
       "name": "VS Code",
       "description": "Visual Studio Code.",
@@ -69,6 +93,10 @@
         "windows": {
           "type": "executable",
           "target": "${LOCALAPPDATA}/Programs/Microsoft VS Code/Code.exe"
+        },
+        "macos": {
+          "type": "executable",
+          "target": "/Applications/Visual Studio Code.app"
         }
       }
     },
@@ -93,6 +121,10 @@
             "--processStart",
             "Discord.exe"
           ]
+        },
+        "macos": {
+          "type": "executable",
+          "target": "/Applications/Discord.app"
         }
       }
     },
@@ -112,6 +144,10 @@
         "windows": {
           "type": "executable",
           "target": "${PROGRAMFILES}/Mozilla Firefox/firefox.exe"
+        },
+        "macos": {
+          "type": "executable",
+          "target": "/Applications/Firefox.app"
         }
       }
     },
@@ -132,6 +168,10 @@
           "type": "executable",
           "target": "${PROGRAMFILES}/obs-studio/bin/64bit/obs64.exe",
           "working_dir": "${PROGRAMFILES}/obs-studio/bin/64bit"
+        },
+        "macos": {
+          "type": "executable",
+          "target": "/Applications/OBS.app"
         }
       }
     },
@@ -172,6 +212,10 @@
             "grace": 2,
             "restart": true
           }
+        },
+        "macos": {
+          "type": "command",
+          "target": "python3 -m http.server 8000 --bind 127.0.0.1"
         }
       }
     },
@@ -191,6 +235,10 @@
         "windows": {
           "type": "url",
           "target": "http://localhost:8000"
+        },
+        "macos": {
+          "type": "url",
+          "target": "http://localhost:8000"
         }
       }
     },
@@ -208,6 +256,10 @@
           "target": "https://github.com"
         },
         "windows": {
+          "type": "url",
+          "target": "https://github.com"
+        },
+        "macos": {
           "type": "url",
           "target": "https://github.com"
         }
@@ -237,6 +289,10 @@
             "RAPOR_BASLIK": "Windows Sistem Raporu"
           },
           "timeout": 30
+        },
+        "macos": {
+          "type": "script",
+          "target": "${LAUNCHER}/scripts/ornek_hazirlik.sh"
         }
       }
     },
