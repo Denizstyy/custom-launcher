@@ -1,0 +1,17 @@
+pkgbase = custom-launcher
+	pkgdesc = Card-based launcher for games, apps, servers and scripts on Linux, Windows and macOS (dual-boot, VR)
+	pkgver = 1.9.0
+	pkgrel = 1
+	url = https://github.com/Denizstyy/custom-launcher
+	arch = any
+	license = MIT
+	depends = python>=3.10
+	depends = pyside6
+	optdepends = python-psutil: CPU/RAM usage of running apps
+	optdepends = umu-launcher: run Windows games with Proton
+	optdepends = wine: run Windows programs
+	optdepends = docker: Docker / Compose cards
+	source = custom-launcher-1.9.0.tar.gz::https://github.com/Denizstyy/custom-launcher/archive/refs/tags/v1.9.0.tar.gz
+	sha256sums = f297f5863e42b6bac9f976dde2c9d7896d730a88ad0c0912b6fa39036f608ba1
+
+pkgname = custom-launcher

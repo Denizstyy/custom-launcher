@@ -1,5 +1,5 @@
 # Maintainer: Denizsty <https://github.com/Denizstyy>
-# AUR'a göndermeden önce: sha256sums'u `updpkgsums` ile doldurun, `makepkg --printsrcinfo > .SRCINFO`.
+# Her sürümde: pkgver ve sha256sums'u güncelleyin (`updpkgsums`), `makepkg --printsrcinfo > .SRCINFO`.
 pkgname=custom-launcher
 pkgver=1.9.0
 pkgrel=1
@@ -15,7 +15,7 @@ optdepends=(
   'docker: Docker / Compose cards'
 )
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('f297f5863e42b6bac9f976dde2c9d7896d730a88ad0c0912b6fa39036f608ba1')
 
 check() {
   cd "$pkgname-$pkgver"
