@@ -198,6 +198,7 @@ Kartlara sağ tıklayıp **Düzenle / Çoğalt / Sil** seçilebilir. Elle düzen
 Modlar kartların üstündeki bantta görünür: tıklayınca öğeleri sırayla başlatır, çalışıyorsa durdurur.
 
 **Diğer işletim sistemine geçiş (⏻):** Linux'ta `efibootmgr` ile Windows Boot Manager kaydı, Windows'ta `bcdedit` ile Linux kaydı (ubuntu, grub, fedora…) bulunur ve **yalnızca bir sonraki açılış** ayarlanır; kalıcı önyükleme sırası değişmez. Yönetici parolası veya UAC izni istenir. Kayıt bulunamazsa `settings.json` → `"reboot_target"` alanına kaydın adını yazın.
+Launcher açılışta bilgisayarda ikinci bir işletim sistemi olup olmadığını **otomatik algılar** (Linux: EFI kayıtları, EFI bölümü, NTFS/Windows bölümleri; Windows: Linux bölüm türleri) ve tek işletim sistemli bilgisayarlarda ⏻ düğmesini gizler. Ayarlar → Gelişmiş → **Dual-boot** ile "Her zaman göster" / "Gizle" seçilebilir.
 
 ## 4. Dual-boot disk yollarını yapılandırma
 
@@ -274,6 +275,7 @@ Steam ile başlatılan oyunlarda takip edilen süreç `steam` komutudur, oyunun 
 | `view` | `"grid"` | `grid`, `compact` veya `list` |
 | `sort` | `"favorites"` | `favorites`, `name`, `usage` veya `manual` (kartları sürükle-bırakla sıralama) |
 | `minimize_to_tray` | `true` | Pencere kapatılınca sistem tepsisinde çalışmaya devam et |
+| `dual_boot` | `"auto"` | ⏻ düğmesi: `auto` (algıla), `on` (her zaman göster), `off` (gizle) |
 | `reboot_target` | `""` | Diğer işletim sisteminin önyükleme kaydı adı (boşsa otomatik bulunur) |
 | `animations` | `true` | Açılış ekranı ve kartların kademeli belirme animasyonu (▦ menüsünden de kapatılır) |
 | `notifications` | `true` | Çökme, sağlık hatası, güncelleme ve zamanlama için masaüstü bildirimi |

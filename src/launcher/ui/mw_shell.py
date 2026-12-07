@@ -4,7 +4,9 @@ MainWindow'a karıştırılır (mixin); self, MainWindow örneğidir.
 """
 
 from __future__ import annotations
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QTimer
+import threading
+
+from PySide6.QtCore import QEasingCurve, QObject, QPropertyAnimation, QTimer, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QApplication,
@@ -17,6 +19,7 @@ from .. import strings as T
 from ..core.errors import LauncherError
 from ..core.models import OS_LABELS
 from .dialogs import show_error
+from ..core import dualboot
 from ..core.bootswitch import (
     find_windows_entry,
     linux_reboot_command,
@@ -25,7 +28,39 @@ from ..core.bootswitch import (
 )
 
 
+class _DualBootSignals(QObject):
+    detected = Signal(object)   # DualBootInfo
+
+
 class ShellMixin:
+    # ------------------------------------------------------------------ #
+    # Dual-boot algılama: ⏻ düğmesi yalnızca ikinci OS varsa gösterilir
+    # ------------------------------------------------------------------ #
+    def _setup_dualboot(self) -> None:
+        self._dualboot_info = None
+        self._dualboot_sig = _DualBootSignals(self)
+        self._dualboot_sig.detected.connect(self._on_dualboot_detected)
+        self._apply_dualboot()
+        os_name = self.ctx.os_name
+        threading.Thread(target=lambda: self._dualboot_sig.detected.emit(dualboot.detect(os_name)),
+                         daemon=True, name="dualboot-detect").start()
+
+    def _on_dualboot_detected(self, info) -> None:
+        self._dualboot_info = info
+        if info.detected:
+            self._log_system(T.DUALBOOT_FOUND.format(r=info.reason))
+        elif info.detected is False and self.ctx.settings.dual_boot == "auto":
+            self._log_system(T.DUALBOOT_NONE)
+        self._apply_dualboot()
+
+    def _apply_dualboot(self) -> None:
+        mode = self.ctx.settings.dual_boot
+        if mode == "auto" and self._dualboot_info is None:
+            visible = False  # algılama bitene kadar gizli (kısa süre)
+        else:
+            visible = dualboot.resolve(mode, self._dualboot_info)
+        self.power_btn.setVisible(visible)
+
     def _setup_tray(self) -> None:
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return

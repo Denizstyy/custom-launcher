@@ -144,6 +144,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self.quick.launch_group.connect(self.launch_group)
         self.tray: QSystemTrayIcon | None = None
         self._setup_tray()
+        self._setup_dualboot()
         self._setup_v18()
 
         self.updates = UpdateController(self, self.update_btn, self.ctx.app_dir, self.ctx.data_dir,
@@ -987,6 +988,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self.hidden_btn.blockSignals(True)
         self.hidden_btn.setChecked(not self.ctx.settings.hide_unsupported)
         self.hidden_btn.blockSignals(False)
+        self._apply_dualboot()
         self._populate()
         self._show_report(report)
         self.statusBar().showMessage(T.STATUS_CONFIG_RELOADED.format(n=len(self.ctx.items)), 4000)

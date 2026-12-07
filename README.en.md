@@ -198,6 +198,7 @@ Right-click a card for **Edit / Duplicate / Delete**. To edit by hand, the **⚙
 Modes appear in a bar above the cards: click to start the items in order, click again to stop them.
 
 **Switching OS (⏻):** on Linux, `efibootmgr` finds the Windows Boot Manager entry; on Windows, `bcdedit` finds the Linux entry (ubuntu, grub, fedora…). **Only the next boot** is set; the permanent boot order is unchanged. You'll be asked for an administrator password or UAC permission. If no entry is found, put its name in `settings.json` → `"reboot_target"`.
+At startup the launcher **detects automatically** whether a second operating system is installed (Linux: EFI entries, the EFI partition, NTFS/Windows partitions; Windows: Linux partition types) and hides the ⏻ button on single-OS computers. Choose "Always show" / "Hide" in Settings → Advanced → **Dual-boot**.
 
 ## 4. Configuring dual-boot drive paths
 
@@ -274,6 +275,7 @@ For Steam games, the tracked process is the `steam` command, not the game itself
 | `view` | `"grid"` | `grid`, `compact` or `list` |
 | `sort` | `"favorites"` | `favorites`, `name`, `usage` or `manual` (drag-and-drop ordering) |
 | `minimize_to_tray` | `true` | Keep running in the system tray when the window is closed |
+| `dual_boot` | `"auto"` | ⏻ button: `auto` (detect), `on` (always show), `off` (hide) |
 | `reboot_target` | `""` | Boot entry name of the other OS (detected automatically if empty) |
 | `animations` | `true` | Splash screen and staggered card fade-in (also toggled in the ▦ menu) |
 | `notifications` | `true` | Desktop notifications for crashes, health failures, updates and schedules |

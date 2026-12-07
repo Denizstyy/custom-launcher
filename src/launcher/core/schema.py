@@ -180,6 +180,7 @@ SETTINGS_SCHEMA: dict[str, Any] = {
         "view": {"enum": ["grid", "compact", "list"]},
         "sort": {"enum": ["favorites", "name", "usage", "manual"]},
         "minimize_to_tray": {"type": "boolean"},
+        "dual_boot": {"enum": ["auto", "on", "off"]},
         "reboot_target": {"type": "string"},
         "animations": {"type": "boolean"},
         "gamepad": {"type": "boolean"},

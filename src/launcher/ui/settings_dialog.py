@@ -207,6 +207,8 @@ class SettingsDialog(QDialog):
         self.sgdb = QLineEdit(raw.get("steamgriddb_api_key", ""))
         self.sgdb.setEchoMode(QLineEdit.EchoMode.Password)
         self.sgdb.setPlaceholderText("steamgriddb.com → Preferences → API")
+        self.dual_boot = combo([("auto", T.SET_DUALBOOT_AUTO), ("on", T.SET_DUALBOOT_ON), ("off", T.SET_DUALBOOT_OFF)],
+                               raw.get("dual_boot", "auto"))
         self.reboot_target = QLineEdit(raw.get("reboot_target", ""))
         self.reboot_target.setPlaceholderText(T.BOOT_AUTO)
         self.disk_warn = QSpinBox()
@@ -224,6 +226,7 @@ class SettingsDialog(QDialog):
         self.refresh.setSuffix(" s")
         self.refresh.setValue(float(raw.get("status_refresh_seconds", 5)))
         f3.addRow(T.SET_SGDB, self.sgdb)
+        f3.addRow(T.SET_DUALBOOT, self.dual_boot)
         f3.addRow(T.SET_REBOOT_TARGET, self.reboot_target)
         f3.addRow(T.SET_DISK_WARN, self.disk_warn)
         f3.addRow(T.SET_RECENT, self.recent)
@@ -272,6 +275,7 @@ class SettingsDialog(QDialog):
             "command_timeout": self.timeout.value(), "stop_grace_seconds": self.grace.value(),
             "shell_linux": self.shell.text().strip() or "/bin/bash", "editor": self.editor.text().strip(),
             "steamgriddb_api_key": self.sgdb.text().strip(), "reboot_target": self.reboot_target.text().strip(),
+            "dual_boot": self.dual_boot.currentData(),
             "disk_warn_percent": self.disk_warn.value(), "recent_limit": self.recent.value(),
             "log_max_lines": self.log_lines.value(), "status_refresh_seconds": self.refresh.value(),
         })

@@ -49,6 +49,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "view": "grid",
     "sort": "favorites",
     "minimize_to_tray": True,
+    "dual_boot": "auto",
     "reboot_target": "",
     "animations": True,
     "notifications": True,

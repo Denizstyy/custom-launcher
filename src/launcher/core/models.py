@@ -239,6 +239,7 @@ class Settings:
     view: str = "grid"             # grid | compact | list
     sort: str = "favorites"        # favorites | name | usage | manual
     minimize_to_tray: bool = True  # pencere kapatılınca sistem tepsisinde çalışmaya devam et
+    dual_boot: str = "auto"        # auto | on | off — ⏻ düğmesi (auto: diskler/EFI kayıtlarından algılanır)
     reboot_target: str = ""        # diğer OS'in önyükleme kaydı adı (boşsa otomatik bulunur)
     animations: bool = True        # açılış ekranı ve kart animasyonları
     notifications: bool = True     # çökme, sağlık hatası, güncelleme için masaüstü bildirimi
@@ -291,6 +292,7 @@ class Settings:
             view=data.get("view", defaults.view) or "grid",
             sort=data.get("sort", defaults.sort) or "favorites",
             minimize_to_tray=bool(data.get("minimize_to_tray", defaults.minimize_to_tray)),
+            dual_boot=data.get("dual_boot", defaults.dual_boot) if data.get("dual_boot") in ("auto", "on", "off") else defaults.dual_boot,
             reboot_target=data.get("reboot_target", defaults.reboot_target) or "",
             animations=bool(data.get("animations", defaults.animations)),
             notifications=bool(data.get("notifications", defaults.notifications)),
