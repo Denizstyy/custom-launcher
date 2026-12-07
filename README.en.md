@@ -350,7 +350,8 @@ custom-launcher/
 ```bash
 python3 -m unittest discover -s tests -t .
 ```
-New release: `git tag v1.2.1 && git push --tags`. GitHub Actions runs the tests, builds `CustomLauncher.exe` on Windows and attaches it to the Releases page.
+**Releases are published automatically:** bump `__version__` in `src/launcher/__init__.py` and merge into `main`. GitHub Actions runs the tests; if the `vX.Y.Z` tag doesn't exist yet it creates the tag and the release, and attaches the Windows (`.exe` + installer), Linux (AppImage) and macOS (`.dmg`) packages.
+Pushing a tag by hand (`git tag v1.2.1 && git push --tags`) still works. If the tag already exists, the automation does nothing.
 
 ## Code signing
 

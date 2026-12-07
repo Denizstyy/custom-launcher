@@ -350,7 +350,8 @@ custom-launcher/
 ```bash
 python3 -m unittest discover -s tests -t .
 ```
-Yeni sürüm: `git tag v1.2.1 && git push --tags`. GitHub Actions testleri çalıştırır, Windows'ta `CustomLauncher.exe` üretir ve Releases sayfasına ekler.
+**Yeni sürüm otomatik yayınlanır:** `src/launcher/__init__.py` içindeki `__version__` değerini artırıp `main`'e birleştirin. GitHub Actions testleri çalıştırır; `vX.Y.Z` etiketi yoksa etiketi ve sürümü oluşturur, Windows (`.exe` + kurulum), Linux (AppImage) ve macOS (`.dmg`) paketlerini Releases sayfasına ekler.
+Etiketi elle göndermek (`git tag v1.2.1 && git push --tags`) de hâlâ çalışır. Etiket zaten varsa otomasyon hiçbir şey yapmaz.
 
 ## Kod imzalama
 
