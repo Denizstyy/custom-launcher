@@ -16,6 +16,6 @@ ReleaseDate: 2026-12-07
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/Denizstyy/custom-launcher/releases/download/v1.9.0/CustomLauncher-Setup.exe
-    InstallerSha256: 0000000000000000000000000000000000000000000000000000000000000000  # v1.9.0 kurulum dosyası yayınlanınca doldurulacak
+    InstallerSha256: 67D9D4323738CD638AEF9F2A5090C7D8A87BD911D16C9FD057CF2899B6F18EAB
 ManifestType: installer
 ManifestVersion: 1.12.0
