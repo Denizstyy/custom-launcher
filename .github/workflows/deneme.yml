@@ -1,0 +1,11 @@
+name: Deneme
+on: pull_request
+jobs:
+  merhaba:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo merhaba
+  checkout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
