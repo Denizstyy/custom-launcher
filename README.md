@@ -43,21 +43,21 @@ Ayrıntılı kılavuz: **[custom-launcher.vercel.app/docs](https://custom-launch
 
 ### Linux (tek komut)
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Denizsty/custom-launcher/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash
 ```
 Gereksinimler: `git`, Python 3.10+ ve `python3-venv`. Eksik olanlar varsa betik dağıtımına uygun kurulum komutunu söyler.
 Program `~/.local/share/custom-launcher` içine kurulur. Uygulama menüsüne **Custom Launcher** ve terminale `custom-launcher` komutu eklenir.
 Güncellemek için aynı komutu tekrar çalıştırın. Kaldırmak için:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Denizsty/custom-launcher/main/install.sh | bash -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash -s -- --uninstall
 ```
 
 ### Linux (AppImage)
-[Releases](https://github.com/Denizsty/custom-launcher/releases/latest) sayfasından **CustomLauncher-x86_64.AppImage** dosyasını indirin, çalıştırılabilir yapın (`chmod +x`) ve açın. Kurulum istemez, uygulamanın içinden kendini günceller.
+[Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) sayfasından **CustomLauncher-x86_64.AppImage** dosyasını indirin, çalıştırılabilir yapın (`chmod +x`) ve açın. Kurulum istemez, uygulamanın içinden kendini günceller.
 AUR, Flatpak ve winget tanımları [packaging/](packaging/README.md) klasöründe hazırdır (henüz bu depolara gönderilmedi).
 
 ### Windows
-[Releases](https://github.com/Denizsty/custom-launcher/releases/latest) sayfasından:
+[Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) sayfasından:
 - **CustomLauncher-Setup.exe** (önerilen): Başlat menüsü ve masaüstü kısayolu, isteğe bağlı "Windows açılınca tepside başlat", `Ctrl+Alt+Space` hızlı başlatıcı kısayolu ve kaldırıcı ekler. Kullanıcı klasörüne kurulur, yönetici izni istemez.
 - **CustomLauncher.exe**: Kurulumsuz, taşınabilir tek dosya.
 
@@ -65,7 +65,7 @@ Python gerekmez. İmzasız olduğu için SmartScreen ilk açılışta uyarı ver
 
 ### Kaynak koddan (geliştiriciler)
 ```bash
-git clone https://github.com/Denizsty/custom-launcher.git && cd custom-launcher
+git clone https://github.com/Denizstyy/custom-launcher.git && cd custom-launcher
 python3 -m pip install -r requirements.txt
 python3 launcher.py
 ```

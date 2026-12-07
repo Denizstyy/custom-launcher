@@ -43,21 +43,21 @@ Full guide: **[custom-launcher.vercel.app/docs](https://custom-launcher.vercel.a
 
 ### Linux (one command)
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Denizsty/custom-launcher/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash
 ```
 Requirements: `git`, Python 3.10+ and `python3-venv`. If anything is missing, the script prints the right install command for your distro.
 The app is installed to `~/.local/share/custom-launcher`, and you get a **Custom Launcher** menu entry and a `custom-launcher` terminal command.
 Run the same command again to update. To uninstall:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Denizsty/custom-launcher/main/install.sh | bash -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash -s -- --uninstall
 ```
 
 ### Linux (AppImage)
-Download **CustomLauncher-x86_64.AppImage** from the [Releases](https://github.com/Denizsty/custom-launcher/releases/latest) page, make it executable (`chmod +x`) and open it. No install needed; it updates itself from inside the app.
+Download **CustomLauncher-x86_64.AppImage** from the [Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) page, make it executable (`chmod +x`) and open it. No install needed; it updates itself from inside the app.
 AUR, Flatpak and winget manifests are ready in [packaging/](packaging/README.md) (not submitted to those repositories yet).
 
 ### Windows
-From the [Releases](https://github.com/Denizsty/custom-launcher/releases/latest) page:
+From the [Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) page:
 - **CustomLauncher-Setup.exe** (recommended): adds Start menu and desktop shortcuts, an optional "start in the tray with Windows", a `Ctrl+Alt+Space` quick-launcher shortcut and an uninstaller. Installs per user, no administrator rights needed.
 - **CustomLauncher.exe**: a portable single file, no installation.
 
@@ -65,7 +65,7 @@ No Python needed. The exe is unsigned, so SmartScreen may warn on first launch: 
 
 ### From source (developers)
 ```bash
-git clone https://github.com/Denizsty/custom-launcher.git && cd custom-launcher
+git clone https://github.com/Denizstyy/custom-launcher.git && cd custom-launcher
 python3 -m pip install -r requirements.txt
 python3 launcher.py
 ```

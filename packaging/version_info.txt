@@ -6,7 +6,7 @@ VSVersionInfo(
       StringStruct('FileDescription', 'Custom Launcher'),
       StringStruct('ProductName', 'Custom Launcher'),
       StringStruct('CompanyName', 'Custom Launcher contributors'),
-      StringStruct('LegalCopyright', 'MIT License - github.com/Denizsty/custom-launcher'),
+      StringStruct('LegalCopyright', 'MIT License - github.com/Denizstyy/custom-launcher'),
       StringStruct('FileVersion', '1.8.0'),
       StringStruct('ProductVersion', '1.8.0'),
       StringStruct('OriginalFilename', 'CustomLauncher.exe'),

@@ -26,7 +26,7 @@
     <div class="lang" role="group" aria-label="Language">
       <button data-lang="tr">TR</button><button data-lang="en">EN</button>
     </div>
-    <a class="gh" href="https://github.com/Denizsty/custom-launcher" aria-label="GitHub">
+    <a class="gh" href="https://github.com/Denizstyy/custom-launcher" aria-label="GitHub">
       <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
       <span>GitHub</span>
     </a>
@@ -63,14 +63,14 @@
 <h2 id="install"><span lang="tr">Kurulum</span><span lang="en">Install</span></h2>
 
 <h3>Windows</h3>
-<p lang="tr"><a href="https://github.com/Denizsty/custom-launcher/releases/latest/download/CustomLauncher-Setup.exe">CustomLauncher-Setup.exe</a> kullanıcı başına kurulur, yönetici izni istemez. Taşınabilir <code>CustomLauncher.exe</code> de var. Python gerekmez.</p><p lang="en"><a href="https://github.com/Denizsty/custom-launcher/releases/latest/download/CustomLauncher-Setup.exe">CustomLauncher-Setup.exe</a> installs per user and does not ask for admin rights. A portable <code>CustomLauncher.exe</code> is also available. No Python needed.</p>
+<p lang="tr"><a href="https://github.com/Denizstyy/custom-launcher/releases/latest/download/CustomLauncher-Setup.exe">CustomLauncher-Setup.exe</a> kullanıcı başına kurulur, yönetici izni istemez. Taşınabilir <code>CustomLauncher.exe</code> de var. Python gerekmez.</p><p lang="en"><a href="https://github.com/Denizstyy/custom-launcher/releases/latest/download/CustomLauncher-Setup.exe">CustomLauncher-Setup.exe</a> installs per user and does not ask for admin rights. A portable <code>CustomLauncher.exe</code> is also available. No Python needed.</p>
 <div class="callout"><span lang="tr">Exe henüz imzasız. SmartScreen uyarırsa: <b>Ek bilgi → Yine de çalıştır</b>.</span><span lang="en">The exe is not signed yet. If SmartScreen warns: <b>More info → Run anyway</b>.</span></div>
 <h3>Linux</h3>
 <pre><code># AppImage
 chmod +x CustomLauncher-x86_64.AppImage && ./CustomLauncher-x86_64.AppImage
 
 # <span lang="tr">veya kaynak koddan (git, Python 3.10+, python3-venv)</span><span lang="en">or from source (git, Python 3.10+, python3-venv)</span>
-curl -fsSL https://raw.githubusercontent.com/Denizsty/custom-launcher/main/install.sh | bash</code></pre>
+curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash</code></pre>
 <p lang="tr">Kurulum betiği aynı komutla günceller; kaldırmak için <code>bash -s -- --uninstall</code>. AppImage ve exe uygulamanın içinden güncellenir (⬆ düğmesi).</p><p lang="en">The install script updates with the same command; to remove use <code>bash -s -- --uninstall</code>. The AppImage and the exe update from inside the app (⬆ button).</p>
 
 <h2 id="first-run"><span lang="tr">İlk açılış</span><span lang="en">First run</span></h2>
@@ -192,7 +192,7 @@ curl -fsSL https://raw.githubusercontent.com/Denizsty/custom-launcher/main/insta
 </tbody></table>
 <p lang="tr">İçinde: <code>config/apps.json</code>, <code>config/settings.json</code>, <code>data/</code> (loglar, kullanım geçmişi, yedekler), <code>plugins/</code>, <code>templates/</code>. JSON dosyaları dışarıdan düzenlenince launcher otomatik yeniden yükler; hatalıysa satır ve sütunla gösterir.</p><p lang="en">Inside: <code>config/apps.json</code>, <code>config/settings.json</code>, <code>data/</code> (logs, usage history, backups), <code>plugins/</code>, <code>templates/</code>. When the JSON files are edited outside the app the launcher reloads them; errors are shown with line and column.</p>
 <h2 id="privacy"><span lang="tr">Gizlilik</span><span lang="en">Privacy</span></h2>
-<p lang="tr">Telemetri yoktur. İnternete yalnızca güncelleme denetimi (GitHub, 6 saatte bir, kapatılabilir), ProtonDB rozetleri (kapatılabilir), istediğinizde SteamGridDB ve sizin tanımladığınız sağlık denetimleri için bağlanır. Ayrıntılar: <a href="https://github.com/Denizsty/custom-launcher/blob/main/CODE_SIGNING_POLICY.md#privacy-policy--gizlilik">gizlilik politikası</a>.</p><p lang="en">There is no telemetry. It only goes online for the update check (GitHub, every 6 hours, can be turned off), ProtonDB badges (can be turned off), SteamGridDB when you ask, and health checks you set up. Details: <a href="https://github.com/Denizsty/custom-launcher/blob/main/CODE_SIGNING_POLICY.md#privacy-policy--gizlilik">privacy policy</a>.</p>
+<p lang="tr">Telemetri yoktur. İnternete yalnızca güncelleme denetimi (GitHub, 6 saatte bir, kapatılabilir), ProtonDB rozetleri (kapatılabilir), istediğinizde SteamGridDB ve sizin tanımladığınız sağlık denetimleri için bağlanır. Ayrıntılar: <a href="https://github.com/Denizstyy/custom-launcher/blob/main/CODE_SIGNING_POLICY.md#privacy-policy--gizlilik">gizlilik politikası</a>.</p><p lang="en">There is no telemetry. It only goes online for the update check (GitHub, every 6 hours, can be turned off), ProtonDB badges (can be turned off), SteamGridDB when you ask, and health checks you set up. Details: <a href="https://github.com/Denizstyy/custom-launcher/blob/main/CODE_SIGNING_POLICY.md#privacy-policy--gizlilik">privacy policy</a>.</p>
 <h2 id="faq"><span lang="tr">Sık sorulan sorular</span><span lang="en">Frequently asked questions</span></h2>
 <h3><span lang="tr">Kart "Bulunamadı" diyor.</span><span lang="en">A card says "Missing".</span></h3>
 <p lang="tr">Yol yanlış veya disk bağlı değil. <code>custom-launcher --check</code> her kartın durumunu ve nedenini listeler.</p><p lang="en">The path is wrong or the disk is not mounted. <code>custom-launcher --check</code> lists every card's status and the reason.</p>
@@ -210,11 +210,11 @@ curl -fsSL https://raw.githubusercontent.com/Denizsty/custom-launcher/main/insta
   <div class="wrap">
     <span>© 2026 Custom Launcher · MIT</span>
     <span>
-      <a href="https://github.com/Denizsty/custom-launcher">GitHub</a> ·
+      <a href="https://github.com/Denizstyy/custom-launcher">GitHub</a> ·
       <a href="/docs"><span lang="tr">Belgeler</span><span lang="en">Docs</span></a> ·
       <a href="/changelog"><span lang="tr">Yenilikler</span><span lang="en">What's new</span></a> ·
-      <a href="https://github.com/Denizsty/custom-launcher/releases"><span lang="tr">Sürümler</span><span lang="en">Releases</span></a> ·
-      <a href="https://github.com/Denizsty/custom-launcher/issues"><span lang="tr">Sorun bildir</span><span lang="en">Report an issue</span></a>
+      <a href="https://github.com/Denizstyy/custom-launcher/releases"><span lang="tr">Sürümler</span><span lang="en">Releases</span></a> ·
+      <a href="https://github.com/Denizstyy/custom-launcher/issues"><span lang="tr">Sorun bildir</span><span lang="en">Report an issue</span></a>
     </span>
   </div>
 </footer>

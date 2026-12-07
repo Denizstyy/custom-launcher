@@ -14,8 +14,8 @@
   </description>
   <launchable type="desktop-id">io.github.denizsty.CustomLauncher.desktop</launchable>
   <url type="homepage">https://custom-launcher.vercel.app</url>
-  <url type="bugtracker">https://github.com/Denizsty/custom-launcher/issues</url>
-  <url type="vcs-browser">https://github.com/Denizsty/custom-launcher</url>
+  <url type="bugtracker">https://github.com/Denizstyy/custom-launcher/issues</url>
+  <url type="vcs-browser">https://github.com/Denizstyy/custom-launcher</url>
   <developer id="io.github.denizsty">
     <name>Denizsty</name>
   </developer>

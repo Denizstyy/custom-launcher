@@ -3,13 +3,13 @@
 #  Custom Launcher — Linux kurulum / güncelleme / kaldırma
 #
 #  Kurulum veya güncelleme:
-#    curl -fsSL https://raw.githubusercontent.com/Denizsty/custom-launcher/main/install.sh | bash
+#    curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash
 #  Kaldırma (yapılandırmanız ~/.config/custom-launcher içinde korunur):
-#    curl -fsSL https://raw.githubusercontent.com/Denizsty/custom-launcher/main/install.sh | bash -s -- --uninstall
+#    curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash -s -- --uninstall
 # =============================================================================
 set -euo pipefail
 
-REPO="${CUSTOM_LAUNCHER_REPO:-Denizsty/custom-launcher}"
+REPO="${CUSTOM_LAUNCHER_REPO:-Denizstyy/custom-launcher}"
 BRANCH="${CUSTOM_LAUNCHER_BRANCH:-main}"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 APP_HOME="$DATA_HOME/custom-launcher"

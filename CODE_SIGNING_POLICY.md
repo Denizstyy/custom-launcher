@@ -19,8 +19,8 @@ The installer contains only the already-signed `CustomLauncher.exe`. Third-party
 
 | Role | Members |
 |---|---|
-| Committers and reviewers | [Denizsty](https://github.com/Denizsty) |
-| Approvers (approve each signing request) | [Denizsty](https://github.com/Denizsty) |
+| Committers and reviewers | [Denizsty](https://github.com/Denizstyy) |
+| Approvers (approve each signing request) | [Denizsty](https://github.com/Denizstyy) |
 
 All members use multi-factor authentication on GitHub and SignPath.
 
@@ -45,4 +45,4 @@ Programs you add to the launcher are started by the launcher, but what *they* do
 
 ## Reporting / Bildirim
 
-If you believe a signed release is malicious or was signed improperly, open an issue at <https://github.com/Denizsty/custom-launcher/issues> or contact SignPath Foundation via <https://signpath.org/>.
+If you believe a signed release is malicious or was signed improperly, open an issue at <https://github.com/Denizstyy/custom-launcher/issues> or contact SignPath Foundation via <https://signpath.org/>.
