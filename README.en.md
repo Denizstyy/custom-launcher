@@ -228,7 +228,7 @@ When you launch a VR game, the launcher:
 | Monado / WiVRn / ALVR | `monado-service`, `wivrn-server` (or Flatpak), `alvr_dashboard` | ALVR |
 | Meta Quest Link, Virtual Desktop | — | under Program Files |
 
-The **🥽** menu in the top bar shows the headset, the installed runtimes and whether they are running; you can start a runtime by hand and list **VR games only**. VR is off on macOS because SteamVR has no macOS version.
+The **🥽** menu in the top bar shows the headset, the installed runtimes and whether they are running; you can start a runtime by hand and list **VR games only** (the header shows **· 🥽 VR** while the filter is on). VR is off on macOS because SteamVR has no macOS version.
 
 ## 4. Configuring dual-boot drive paths
 

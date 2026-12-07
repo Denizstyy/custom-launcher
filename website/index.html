@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Custom Launcher — Dual-boot uygulama başlatıcı</title>
-<meta name="description" content="Linux ve Windows dual-boot için oyun, araç, sunucu ve betik başlatıcı. Açık kaynak, Türkçe ve İngilizce.">
+<meta name="description" content="Linux, Windows ve macOS için oyun, araç, sunucu ve betik başlatıcı; dual-boot ve VR desteği. Açık kaynak, Türkçe ve İngilizce.">
 <meta property="og:title" content="Custom Launcher">
-<meta property="og:description" content="One launcher for both of your operating systems. Games, tools, servers and scripts — on Linux and Windows.">
+<meta property="og:description" content="One launcher for both of your operating systems. Games, tools, servers and scripts — on Linux, Windows and macOS.">
 <meta property="og:image" content="/img/screenshot-en.png">
 <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,8 +45,8 @@
       <span lang="en">Two operating systems,<br><em>one launcher.</em></span>
     </h1>
     <p class="lead">
-      <span lang="tr">Oyunlarınızı, araçlarınızı, sunucularınızı ve betiklerinizi Linux'ta da Windows'ta da aynı yerden açın. Diğer sistemin diskindeki programlar bile tek tıkla çalışır.</span>
-      <span lang="en">Launch your games, tools, servers and scripts from one place on Linux and Windows. Even programs on the other system's disk run with one click.</span>
+      <span lang="tr">Oyunlarınızı, araçlarınızı, sunucularınızı ve betiklerinizi Linux, Windows ve macOS'ta aynı yerden açın. Diğer sistemin diskindeki programlar bile tek tıkla çalışır.</span>
+      <span lang="en">Launch your games, tools, servers and scripts from one place on Linux, Windows and macOS. Even programs on the other system's disk run with one click.</span>
     </p>
     <div class="cta">
       <a class="btn primary" id="dl-win" href="https://github.com/Denizstyy/custom-launcher/releases/latest/download/CustomLauncher-Setup.exe">
@@ -57,8 +57,11 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg>
         <span><span lang="tr">Linux için indir</span><span lang="en">Download for Linux</span> <small>AppImage</small></span>
       </a>
+      <a class="btn" href="https://github.com/Denizstyy/custom-launcher/releases/latest">
+        <span>🍎 <span lang="tr">macOS</span><span lang="en">macOS</span> <small>.dmg</small></span>
+      </a>
     </div>
-    <p class="meta"><span lang="tr">Windows 10/11 · Ubuntu, Fedora, Arch ve diğerleri · Python gerekmez (Windows)</span><span lang="en">Windows 10/11 · Ubuntu, Fedora, Arch and more · No Python needed (Windows)</span></p>
+    <p class="meta"><span lang="tr">Windows 10/11 · Ubuntu, Fedora, Arch ve diğerleri · macOS 11+ (Apple Silicon) · Python gerekmez (Windows, macOS)</span><span lang="en">Windows 10/11 · Ubuntu, Fedora, Arch and more · macOS 11+ (Apple Silicon) · No Python needed (Windows, macOS)</span></p>
 
     <div class="shot reveal">
       <div class="bar"><i></i><i></i><i></i></div>
@@ -107,6 +110,12 @@
       <div class="card reveal"><div class="ico">🧩</div>
         <h3><span lang="tr">Eklentiler ve şablonlar</span><span lang="en">Plugins and templates</span></h3>
         <p><span lang="tr">10 hazır şablon (HTTP sunucusu, npm, Minecraft, Jupyter…) ve Python eklentileri. Discord'da "Oynuyor" durumu.</span><span lang="en">10 ready-made templates (HTTP server, npm, Minecraft, Jupyter…) and Python plugins. "Playing" status on Discord.</span></p></div>
+      <div class="card reveal"><div class="ico">🥽</div>
+        <h3><span lang="tr">VR oyunları</span><span lang="en">VR games</span></h3>
+        <p><span lang="tr">VR oyunundan önce SteamVR, Monado, WiVRn, ALVR veya Quest Link açılır ve hazır olması beklenir. Başlık algılama, VR oyunlarını otomatik etiketleme, "yalnızca VR" süzgeci.</span><span lang="en">SteamVR, Monado, WiVRn, ALVR or Quest Link starts and is awaited before a VR game. Headset detection, automatic VR tagging, a "VR only" filter.</span></p></div>
+      <div class="card reveal"><div class="ico">🍎</div>
+        <h3><span lang="tr">macOS</span><span lang="en">macOS</span></h3>
+        <p><span lang="tr"><code>/Applications</code> uygulamaları ikonlarıyla, macOS Steam ve Heroic oyunları, <code>/Volumes</code> diskleri. Her kartta ayrı bir macOS profili.</span><span lang="en"><code>/Applications</code> apps with their icons, macOS Steam and Heroic games, <code>/Volumes</code> disks. A separate macOS profile on every card.</span></p></div>
       <div class="card reveal"><div class="ico">🎨</div>
         <h3><span lang="tr">Size göre</span><span lang="en">Make it yours</span></h3>
         <p><span lang="tr">Açık/koyu tema, 7 vurgu rengi, ızgara/kompakt/liste görünüm, Türkçe ve İngilizce arayüz.</span><span lang="en">Light/dark theme, 7 accent colors, grid/compact/list views, Turkish and English UI.</span></p></div>
@@ -184,6 +193,14 @@
           <span lang="en">Needs <code>git</code>, Python 3.10+ and <code>python3-venv</code>. The same command updates; add <code>-s -- --uninstall</code> to remove.</span><br>
           <a class="btn" href="https://github.com/Denizstyy/custom-launcher/releases/latest/download/CustomLauncher-x86_64.AppImage">AppImage</a>
           <p class="note"><span lang="tr">AppImage kurulum istemez: indirin, çalıştırılabilir yapın, açın. Kendini uygulama içinden günceller.</span><span lang="en">The AppImage needs no install: download, make it executable, open. It updates itself from inside the app.</span></p>
+        </div>
+      </div>
+      <div class="term reveal">
+        <header><span>🍎 macOS</span></header>
+        <div class="body">
+          <span lang="tr"><code>.dmg</code> dosyasını açıp <b>Custom Launcher</b>'ı Uygulamalar'a sürükleyin. Apple onayı (notarize) olmadığı için ilk açılışta <b>sağ tık → Aç</b>. Intel Mac'lerde yukarıdaki Linux komutu da çalışır (Homebrew ile <code>python@3.12</code>, <code>git</code>).</span>
+          <span lang="en">Open the <code>.dmg</code> and drag <b>Custom Launcher</b> to Applications. It is not notarized, so <b>right-click → Open</b> the first time. On Intel Macs the Linux command above works too (<code>python@3.12</code> and <code>git</code> from Homebrew).</span><br>
+          <a class="btn" href="https://github.com/Denizstyy/custom-launcher/releases/latest"><span lang="tr">Sürümler sayfası (.dmg)</span><span lang="en">Releases page (.dmg)</span></a>
         </div>
       </div>
       <div class="term reveal">

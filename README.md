@@ -228,7 +228,7 @@ VR oyununu başlattığınızda launcher:
 | Monado / WiVRn / ALVR | `monado-service`, `wivrn-server` (veya Flatpak), `alvr_dashboard` | ALVR |
 | Meta Quest Link, Virtual Desktop | — | Program Files altında |
 
-Üst çubuktaki **🥽** menüsü başlığı, kurulu ortamları ve çalışıp çalışmadıklarını gösterir; ortamı elle başlatabilir ve **yalnızca VR oyunlarını** listeleyebilirsiniz. VR, SteamVR'ın macOS sürümü olmadığı için macOS'te kapalıdır.
+Üst çubuktaki **🥽** menüsü başlığı, kurulu ortamları ve çalışıp çalışmadıklarını gösterir; ortamı elle başlatabilir ve **yalnızca VR oyunlarını** listeleyebilirsiniz (süzgeç açıkken başlıkta **· 🥽 VR** görünür). VR, SteamVR'ın macOS sürümü olmadığı için macOS'te kapalıdır.
 
 ## 4. Dual-boot disk yollarını yapılandırma
 

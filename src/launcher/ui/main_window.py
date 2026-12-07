@@ -648,7 +648,10 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         if self.tag_filter:
             title += "  ·  " + ", ".join(f"#{t}" for t in sorted(self.tag_filter, key=fold))
         self.section_title.setText(title)
-        self.section_count.setText(T.ITEMS_COUNT.format(n=visible) + (f'  ·  "{self.search.text()}"' if words else ""))
+        suffix = f'  ·  "{self.search.text()}"' if words else ""
+        if getattr(self, "vr_only", False):
+            suffix += "  ·  🥽 VR"
+        self.section_count.setText(T.ITEMS_COUNT.format(n=visible) + suffix)
         self._update_subtitle()
         n_hidden = sum(1 for i in self.ctx.items if not self._supported(i))
         self.hidden_btn.setVisible(n_hidden > 0)
