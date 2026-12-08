@@ -63,6 +63,8 @@ python3 -c 'import venv, ensurepip' 2>/dev/null \
 mkdir -p "$APP_HOME"
 if [[ -d "$APP_HOME/app/.git" ]]; then
     info "Güncelleniyor: $APP_HOME/app"
+    # Proje taşındı (Denizsty → Denizstyy): eski adrese bağlı kurulumları yeni depoya çevir
+    git -C "$APP_HOME/app" remote set-url origin "https://github.com/$REPO.git"
     git -C "$APP_HOME/app" fetch --depth 1 origin "$BRANCH" -q
     git -C "$APP_HOME/app" reset --hard "origin/$BRANCH" -q
 else

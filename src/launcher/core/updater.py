@@ -158,6 +158,18 @@ def _git(app_dir: Path, *args: str, timeout: float = 120) -> subprocess.Complete
                           timeout=timeout, stdin=subprocess.DEVNULL)
 
 
+OLD_REPOS = ("Denizsty/custom-launcher",)
+
+
+def migrate_remote(app_dir: Path) -> bool:
+    """Proje taşındı: origin hâlâ eski depoyu gösteriyorsa yeni depoya çevirir. Çevirdiyse True."""
+    url = _git(app_dir, "remote", "get-url", "origin").stdout.strip()
+    path = url.split("github.com", 1)[-1].lstrip(":/").removesuffix(".git").rstrip("/")
+    if path.lower() not in (r.lower() for r in OLD_REPOS):
+        return False
+    return _git(app_dir, "remote", "set-url", "origin", f"https://github.com/{REPO}.git").returncode == 0
+
+
 def update_git(app_dir: Path, tag: str) -> str:
     """Git deposunu verilen sürüm etiketine ileri sarar; özet metin döndürür."""
     status = _git(app_dir, "status", "--porcelain", "--untracked-files=no")
@@ -171,6 +183,7 @@ def update_git(app_dir: Path, tag: str) -> str:
             _("Değişikliklerinizi commit'leyin veya geri alın; ya da kurulum komutunu yeniden çalıştırın.",
               "Commit or discard your changes, or re-run the install command."),
             code="dirty")
+    migrate_remote(app_dir)
     fetch = _git(app_dir, "fetch", "--quiet", "--tags", "origin")
     if fetch.returncode != 0:
         raise LauncherError(_("Sürüm indirilemedi (git fetch)", "Could not download the release (git fetch)"),
