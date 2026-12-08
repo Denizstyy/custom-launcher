@@ -153,7 +153,8 @@ class ShellMixin:
 
     def open_quick(self) -> None:
         usage = {i.id: self.ctx.history.get(i.id).count for i in self.ctx.items}
-        self.quick.open(self.ctx.items, self.ctx.groups, usage, self.ctx.os_name, self._resolve_target)
+        self.quick.open(self.ctx.items, self.ctx.groups, usage, self.ctx.os_name, self._resolve_target,
+                        commands=self.palette_commands() if hasattr(self, "palette_commands") else None)
 
     def handle_instance_message(self, message: str) -> None:
         """İkinci kez çalıştırılan launcher'dan gelen istek (show / quick)."""
@@ -169,6 +170,7 @@ class ShellMixin:
         if self.close():
             self._shutdown_v18()
             self._shutdown_remote()
+            self._shutdown_play()
             QApplication.quit()
         else:
             self._quitting = False

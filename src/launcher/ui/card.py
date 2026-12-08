@@ -79,6 +79,8 @@ class AppCard(QFrame):
     cover_requested = Signal(str)
     saves_backup_requested = Signal(str)
     saves_restore_requested = Signal(str)
+    share_requested = Signal(str)       # 🔗 bağlantı / QR ile paylaş
+    perf_requested = Signal(str)        # 📈 son oturumun performans özeti
 
     # Ana pencere tarafından atanır: öğenin aktif OS'teki çözülmüş hedefi (exe ikonu için)
     resolve_target: Callable[[AppItem], str | None] | None = None
@@ -368,6 +370,8 @@ class AppCard(QFrame):
             menu.addAction(T.MENU_SAVES_BACKUP, lambda: self.saves_backup_requested.emit(self.item.id))
             menu.addAction(T.MENU_SAVES_RESTORE, lambda: self.saves_restore_requested.emit(self.item.id))
         menu.addAction(T.MENU_OPEN_FOLDER, lambda: self.open_folder_requested.emit(self.item.id))
+        menu.addAction(T.SH_MENU, lambda: self.share_requested.emit(self.item.id))
+        menu.addAction(T.PF_MENU, lambda: self.perf_requested.emit(self.item.id))
         menu.addSeparator()
         fav = menu.addAction(T.FAV_REMOVE if self.item.favorite else T.FAV_ADD)
         fav.triggered.connect(lambda: self.favorite_toggled.emit(self.item.id, not self.item.favorite))

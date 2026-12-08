@@ -262,6 +262,7 @@ class ConfigManager:
                 msgs.append(_("'{g}' grubunda bulunmayan öğeler yok sayıldı: {m}",
                               "Unknown items ignored in group '{g}': {m}", g=group.name, m=", ".join(missing)))
                 group.items = [i for i in group.items if i in item_ids]
+            group.stop = [i for i in group.stop if i in item_ids]
             groups.append(group)
         return groups, msgs
 

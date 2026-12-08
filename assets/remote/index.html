@@ -60,6 +60,15 @@
     background: var(--panel2); border: 1px solid var(--line); padding: 10px 16px; border-radius: 12px; font-size: 14px;
     opacity: 0; transition: opacity .25s; pointer-events: none; max-width: calc(100% - 32px); }
   .toast.show { opacity: 1; }
+  .pc { display: none; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .pc.on { display: flex; }
+  .pc button { flex: 1 1 auto; min-width: 58px; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font-size: 15px; }
+  .pc button.danger { color: var(--bad); }
+  .shot { position: fixed; inset: 0; z-index: 5; background: rgba(0,0,0,.88); display: none; align-items: center;
+    justify-content: center; padding: 12px; }
+  .shot.on { display: flex; }
+  .shot img { max-width: 100%; max-height: 100%; border-radius: 10px; }
 </style>
 </head>
 <body>
@@ -72,7 +81,13 @@
   </div>
   <input type="search" id="q" autocomplete="off">
   <div class="chips" id="chips"></div>
+  <div class="pc" id="pc">
+    <button data-a="volume_down">🔉</button><button data-a="mute">🔇</button><button data-a="volume_up">🔊</button>
+    <button data-a="lock">🔒</button><button data-a="sleep">🌙</button><button data-a="shutdown" class="danger">⏻</button>
+    <button id="shotBtn" hidden>🖥</button>
+  </div>
 </header>
+<div class="shot" id="shot"><img id="shotImg" alt=""></div>
 <main id="list"></main>
 <div class="toast" id="toast"></div>
 <script>
@@ -85,14 +100,18 @@
     noToken: "Not paired", noTokenText: "In Custom Launcher on your computer open ⚙ → 📱 Phone remote and scan the QR code.",
     badToken: "Pairing expired", badTokenText: "The key was renewed on the computer. Scan the new QR code.",
     offline: "Can't reach the computer", offlineText: "Is Custom Launcher running and is this phone on the same Wi-Fi?",
-    repair: "🔗 Pair again", none: "Nothing found", sent: "Sent to the computer", failed: "Failed", locked: "Too many wrong attempts; try again later."
+    repair: "🔗 Pair again", none: "Nothing found", sent: "Sent to the computer", failed: "Failed", locked: "Too many wrong attempts; try again later.",
+    confirmShutdown: "Shut down the computer in 60 seconds?", cancelShutdown: "Cancel shutdown?", pcOff: "Turn this on in the launcher: 📱 Phone remote",
+    pcTitles: { volume_down: "Volume down", mute: "Mute", volume_up: "Volume up", lock: "Lock", sleep: "Sleep", shutdown: "Shut down" }, shot: "Screen"
   } : {
     search: "Ara…", all: "Tümü", running: "Çalışan", vr: "🥽 VR", android: "🤖 Android",
     start: "Başlat", stop: "Durdur", ready: "Hazır", notHere: "Bu bilgisayarda kullanılamaz",
     noToken: "Eşleşme yok", noTokenText: "Bilgisayardaki Custom Launcher'da ⚙ → 📱 Telefondan kumanda'yı açıp QR kodu okutun.",
     badToken: "Eşleşme geçersiz", badTokenText: "Anahtar bilgisayarda yenilenmiş. Yeni QR kodu okutun.",
     offline: "Bilgisayara ulaşılamıyor", offlineText: "Custom Launcher açık mı, telefon aynı Wi-Fi'da mı?",
-    repair: "🔗 Yeniden eşleştir", none: "Bir şey bulunamadı", sent: "Bilgisayara gönderildi", failed: "Olmadı", locked: "Çok fazla hatalı deneme; biraz sonra tekrar deneyin."
+    repair: "🔗 Yeniden eşleştir", none: "Bir şey bulunamadı", sent: "Bilgisayara gönderildi", failed: "Olmadı", locked: "Çok fazla hatalı deneme; biraz sonra tekrar deneyin.",
+    confirmShutdown: "Bilgisayar 60 saniye sonra kapatılsın mı?", cancelShutdown: "Kapatma iptal edilsin mi?", pcOff: "Launcher'da 📱 Telefondan kumanda'dan açın",
+    pcTitles: { volume_down: "Sesi kıs", mute: "Sessiz", volume_up: "Sesi aç", lock: "Kilitle", sleep: "Uyut", shutdown: "Kapat" }, shot: "Ekran"
   };
   document.documentElement.lang = en ? "en" : "tr";
   var $ = function (id) { return document.getElementById(id); };
@@ -106,6 +125,7 @@
   if (m) history.replaceState(null, "", location.pathname);
 
   var items = [], filter = "all", busy = {}, timer = null, lastJson = "";
+  var seq = null, shutdownPending = false;
 
   function toast(text) {
     var t = $("toast"); t.textContent = text; t.classList.add("show");
@@ -194,12 +214,61 @@
       setTimeout(function () { delete busy[it.id]; lastJson = ""; load(); }, 1200);
     });
   }
+  // --- 📱 Bildirimler: launcher'ın bildirimleri telefona da gelir ---
+  function notifyPhone(ev) {
+    var title = ev.title || "Custom Launcher", body = ev.text || "";
+    if (app && typeof app.notify === "function") { app.notify(title, body); return; }
+    if (window.Notification && Notification.permission === "granted") {
+      try { new Notification(title, { body: body, icon: "/icon.png", tag: "cl-" + ev.seq }); return; } catch (e) { /* yoksay */ }
+    }
+    toast(title + (body ? " — " + body : ""));
+  }
+  function pollEvents() {
+    if (!token || seq === null) return;
+    api("/api/events?since=" + seq).then(function (j) {
+      if (j._status !== 200) return;
+      (j.events || []).forEach(notifyPhone);
+      seq = j.seq;
+    }).catch(function () {});
+  }
+  // --- 🖥 Bilgisayar kontrolü ---
+  Array.prototype.forEach.call(document.querySelectorAll("#pc button[data-a]"), function (b) {
+    var a = b.getAttribute("data-a"); b.title = T.pcTitles[a] || a;
+    b.onclick = function () {
+      if (a === "shutdown") {
+        if (shutdownPending) { if (!confirm(T.cancelShutdown)) return; a = "cancel_shutdown"; }
+        else if (!confirm(T.confirmShutdown)) return;
+      }
+      api("/api/pc", { action: a }).then(function (j) {
+        if (j._status === 403) { toast(T.pcOff); return; }
+        toast(j.ok ? T.sent : T.failed);
+        if (j.ok && (a === "shutdown" || a === "cancel_shutdown")) shutdownPending = a === "shutdown";
+      }).catch(function () { toast(T.offline); });
+    };
+  });
+  $("shotBtn").title = T.shot;
+  $("shotBtn").onclick = function () {
+    fetch("/api/screen", { headers: { "X-Token": token || "" }, cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.blob();
+    }).then(function (blob) {
+      var old = $("shotImg").src; if (old) URL.revokeObjectURL(old);
+      $("shotImg").src = URL.createObjectURL(blob); $("shot").classList.add("on");
+    }).catch(function () { toast(T.failed); });
+  };
+  $("shot").onclick = function () { $("shot").classList.remove("on"); };
+
   function load() {
     if (!token) { state("off"); empty(T.noToken, T.noTokenText, true); return; }
     api("/api/items").then(function (j) {
       if (j._status === 401) { state("off"); empty(T.badToken, T.badTokenText, true); return; }
       if (j._status === 429) { state("off"); empty(T.failed, T.locked); return; }
       state("on");
+      $("pc").classList.toggle("on", !!j.pc || !!j.screen);
+      Array.prototype.forEach.call(document.querySelectorAll("#pc button[data-a]"), function (b) { b.hidden = !j.pc; });
+      $("shotBtn").hidden = !j.screen;
+      if (seq === null) seq = j.seq || 0;  // açılışta eski bildirimleri tekrar gösterme
+      else if ((j.seq || 0) > seq) pollEvents();
       var json = JSON.stringify(j.items || []);
       if (json === lastJson && $("list").querySelector(".item")) return;  // değişiklik yok: dokunuşlar boşa gitmesin
       lastJson = json; items = j.items || []; render();
@@ -208,8 +277,16 @@
   function schedule() {
     clearInterval(timer);
     if (!document.hidden) { load(); timer = setInterval(load, 3000); }
+    else if (app && typeof app.notify === "function") timer = setInterval(pollEvents, 15000);  // arka planda yalnızca bildirimler
   }
   $("q").addEventListener("input", render);
+  // Bildirim izni ilk dokunuşta istenir (tarayıcılar kendiliğinden sormaya izin vermez)
+  if (!app && window.Notification && Notification.permission === "default") {
+    document.addEventListener("click", function ask() {
+      document.removeEventListener("click", ask);
+      try { Notification.requestPermission(); } catch (e) { /* yoksay */ }
+    });
+  }
   document.addEventListener("visibilitychange", schedule);
   schedule();
 })();

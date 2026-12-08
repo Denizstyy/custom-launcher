@@ -13,9 +13,18 @@ Her öğe için ayrı `linux` / `windows` / `macos` profili tanımlanır; açıl
 - **Çekirdek:** Yalnızca standart kütüphane. Config, süreç motoru ve CLI, PySide6 olmadan da çalışır.
 - **İki dil:** Türkçe ve İngilizce. Üst çubuktaki 🌐 butonundan, `--lang en` ile ya da `settings.json` → `"language"` ile değiştirilir.
 
-### Yenilikler (v1.14.0)
-- 📣 Duyuru ekranı: önemli haberler (ör. elle yapılması gereken bir adım) yeni sürüm beklemeden launcher'da bir kez gösterilir; yalnızca metin ve güvenli bir bağlantı içerir
-- 🍎 Hazır macOS .dmg paketi artık yayınlanmıyor; macOS'ta kurulum betiği (install.sh) kullanılır
+### Yenilikler (v1.15.0)
+- 🎮 Oyun modu: oyun başlarken seçtiğiniz arka plan uygulamaları kapanır, güç planı yükselir; oyun bitince hepsi geri gelir (⚙ → Oyun modu ve performans)
+- 📈 Performans kaydı: oyun oturumunun ortalama / en yüksek CPU, RAM ve sıcaklığı; Linux'ta MangoHud katmanı
+- 💾 Save yedekleri bulut klasörüne ya da iki işletim sisteminin ortak diskine de kopyalanır
+- 🛒 Yeni mağazalar: Xbox / Game Pass, Amazon Games, itch.io ve Linux'ta GOG (Minigalaxy)
+- 📱 Telefondan: bildirimler, ses, ekran kilidi, uyku, kapatma ve ekran görüntüsü; Tailscale ile ev dışından erişim
+- 👥 Profiller: gruplar başlamadan önce başka kartları durdurabilir ve oyun modunu açabilir
+- ⏰ Zamanlayıcı: belirli saatlerde grup / kart başlat-durdur, bilgisayarı uyut ya da kapat
+- ⌨ Komut paleti: Ctrl+K'daki arama artık komutları da bulur; Windows'ta Ctrl+Alt+Space ile her yerden açılır
+- 🖼 Arka plan: son oynanan oyunun kapağından bulanık arka plan (Ayarlar → Genel)
+- 🔗 Kart paylaşımı: kartı bağlantı ya da QR kod olarak gönderin; ＋ → Bağlantıdan ekle ile eklenir
+- 🎁 Yıllık özet: bu yıl en çok oynadıklarınızı paylaşılabilir bir görsel olarak görün
 
 Tüm sürümler: [sürüm geçmişi](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). Uygulamada: ⚙ → 🎉 Yenilikler.
 
@@ -30,7 +39,7 @@ Tüm sürümler: [sürüm geçmişi](https://custom-launcher.vercel.app/changelo
 - **Açık/koyu tema**, ızgara/kompakt/liste görünümü, sürükle-bırak sıralama, uygulama içi güncelleme.
 - **Linux'ta Windows oyunları:** kart başına Wine / Proton / umu-run seçimi ve önek klasörü; **GameMode, MangoHud, gamescope** tek tıkla.
 - **Zamanlama** (ör. sunucuyu her hafta içi 08:30'da başlat, 23:00'te durdur), **oyun kaydı yedekleme** (çıkışta otomatik), **SteamGridDB kapakları**.
-- **Epic, GOG, Ubisoft, EA, Battle.net** oyunlarını tarama (Epic, Linux'tan bağlı Windows diskinden de bulunur).
+- **Epic, GOG, Ubisoft, EA, Battle.net, Xbox / Game Pass, Amazon Games, itch.io** oyunlarını tarama (Epic, Linux'tan bağlı Windows diskinden de bulunur; Linux'ta Minigalaxy ile kurulan GOG oyunları da).
 - **Ayarlar penceresi**, **ilk açılış sihirbazı**, **sürücü algılama** (aynı disk iki OS'te UUID/seri numarasıyla eşleşir).
 - **Klavyeyle gezinme**, **bulanık arama** (`steem` → Steam, `vsc` → VS Code), **çoklu seçim + toplu işlem**, **Ctrl+Z geri al**, masaüstü bildirimleri, log'da arama ve ANSI renkleri, disk doluluk uyarısı.
 - **Başlatma kuralları:** önce başlat (bağımlılık, sağlıklı olana kadar bekler), önce kapat, internet kontrolü, günlük süre sınırı; yönetici olarak çalıştırma, GPU seçimi (PRIME / Windows Grafik ayarları), işlemci önceliği, `.env` dosyası.

@@ -1,4 +1,6 @@
-"""Hızlı başlatıcı: yaz → Enter. Ctrl+K, tepsi menüsü veya `custom-launcher --quick` ile açılır.
+"""Hızlı başlatıcı / komut paleti: yaz → Enter. Ctrl+K, tepsi menüsü, Windows'ta Ctrl+Alt+Space
+(her yerden) veya `custom-launcher --quick` ile açılır. Kartlar, gruplar ve launcher komutları
+(Ayarlar, Zamanlayıcı, Yıllık özet…) aranır; ">" ile başlayan arama yalnızca komutları gösterir.
 
 Wayland'da uygulamalar genel kısayol yakalayamadığı için sistem kısayolu olarak
 `custom-launcher --quick` komutu atanır; çalışan launcher bu isteği alıp pencereyi açar.
@@ -20,6 +22,12 @@ from .icons import item_pixmap
 def _fold(text: str) -> str:
     text = text.replace("ı", "i").replace("İ", "i")
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).casefold()
+
+
+class _Cmd:
+    def __init__(self, name: str):
+        self.name = name
+        self.favorite = False
 
 
 class QuickLauncher(QDialog):
@@ -48,11 +56,15 @@ class QuickLauncher(QDialog):
         hint.setObjectName("CardMeta")
         lay.addWidget(hint)
         self._entries: list[tuple[str, str, str, object]] = []  # (tür, kimlik, aranacak metin, öğe/grup)
+        self._commands: list = []
 
-    def open(self, items, groups, usage: dict[str, int], os_name: str, resolve) -> None:  # noqa: A003
-        """Listeyi doldurup pencereyi ekranın ortasında açar."""
+    def open(self, items, groups, usage: dict[str, int], os_name: str, resolve, commands=None) -> None:  # noqa: A003
+        """Listeyi doldurup pencereyi ekranın ortasında açar. commands: [(etiket, çağrılabilir)]."""
         self._usage, self._os_name, self._resolve = usage, os_name, resolve
+        self._commands = list(commands or [])
         self._entries = [("group", g.id, _fold(f"{g.name} mod"), g) for g in groups]
+        for idx, (label, _fn) in enumerate(self._commands):
+            self._entries.append(("cmd", str(idx), _fold(f"> {label}"), _Cmd(label)))
         for it in items:
             if it.profile_for(os_name) is not None:
                 self._entries.append(("item", it.id, _fold(f"{it.name} {it.description} {' '.join(it.tags)} {it.category}"), it))
@@ -67,21 +79,28 @@ class QuickLauncher(QDialog):
         self.input.setFocus()
 
     def _refresh(self, text: str) -> None:
-        words = _fold(text).split()
+        only_cmds = text.lstrip().startswith(">")
+        words = _fold(text.lstrip().lstrip(">")).split()
         scored = []
         for kind, key, hay, obj in self._entries:
+            if only_cmds and kind != "cmd":
+                continue
+            if kind == "cmd" and not words and not only_cmds:
+                continue  # boş aramada komutlar listeyi kalabalıklaştırmasın
             if words and not all(w in hay for w in words):
                 continue
             name = _fold(obj.name)
             score = (0 if words and name.startswith(words[0]) else 1,
-                     0 if kind == "group" else 1,
+                     {"group": 0, "item": 1, "cmd": 2}[kind],
                      0 if getattr(obj, "favorite", False) else 1,
                      -self._usage.get(key, 0), name)
             scored.append((score, kind, key, obj))
         scored.sort(key=lambda s: s[0])
         self.list.clear()
         for _score, kind, key, obj in scored[:40]:
-            if kind == "group":
+            if kind == "cmd":
+                row = QListWidgetItem(f"⚡  {obj.name}   ·  {T.QUICK_CMD}")
+            elif kind == "group":
                 row = QListWidgetItem(f"{obj.icon or '▶'}  {obj.name}   ·  {T.QUICK_GROUP.format(n=len(obj.items))}")
             else:
                 row = QListWidgetItem(f"{obj.name}   ·  {category_label(obj.category)}")
@@ -101,6 +120,9 @@ class QuickLauncher(QDialog):
             return
         kind, key = row.data(Qt.ItemDataRole.UserRole)
         self.hide()
+        if kind == "cmd":
+            self._commands[int(key)][1]()
+            return
         (self.launch_group if kind == "group" else self.launch).emit(key)
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802

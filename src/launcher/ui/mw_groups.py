@@ -61,6 +61,8 @@ class GroupsMixin:
         if group is None:
             return
         self._log_system(T.GRP_STARTING.format(g=group.name, n=len(group.items)))
+        if hasattr(self, "_profile_before"):
+            self._profile_before(group)
         queue = [i for i in group.items if not self.ctx.runner.is_running(i)]
 
         def step() -> None:
@@ -80,3 +82,5 @@ class GroupsMixin:
         for item_id in group.items:
             self.ctx.runner.stop(item_id)
         self._log_system(T.GRP_STOPPING.format(g=group.name))
+        if hasattr(self, "_profile_after_stop"):
+            self._profile_after_stop(group)

@@ -1,4 +1,5 @@
-"""Oyun kütüphanelerini tarar: Steam (iki OS'in diskleri dahil), Heroic (Epic/GOG), Lutris.
+"""Oyun kütüphanelerini tarar: Steam (iki OS'in diskleri dahil), Heroic (Epic/GOG), Lutris, Epic, GOG,
+Ubisoft, EA, Battle.net, Riot, Xbox / Game Pass, Amazon Games, itch.io ve Minigalaxy.
 
 Bulunan oyunlar `steam://rungameid/<id>`, `heroic://launch/...`, `lutris:rungameid/<id>`
 URL'leriyle başlatılır; böylece aynı kart hem Linux'ta hem Windows'ta çalışır.
@@ -354,9 +355,145 @@ def scan_windows_stores(os_name: str) -> list[Candidate]:
     return out
 
 
+# --------------------------------------------------------------------------- #
+# Xbox / Game Pass, Amazon Games, itch.io, Minigalaxy (GOG, Linux)
+# --------------------------------------------------------------------------- #
+_XML_ATTR = r'{tag}[^>]*?\b{attr}="([^"]+)"'
+
+
+def _xml_attr(text: str, tag: str, attr: str) -> str | None:
+    m = re.search(_XML_ATTR.format(tag=re.escape("<" + tag), attr=attr), text)
+    return m.group(1) if m else None
+
+
+def scan_xbox(os_name: str, drives: dict[str, DriveSpec], roots: list[Path] | None = None) -> list[Candidate]:
+    """Xbox uygulamasıyla kurulan PC Game Pass oyunları (<disk>/XboxGames/<oyun>/Content/MicrosoftGame.config)."""
+    if roots is None:
+        if os_name != "windows":
+            return []
+        roots = [Path(f"{d}:\\") for d in "CDEFGHIJ"]
+        roots += [Path(r) for spec in drives.values() if (r := spec.root_for("windows"))]
+    out: list[Candidate] = []
+    seen: set[Path] = set()
+    for root in roots:
+        base = root / "XboxGames"
+        try:
+            if base in seen or not base.is_dir():
+                continue
+        except OSError:
+            continue
+        seen.add(base)
+        for cfg in base.glob("*/Content/MicrosoftGame.config"):
+            try:
+                text = cfg.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            exe = _xml_attr(text, "Executable", "Name")
+            if not exe:
+                continue
+            name = (_xml_attr(text, "ShellVisuals", "DefaultDisplayName") or cfg.parent.parent.name).strip()
+            if name.startswith("ms-resource:"):
+                name = cfg.parent.parent.name
+            target = cfg.parent / exe.replace("\\", "/")
+            cand = Candidate(name, "Oyun", "xbox", "windows",
+                             {"type": "executable", "target": str(target).replace("\\", "/"),
+                              "working_dir": str(target.parent).replace("\\", "/")},
+                             description="Xbox / Game Pass", tags=["xbox"])
+            cand.key = f"xbox|{(_xml_attr(text, 'Identity', 'Name') or name).lower()}"
+            out.append(cand)
+    return out
+
+
+def _sqlite_rows(path: Path, query: str) -> list[tuple]:
+    """Salt okunur sorgu (dosya kilitliyse / yoksa boş liste)."""
+    if not path.is_file():
+        return []
+    try:
+        con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro&immutable=1", uri=True, timeout=2)
+        try:
+            return list(con.execute(query))
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return []
+
+
+def scan_amazon(os_name: str, db: Path | None = None) -> list[Candidate]:
+    if db is None:
+        if os_name != "windows":
+            return []
+        db = Path(os.environ.get("LOCALAPPDATA", "")) / "Amazon Games" / "Data" / "Games" / "Sql" / "GameInstallInfo.sqlite"
+    out = []
+    for gid, title, folder, installed in _sqlite_rows(
+            db, "SELECT Id, ProductTitle, InstallDirectory, Installed FROM DbSet"):
+        if not installed or not gid or not title:
+            continue
+        profile = {"type": "url", "target": f"amazon-games://play/{gid}"}
+        if folder:
+            profile["check_path"] = str(folder).replace("\\", "/")
+        cand = Candidate(title, "Oyun", "amazon", "windows", profile, description="Amazon Games", tags=["amazon"])
+        cand.key = f"amazon|{gid}"
+        out.append(cand)
+    return out
+
+
+def _itch_db(os_name: str) -> Path:
+    if os_name == "windows":
+        return Path(os.environ.get("APPDATA", "")) / "itch" / "db" / "butler.db"
+    if os_name == "macos":
+        return Path.home() / "Library" / "Application Support" / "itch" / "db" / "butler.db"
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "itch" / "db" / "butler.db"
+
+
+def scan_itch(os_name: str, db: Path | None = None) -> list[Candidate]:
+    out = []
+    rows = _sqlite_rows(db or _itch_db(os_name),
+                        "SELECT caves.id, games.title, games.classification FROM caves JOIN games ON games.id = caves.game_id")
+    for cave_id, title, kind in rows:
+        if not cave_id or not title or (kind and kind not in ("game", "tool")):
+            continue
+        cand = Candidate(title, "Oyun" if kind != "tool" else "Araç", "itch", os_name,
+                         {"type": "url", "target": f"itch://caves/{cave_id}/launch"}, description="itch.io", tags=["itch"])
+        cand.key = f"itch|{cave_id}"
+        out.append(cand)
+    return out
+
+
+def scan_minigalaxy(os_name: str, home: Path | None = None) -> list[Candidate]:
+    """Minigalaxy ile Linux'a kurulan GOG oyunları (<kurulum klasörü>/<oyun>/gameinfo + start.sh)."""
+    if os_name != "linux":
+        return []
+    home = home or Path.home()
+    install_dirs = [home / "GOG Games"]
+    try:
+        conf = json.loads((home / ".config" / "minigalaxy" / "config.json").read_text(encoding="utf-8"))
+        if isinstance(conf.get("install_dir"), str):
+            install_dirs.insert(0, Path(conf["install_dir"]).expanduser())
+    except (OSError, ValueError, AttributeError):
+        pass
+    out = []
+    for base in dict.fromkeys(install_dirs):
+        for info in base.glob("*/gameinfo"):
+            start = info.parent / "start.sh"
+            if not start.is_file():
+                continue
+            try:
+                name = info.read_text(encoding="utf-8", errors="replace").splitlines()[0].strip()
+            except (OSError, IndexError):
+                name = ""
+            name = name or info.parent.name
+            cand = Candidate(name, "Oyun", "gog", "linux",
+                             {"type": "executable", "target": str(start), "working_dir": str(info.parent)},
+                             description="GOG (Minigalaxy)", tags=["gog"])
+            cand.key = f"gog-linux|{info.parent.name}"
+            out.append(cand)
+    return out
+
+
 def scan_games(os_name: str, drives: dict[str, DriveSpec]) -> list[Candidate]:
     games = (scan_steam(os_name, drives) + scan_heroic(os_name) + scan_lutris(os_name)
-             + scan_epic(os_name, drives) + scan_windows_stores(os_name))
+             + scan_epic(os_name, drives) + scan_windows_stores(os_name) + scan_xbox(os_name, drives)
+             + scan_amazon(os_name) + scan_itch(os_name) + scan_minigalaxy(os_name))
     unique: dict[str, Candidate] = {}
     for g in games:
         unique.setdefault(g.key, g)

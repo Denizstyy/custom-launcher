@@ -25,6 +25,33 @@ class Release:
 
 
 RELEASES: tuple[Release, ...] = (
+    Release("1.15.0", "2026-12-08", ("Oyun modu, zamanlayıcı ve paylaşım", "Game mode, scheduler and sharing"), (
+        ("🎮 Oyun modu: oyun başlarken seçtiğiniz arka plan uygulamaları kapanır, güç planı yükselir; oyun bitince "
+         "hepsi geri gelir (⚙ → Oyun modu ve performans)",
+         "🎮 Game mode: background apps you pick are closed and the power plan is raised while you play; everything "
+         "comes back when the game ends (⚙ → Game mode & performance)"),
+        ("📈 Performans kaydı: oyun oturumunun ortalama / en yüksek CPU, RAM ve sıcaklığı; Linux'ta MangoHud katmanı",
+         "📈 Performance log: average / peak CPU, RAM and temperature of each game session; MangoHud overlay on Linux"),
+        ("💾 Save yedekleri bulut klasörüne ya da iki işletim sisteminin ortak diskine de kopyalanır",
+         "💾 Save backups are also copied to a cloud folder or a disk shared by both operating systems"),
+        ("🛒 Yeni mağazalar: Xbox / Game Pass, Amazon Games, itch.io ve Linux'ta GOG (Minigalaxy)",
+         "🛒 New stores: Xbox / Game Pass, Amazon Games, itch.io and GOG on Linux (Minigalaxy)"),
+        ("📱 Telefondan: bildirimler, ses, ekran kilidi, uyku, kapatma ve ekran görüntüsü; Tailscale ile ev dışından erişim",
+         "📱 From your phone: notifications, volume, screen lock, sleep, shutdown and screenshots; access away from "
+         "home with Tailscale"),
+        ("👥 Profiller: gruplar başlamadan önce başka kartları durdurabilir ve oyun modunu açabilir",
+         "👥 Profiles: groups can stop other cards first and turn on game mode"),
+        ("⏰ Zamanlayıcı: belirli saatlerde grup / kart başlat-durdur, bilgisayarı uyut ya da kapat",
+         "⏰ Scheduler: start / stop groups and cards, sleep or shut down the computer at set times"),
+        ("⌨ Komut paleti: Ctrl+K'daki arama artık komutları da bulur; Windows'ta Ctrl+Alt+Space ile her yerden açılır",
+         "⌨ Command palette: the Ctrl+K search now finds commands too; on Windows Ctrl+Alt+Space opens it from anywhere"),
+        ("🖼 Arka plan: son oynanan oyunun kapağından bulanık arka plan (Ayarlar → Genel)",
+         "🖼 Background: a blurred backdrop from the last played game's cover (Settings → General)"),
+        ("🔗 Kart paylaşımı: kartı bağlantı ya da QR kod olarak gönderin; ＋ → Bağlantıdan ekle ile eklenir",
+         "🔗 Card sharing: send a card as a link or QR code; add it with ＋ → Add from link"),
+        ("🎁 Yıllık özet: bu yıl en çok oynadıklarınızı paylaşılabilir bir görsel olarak görün",
+         "🎁 Year in review: see your most played games this year as a shareable image"),
+    )),
     Release("1.14.0", "2026-12-08", ("Duyurular", "Announcements"), (
         ("📣 Duyuru ekranı: önemli haberler (ör. elle yapılması gereken bir adım) yeni sürüm beklemeden "
          "launcher'da bir kez gösterilir; yalnızca metin ve güvenli bir bağlantı içerir",

@@ -1,6 +1,12 @@
 package io.github.denizstyy.customlauncher.remote
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
@@ -22,6 +28,10 @@ import kotlin.concurrent.thread
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 
@@ -60,6 +70,7 @@ class MainActivity : AppCompatActivity() {
         web.settings.domStorageEnabled = true
         web.settings.userAgentString = web.settings.userAgentString + " CustomLauncherApp/" + BuildConfigVersion.name(this)
         web.addJavascriptInterface(Bridge(), "AndroidApp")
+        setupNotifications()
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val target = request.url
@@ -132,6 +143,7 @@ class MainActivity : AppCompatActivity() {
         const val UPDATE_JSON_URL = RELEASES + "CustomLauncher-Remote-Android.json"
         const val APK_URL = RELEASES + "CustomLauncher-Remote-Android.apk"
         private const val UPDATE_INTERVAL_MS = 24L * 60 * 60 * 1000
+        private const val CHANNEL_ID = "launcher"
     }
 
     // ---------------------------------------------------------------- //
@@ -202,11 +214,57 @@ class MainActivity : AppCompatActivity() {
         errorPanel.visibility = View.VISIBLE
     }
 
-    /** Sayfadaki JavaScript'e açılan tek işlev: "Yeniden eşleştir". */
+    // ------------------------------------------------------------------ //
+    // 🔔 Launcher bildirimleri (sayfa /api/events'ten okuyup notify() çağırır)
+    // ------------------------------------------------------------------ //
+    private var notifyId = 1000
+
+    private fun setupNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(CHANNEL_ID, getString(R.string.notif_channel), NotificationManager.IMPORTANCE_DEFAULT)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+        if (Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("asked_notif", false) &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            prefs.edit().putBoolean("asked_notif", true).apply()
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7)
+        }
+    }
+
+    private fun showNotification(title: String, text: String) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            runOnUiThread { Toast.makeText(this, "$title — $text", Toast.LENGTH_SHORT).show() }
+            return
+        }
+        val open = PendingIntent.getActivity(this, 0,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val n = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(title.take(120))
+            .setContentText(text.take(400))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text.take(400)))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        try {
+            NotificationManagerCompat.from(this).notify(notifyId++, n)
+        } catch (e: SecurityException) {
+            // izin o arada geri alınmış olabilir
+        }
+    }
+
+    /** Sayfadaki JavaScript'e açılan işlevler: "Yeniden eşleştir" ve bildirim göster. */
     inner class Bridge {
         @JavascriptInterface
         fun repair() {
             runOnUiThread { this@MainActivity.repair() }
+        }
+
+        @JavascriptInterface
+        fun notify(title: String, text: String) {
+            showNotification(title, text)
         }
     }
 }

@@ -252,6 +252,9 @@ class ExtrasMixin:
     def notify(self, title: str, text: str, error: bool = False) -> None:
         if hasattr(self, "remember_notification"):
             self.remember_notification(title, text)  # bildirim geçmişi (🔔) — ayar kapalı olsa da tutulur
+        srv = getattr(self, "_remote", None)
+        if srv is not None and self.ctx.settings.remote_notify:
+            srv.push_event(title, text, "error" if error else "info")  # 📱 telefona da
         if not self.ctx.settings.notifications:
             return
         if self.isActiveWindow() and not error:
@@ -278,6 +281,8 @@ class ExtrasMixin:
         if minute == self._last_schedule_minute:
             return
         self._last_schedule_minute = minute
+        if hasattr(self, "_run_global_rules"):
+            self._run_global_rules(now)
         for item_id, action in saves.due_actions(self.ctx.items, now):
             item = self.ctx.items_by_id[item_id]
             if action == "start" and not self.ctx.runner.is_running(item_id):
@@ -308,7 +313,7 @@ class ExtrasMixin:
         if item is None or not item.saves:
             return
         try:
-            path = saves.backup_saves(item, self.ctx.resolver, self.ctx.data_dir)
+            path = saves.backup_saves(item, self.ctx.resolver, self.ctx.data_dir, self.save_mirror_dir())
         except (LauncherError, OSError) as exc:
             if not quiet:
                 show_error(self, item.name, exc if isinstance(exc, LauncherError) else LauncherError(T.BK_FAILED, str(exc)))
@@ -323,7 +328,7 @@ class ExtrasMixin:
         item = self.ctx.items_by_id.get(item_id)
         if item is None:
             return
-        backups = saves.list_save_backups(item_id, self.ctx.data_dir)
+        backups = saves.list_save_backups(item_id, self.ctx.data_dir, self.save_mirror_dir())
         if not backups:
             QMessageBox.information(self, T.SAVES_TITLE, T.SAVES_NONE)
             return

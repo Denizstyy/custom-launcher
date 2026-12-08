@@ -143,6 +143,8 @@ GROUP_SCHEMA: dict[str, Any] = {
         "icon": _OPT_STR,
         "items": {"type": "array", "items": {"type": "string", "minLength": 1}},
         "delay": {"type": "number", "minimum": 0},
+        "stop": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "game_mode": {"type": "boolean"},
     },
 }
 
@@ -208,6 +210,33 @@ SETTINGS_SCHEMA: dict[str, Any] = {
         "saved_filters": {"type": "array", "items": {"type": "object"}},
         "detect_external": {"type": "boolean"},
         "protondb": {"type": "boolean"},
+        "game_mode": {"type": "boolean"},
+        "game_mode_close": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "game_mode_power": {"type": "boolean"},
+        "mangohud": {"type": "boolean"},
+        "perf_stats": {"type": "boolean"},
+        "save_mirror": {"type": "string"},
+        "background": {"enum": ["none", "cover"]},
+        "remote_pc": {"type": "boolean"},
+        "remote_screen": {"type": "boolean"},
+        "remote_notify": {"type": "boolean"},
+        "quick_hotkey": {"type": "string", "pattern": r"^((ctrl|alt|shift|win)\+)*[a-z0-9]+$|^$"},
+        "schedules": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["time", "action"],
+                "additionalProperties": False,
+                "patternProperties": _COMMENT,
+                "properties": {
+                    "time": {"type": "string", "pattern": r"^([01]\d|2[0-3]):[0-5]\d$"},
+                    "days": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+                    "action": {"enum": ["start", "stop", "start_group", "stop_group", "sleep", "shutdown"]},
+                    "target": {"type": "string"},
+                    "enabled": {"type": "boolean"},
+                },
+            },
+        },
     },
 }
 
