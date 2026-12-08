@@ -155,7 +155,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self._setup_v18()
 
         self.updates = UpdateController(self, self.update_btn, self.ctx.app_dir, self.ctx.data_dir,
-                                        auto_check=self.ctx.settings.check_updates)
+                                        auto_check=self.ctx.settings.check_updates,
+                                        auto_install=self.ctx.settings.auto_update)
 
         self.watcher = QFileSystemWatcher(self)
         self._watch_config()
@@ -780,6 +781,10 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
     # ------------------------------------------------------------------ #
     def _maybe_show_whatsnew(self) -> None:
         from .. import __version__, whatsnew
+
+        if not self.isVisible():  # tepside (ör. sessiz güncellemeden sonra): pencere açılınca göster
+            QTimer.singleShot(5000, self._maybe_show_whatsnew)
+            return
 
         releases = whatsnew.pending(self.ctx.data_dir, __version__, first_run=not self.ctx.settings.setup_done)
         if releases:

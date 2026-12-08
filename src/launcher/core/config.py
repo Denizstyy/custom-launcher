@@ -45,6 +45,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "hide_unsupported": True,
     "language": "auto",
     "check_updates": True,
+    "auto_update": True,
     "theme": "dark",
     "view": "grid",
     "sort": "favorites",

@@ -182,6 +182,7 @@ SETTINGS_SCHEMA: dict[str, Any] = {
         "hide_unsupported": {"type": "boolean"},
         "language": {"enum": ["auto", "tr", "en"]},
         "check_updates": {"type": "boolean"},
+        "auto_update": {"type": "boolean"},
         "theme": {"enum": ["dark", "light", "auto"]},
         "view": {"enum": ["grid", "compact", "list"]},
         "sort": {"enum": ["favorites", "name", "usage", "playtime", "recent", "forgotten", "manual"]},

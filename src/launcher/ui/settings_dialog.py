@@ -164,6 +164,10 @@ class SettingsDialog(QDialog):
         self.tray = check(T.SET_TRAY, raw.get("minimize_to_tray", True))
         self.notifications = check(T.SET_NOTIFICATIONS, raw.get("notifications", True))
         self.updates = check(T.SET_UPDATES, raw.get("check_updates", True))
+        self.auto_update = check(T.SET_AUTO_UPDATE, raw.get("auto_update", True))
+        self.auto_update.setToolTip(T.SET_AUTO_UPDATE_TIP)
+        self.updates.toggled.connect(self.auto_update.setEnabled)
+        self.auto_update.setEnabled(self.updates.isChecked())
         self.hide_unsupported = check(T.SET_HIDE_UNSUPPORTED, raw.get("hide_unsupported", True))
         from ..core.system import autostart_enabled
 
@@ -171,7 +175,7 @@ class SettingsDialog(QDialog):
         self.detect_external = check(T.SET_DETECT_EXTERNAL, raw.get("detect_external", True))
         self.protondb = check(T.SET_PROTONDB, raw.get("protondb", True))
         self.gamepad = check(T.SET_GAMEPAD, raw.get("gamepad", True))
-        for w in (self.animations, self.tray, self.notifications, self.updates, self.hide_unsupported,
+        for w in (self.animations, self.tray, self.notifications, self.updates, self.auto_update, self.hide_unsupported,
                   self.autostart, self.detect_external, self.protondb, self.gamepad):
             f.addRow("", w)
         tabs.addTab(general, T.ED_TAB_GENERAL)
@@ -275,6 +279,7 @@ class SettingsDialog(QDialog):
             "view": self.view.currentData(), "sort": self.sort.currentData(),
             "animations": self.animations.isChecked(), "minimize_to_tray": self.tray.isChecked(),
             "notifications": self.notifications.isChecked(), "check_updates": self.updates.isChecked(),
+            "auto_update": self.auto_update.isChecked(),
             "hide_unsupported": self.hide_unsupported.isChecked(),
             "accent": self.accent.currentData(), "font_scale": float(self.font_scale.currentData()),
             "card_scale": float(self.card_scale.currentData()),

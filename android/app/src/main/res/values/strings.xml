@@ -15,4 +15,9 @@
     <string name="error_text">Is Custom Launcher open on the computer (%1$s) with the phone remote turned on, and is this phone on the same Wi-Fi?</string>
     <string name="retry">Try again</string>
     <string name="repair">Pair again</string>
+    <string name="update_title">New version: %1$s</string>
+    <string name="update_text">A new version of the Custom Launcher app is available. Download it and install it over this one. If Android says the package conflicts, uninstall this app first, then install the new one and scan the QR code again.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_skip">Skip this version</string>
 </resources>

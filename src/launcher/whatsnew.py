@@ -25,6 +25,16 @@ class Release:
 
 
 RELEASES: tuple[Release, ...] = (
+    Release("1.13.0", "2026-12-08", ("Otomatik güncelleme", "Automatic updates"), (
+        ("⬇ Güncellemeler otomatik kurulur: yeni sürüm arka planda indirilir, launcher tepside boştayken ya da bir "
+         "sonraki açılışta yeni sürüme geçer (Ayarlar → Genel'den kapatılabilir)",
+         "⬇ Updates install automatically: new versions download in the background and the launcher switches when "
+         "it is idle in the tray or on the next start (can be turned off in Settings → General)"),
+        ("Yeni sürüm denetimi yalnızca açılışta değil, launcher açık kaldıkça 6 saatte bir yapılır",
+         "New versions are checked every 6 hours while the launcher runs, not only at startup"),
+        ("📲 Android uygulaması kendi güncellemesini denetler ve yeni APK'yı indirmeyi önerir",
+         "📲 The Android app checks for its own updates and offers to download the new APK"),
+    )),
     Release("1.12.0", "2026-12-08", ("Android uygulaması", "Android app"), (
         ("📲 Android uygulaması (APK): telefona kurun, QR kodu uygulamanın kamerasıyla okutun, kartları başlatın / "
          "durdurun; her sürümle birlikte yayınlanır",

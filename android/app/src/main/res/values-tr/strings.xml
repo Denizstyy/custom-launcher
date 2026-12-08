@@ -13,4 +13,9 @@
     <string name="error_text">Bilgisayarda (%1$s) Custom Launcher açık ve telefondan kumanda açık mı, telefon aynı Wi-Fi\'da mı?</string>
     <string name="retry">Tekrar dene</string>
     <string name="repair">Yeniden eşleştir</string>
+    <string name="update_title">Yeni sürüm: %1$s</string>
+    <string name="update_text">Custom Launcher uygulamasının yeni sürümü var. İndirip bunun üzerine kurun. Android \"paket çakışıyor\" derse önce bu uygulamayı kaldırın, sonra yenisini kurup QR kodu yeniden okutun.</string>
+    <string name="update_download">İndir</string>
+    <string name="update_later">Sonra</string>
+    <string name="update_skip">Bu sürümü atla</string>
 </resources>

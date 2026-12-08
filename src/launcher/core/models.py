@@ -259,6 +259,7 @@ class Settings:
     hide_unsupported: bool = True  # aktif OS için profili olmayan kartları gizle
     language: str = "auto"         # auto | tr | en
     check_updates: bool = True     # açılışta GitHub'da yeni sürüm denetle
+    auto_update: bool = True       # yeni sürümü sormadan indirip kur (exe / AppImage / git kurulumları)
     theme: str = "dark"            # dark | light | auto
     view: str = "grid"             # grid | compact | list
     sort: str = "favorites"        # favorites | name | usage | manual
@@ -317,6 +318,7 @@ class Settings:
             hide_unsupported=bool(data.get("hide_unsupported", defaults.hide_unsupported)),
             language=data.get("language", defaults.language) or "auto",
             check_updates=bool(data.get("check_updates", defaults.check_updates)),
+            auto_update=bool(data.get("auto_update", defaults.auto_update)),
             theme=data.get("theme", defaults.theme) or "dark",
             view=data.get("view", defaults.view) or "grid",
             sort=data.get("sort", defaults.sort) or "favorites",

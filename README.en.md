@@ -13,10 +13,10 @@ Each item has separate `linux` / `windows` / `macos` profiles, and the active OS
 - **Core:** Standard library only. The config, process engine and CLI also work without PySide6.
 - **Languages:** English and Turkish. Switch from the 🌐 button in the top bar, with `--lang en`, or with `"language"` in `settings.json`.
 
-### What's new (v1.12.0)
-- 📲 Android app (APK): install it on your phone, scan the QR code with the app's camera, start / stop your cards; published with every release
-- If the computer can't be reached, the app shows a "Try again / Pair again" screen
-- The phone remote window links to the Android app download
+### What's new (v1.13.0)
+- ⬇ Updates install automatically: new versions download in the background and the launcher switches when it is idle in the tray or on the next start (can be turned off in Settings → General)
+- New versions are checked every 6 hours while the launcher runs, not only at startup
+- 📲 The Android app checks for its own updates and offers to download the new APK
 
 All versions: [changelog](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). In the app: ⚙ → 🎉 What's new.
 
@@ -91,7 +91,9 @@ python3 launcher.py
 ```
 
 ### Updating
-When a new version is out, the version button in the top bar turns into a green **⬆ Update** button; click it and choose **Update Now**.
+**Updates install automatically.** While it runs, the launcher looks for a new version every 6 hours; when it finds one it downloads and installs it in the background. If it is idle in the tray (nothing running) it switches to the new version quietly; otherwise on the next start or with the **↻ vX ready** button in the top bar. To turn this off use Settings → General → **Install updates automatically** (or `"auto_update": false`); you then only get the green **⬆ Update** button.
+- **macOS (.app) and Flatpak:** these installs can't be replaced from inside the app, so you are only notified; download the new version from the releases page.
+- **📲 Android app:** the remote screen comes from your computer, so most new features reach the phone on their own. When the app itself changes (checked once a day), a "New version" dialog offers to download the APK.
 - **Linux (install script / git):** The program is fast-forwarded to the new release tag with `git`. If tracked files have local changes, the update is skipped so your code is never lost.
 - **Windows (exe):** The new `CustomLauncher.exe` is downloaded, its size and SHA-256 digest are verified, and it replaces the old exe. Keep the exe in a folder you can write to (e.g. Documents).
 - Your `apps.json`, `settings.json` and usage history are not touched by updates.
@@ -356,7 +358,8 @@ For Steam games, the tracked process is the `steam` command, not the game itself
 | `plugins_enabled` | `false` | Load `plugins/*.py` plugins (only code you trust) |
 
 All of these can also be changed in **⚙ → Settings** (`Ctrl+,`).
-| `check_updates` | `true` | Check for a new version at startup (at most every 6 hours) |
+| `check_updates` | `true` | Check for a new version (every 6 hours while running) |
+| `auto_update` | `true` | Download and install new versions without asking (exe, AppImage, install script) |
 
 ## 8. Project layout
 
