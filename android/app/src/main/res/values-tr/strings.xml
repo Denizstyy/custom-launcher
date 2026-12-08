@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pair_intro">Bilgisayarındaki oyunları ve uygulamaları telefondan başlat, durdur.</string>
+    <string name="scan">📷 QR kodu okut</string>
+    <string name="scan_prompt">Bilgisayardaki Custom Launcher\'da görünen QR kodu okut</string>
+    <string name="or_paste">ya da bağlantıyı yapıştır</string>
+    <string name="paste">Yapıştır</string>
+    <string name="connect">Bağlan</string>
+    <string name="pair_help">Bilgisayarda: Custom Launcher → ⚙ → 📱 Telefondan kumanda → aç. Telefon aynı Wi-Fi ağında olmalı.</string>
+    <string name="invalid_link">Bu bir Custom Launcher eşleşme bağlantısı değil. Bilgisayardaki QR kodu okut.</string>
+    <string name="clipboard_empty">Pano boş</string>
+    <string name="error_title">Bilgisayara ulaşılamıyor</string>
+    <string name="error_text">Bilgisayarda (%1$s) Custom Launcher açık ve telefondan kumanda açık mı, telefon aynı Wi-Fi\'da mı?</string>
+    <string name="retry">Tekrar dene</string>
+    <string name="repair">Yeniden eşleştir</string>
+</resources>

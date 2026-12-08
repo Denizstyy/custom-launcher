@@ -27,6 +27,9 @@ from ..paths import APP_DIR
 from ..core.models import CATEGORY_ICONS, category_label
 
 
+APK_URL = "https://github.com/Denizstyy/custom-launcher/releases/latest/download/CustomLauncher-Remote-Android.apk"
+
+
 class _RemoteSignals(QObject):
     action = Signal(str, str)   # öğe, start|stop
 
@@ -158,6 +161,11 @@ class RemoteMixin:
         note.setWordWrap(True)
         note.setObjectName("WizardText")
         lay.addWidget(note)
+        app_link = QLabel(T.RM_APP.format(u=APK_URL))
+        app_link.setWordWrap(True)
+        app_link.setOpenExternalLinks(True)
+        app_link.setObjectName("WizardText")
+        lay.addWidget(app_link)
         renew = QPushButton(T.RM_RENEW)
         renew.setToolTip(T.RM_RENEW_TIP)
         buttons = QDialogButtonBox()

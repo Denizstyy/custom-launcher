@@ -21,6 +21,15 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.12.0" date="2026-12-08">
+      <description>
+        <ul>
+          <li>📲 Android app (APK): install it on your phone, scan the QR code with the app&#x27;s camera, start / stop your cards; published with every release</li>
+          <li>If the computer can&#x27;t be reached, the app shows a &quot;Try again / Pair again&quot; screen</li>
+          <li>The phone remote window links to the Android app download</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.11.0" date="2026-12-08">
       <description>
         <ul>
@@ -64,15 +73,6 @@
           <li>Discord &quot;Playing&quot; status (optional)</li>
           <li>🧩 Plugins (plugins/*.py) and 10 ready-made templates</li>
           <li>Linux AppImage that updates itself in the app</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.7.0" date="2026-12-06">
-      <description>
-        <ul>
-          <li>Linux: app menu, Flatpak, Snap, AppImage, /opt, Wine prefixes and a mounted Windows disk</li>
-          <li>Windows: Start menu, Microsoft Store, registry and Program Files</li>
-          <li>Linux + Windows programs with the same name become one card with two profiles</li>
         </ul>
       </description>
     </release>

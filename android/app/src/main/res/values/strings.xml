@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Custom Launcher</string>
+    <string name="pair_intro">Start and stop the games and apps on your computer from your phone.</string>
+    <string name="scan">📷 Scan the QR code</string>
+    <string name="scan_prompt">Scan the QR code shown in Custom Launcher on your computer</string>
+    <string name="or_paste">or paste the link</string>
+    <string name="url_hint">http://192.168.1.5:47800/#t=…</string>
+    <string name="paste">Paste</string>
+    <string name="connect">Connect</string>
+    <string name="pair_help">On your computer: Custom Launcher → ⚙ → 📱 Phone remote → turn it on. Your phone must be on the same Wi-Fi network.</string>
+    <string name="invalid_link">This isn\'t a Custom Launcher pairing link. Scan the QR code shown on your computer.</string>
+    <string name="clipboard_empty">The clipboard is empty</string>
+    <string name="error_title">Can\'t reach the computer</string>
+    <string name="error_text">Is Custom Launcher open on the computer (%1$s) with the phone remote turned on, and is this phone on the same Wi-Fi?</string>
+    <string name="retry">Try again</string>
+    <string name="repair">Pair again</string>
+</resources>

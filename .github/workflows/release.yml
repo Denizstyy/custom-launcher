@@ -180,6 +180,60 @@ jobs:
           tag_name: ${{ needs.auto-release.outputs.tag || needs.auto-release.outputs.current || github.ref_name }}
           files: dist/CustomLauncher-macOS-arm64.dmg
 
+  android-apk:
+    name: Android kumanda (APK)
+    runs-on: ubuntu-latest
+    needs: [test, auto-release]
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
+    env:
+      # Kalıcı imza anahtarı (isteğe bağlı). Yoksa hata ayıklama anahtarıyla imzalanır; o durumda
+      # yeni sürümü kurmak için eskisini kaldırmak gerekebilir. Kurulum: packaging/README.md → Android
+      ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: APK oluştur
+        run: |
+          VERSION=$(python3 -c 'import re,pathlib; print(re.search(r"__version__ = \"([^\"]+)\"", pathlib.Path("src/launcher/__init__.py").read_text()).group(1))')
+          gradle -p android assembleRelease -PappVersion="$VERSION" --no-daemon --stacktrace
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/CustomLauncher-Remote-Android.apk
+          ls -l dist
+      - name: APK imzasını doğrula
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs dist/CustomLauncher-Remote-Android.apk | head -5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CustomLauncher-android
+          path: dist/CustomLauncher-Remote-Android.apk
+      - name: Sürümde bu paket eksik mi?
+        id: missing
+        if: needs.auto-release.outputs.current != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.auto-release.outputs.current }}
+        run: |
+          have=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')
+          for f in "CustomLauncher-Remote-Android.apk"; do
+            if grep -qxF "$f" <<< "$have"; then echo "$f zaten sürümde; yüklenmeyecek."; exit 0; fi
+          done
+          echo "upload=true" >> "$GITHUB_OUTPUT"
+      - name: Sürüme ekle
+        if: startsWith(github.ref, 'refs/tags/v') || needs.auto-release.outputs.tag != '' || steps.missing.outputs.upload == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.auto-release.outputs.tag || needs.auto-release.outputs.current || github.ref_name }}
+          files: dist/CustomLauncher-Remote-Android.apk
+
   windows-exe:
     name: Windows exe
     runs-on: windows-latest

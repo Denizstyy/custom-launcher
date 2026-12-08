@@ -13,12 +13,10 @@ Each item has separate `linux` / `windows` / `macos` profiles, and the active OS
 - **Core:** Standard library only. The config, process engine and CLI also work without PySide6.
 - **Languages:** English and Turkish. Switch from the 🌐 button in the top bar, with `--lang en`, or with `"language"` in `settings.json`.
 
-### What's new (v1.11.0)
-- ⏱ Total play time, last played and the last 2 weeks for Steam games on the cards (from Steam's own records, no internet needed)
-- New sort orders: most played, recently played, not played in a while
-- 📡 Wake up card (Wake-on-LAN): wake another computer at home; works from the phone remote too
-- 📡 ⚙ → Wake this computer remotely: MAC address and steps to turn on Wake-on-LAN
-- 📦 winget and AUR: new versions can be submitted to these stores automatically
+### What's new (v1.12.0)
+- 📲 Android app (APK): install it on your phone, scan the QR code with the app's camera, start / stop your cards; published with every release
+- If the computer can't be reached, the app shows a "Try again / Pair again" screen
+- The phone remote window links to the Android app download
 
 All versions: [changelog](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). In the app: ⚙ → 🎉 What's new.
 
@@ -249,6 +247,8 @@ Steam game cards show total play time, last played and the last two weeks. It is
 - A computer can't wake itself: the packet must come from a Wake-on-LAN app on your phone or another device that is on. It works best over a cable.
 
 ### 📱 Android
+**Android app (recommended):** download [CustomLauncher-Remote-Android.apk](https://github.com/Denizstyy/custom-launcher/releases/latest/download/CustomLauncher-Remote-Android.apk) on your phone and install it (Android may ask to allow installs from unknown sources), then tap **📷 Scan the QR code**. If the computer can't be reached, the app shows **Try again / Pair again**.
+
 **Phone remote:** ⚙ → **📱 Phone remote** → "Turn on phone remote". Scan the QR code with your phone's camera; the page lists your cards with **Start / Stop**. **Add to Home screen** in the browser menu makes it open like an app. The phone must be on the same Wi-Fi. It works only on your local network and needs a secret key (inside the QR code). **Renew key** cuts off every paired phone. If Windows Firewall asks, allow "Private networks".
 
 **Android apps as cards:** pick the **🤖 Android app** type and enter the package name as the target (e.g. `com.spotify.music`; `package/.Activity` for a specific screen).
