@@ -1,4 +1,5 @@
 import java.util.Base64
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -6,7 +7,7 @@ plugins {
 }
 
 // Uygulamanın kendi sürümü: android/version.properties (yalnızca Android kodu değişince artırılır)
-val versionProps = java.util.Properties().apply {
+val versionProps = Properties().apply {
     rootProject.file("version.properties").inputStream().use { load(it) }
 }
 val appVersion: String = versionProps.getProperty("versionName")
