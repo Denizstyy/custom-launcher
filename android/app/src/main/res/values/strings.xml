@@ -20,4 +20,5 @@
     <string name="update_download">Download</string>
     <string name="update_later">Later</string>
     <string name="update_skip">Skip this version</string>
+    <string name="notif_channel">Launcher notifications</string>
 </resources>

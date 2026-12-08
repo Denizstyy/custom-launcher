@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from .. import strings as T
-from ..core import qr, remote
+from ..core import pcctl, qr, remote
 from ..paths import APP_DIR
 from ..core.models import CATEGORY_ICONS, category_label
 
@@ -64,24 +64,33 @@ class RemoteMixin:
     # ------------------------------------------------------------------ #
     # Sunucu
     # ------------------------------------------------------------------ #
+    def _remote_caps(self) -> tuple[bool, bool]:
+        st = self.ctx.settings
+        return bool(st.remote_pc), bool(st.remote_screen)
+
     def _apply_remote(self) -> None:
         st = self.ctx.settings
         want = bool(st.remote_enabled)
-        if self._remote is not None and (not want or self._remote.port != st.remote_port):
+        caps_changed = self._remote is not None and getattr(self, "_remote_caps_on", None) != self._remote_caps()
+        if self._remote is not None and (not want or self._remote.port != st.remote_port or caps_changed):
             self._remote.stop()
             self._remote = None
             self._remote_timer.stop()
         if want and self._remote is None:
             self._refresh_remote_snapshot()
             token = remote.load_token(self.ctx.data_dir)
+            pc_on, screen_on = self._remote_caps()
             srv = remote.RemoteServer(st.remote_port, token, APP_DIR / "assets" / "remote",
-                                      provider=lambda: self._remote_items, action=self._remote_request)
+                                      provider=lambda: self._remote_items, action=self._remote_request,
+                                      pc=self._remote_pc if pc_on and hasattr(self, "_remote_pc") else None,
+                                      screen=self._remote_screen if screen_on and hasattr(self, "_remote_screen") else None)
             try:
                 srv.start()
             except OSError as exc:
                 self._log_system(T.RM_PORT_BUSY.format(p=st.remote_port, e=exc))
                 return
             self._remote = srv
+            self._remote_caps_on = (pc_on, screen_on)
             self._remote_timer.start(1500)
             self._log_system(T.RM_STARTED.format(u=f"http://{remote.lan_ip()}:{srv.port}"))
 
@@ -134,7 +143,7 @@ class RemoteMixin:
     def show_remote(self) -> None:
         dlg = QDialog(self)
         dlg.setWindowTitle(T.RM_TITLE)
-        dlg.resize(460, 640)
+        dlg.resize(470, 760)
         lay = QVBoxLayout(dlg)
         intro = QLabel(T.RM_INTRO)
         intro.setWordWrap(True)
@@ -151,6 +160,11 @@ class RemoteMixin:
         row.addWidget(port)
         row.addStretch(1)
         lay.addLayout(row)
+        ts_ip = pcctl.tailscale_ip()
+        away = QCheckBox(T.RM_TAILSCALE if ts_ip else T.RM_TAILSCALE_NONE)
+        away.setEnabled(bool(ts_ip))
+        away.setToolTip(T.RM_TAILSCALE_TIP)
+        lay.addWidget(away)
         qr_label = QLabel()
         qr_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(qr_label, 1)
@@ -161,6 +175,16 @@ class RemoteMixin:
         note.setWordWrap(True)
         note.setObjectName("WizardText")
         lay.addWidget(note)
+        st = self.ctx.settings
+        pc_box = QCheckBox(T.RM_PC)
+        pc_box.setChecked(st.remote_pc)
+        pc_box.setToolTip(T.RM_PC_TIP)
+        screen_box = QCheckBox(T.RM_SCREEN)
+        screen_box.setChecked(st.remote_screen)
+        notify_box = QCheckBox(T.RM_NOTIFY)
+        notify_box.setChecked(st.remote_notify)
+        for w in (pc_box, screen_box, notify_box):
+            lay.addWidget(w)
         app_link = QLabel(T.RM_APP.format(u=APK_URL))
         app_link.setWordWrap(True)
         app_link.setOpenExternalLinks(True)
@@ -180,7 +204,8 @@ class RemoteMixin:
             url_edit.setVisible(on)
             renew.setEnabled(on)
             if on:
-                url = remote.pairing_url(remote.lan_ip(), self._remote.port, self._remote.token)
+                ip = ts_ip if away.isChecked() and ts_ip else remote.lan_ip()
+                url = remote.pairing_url(ip, self._remote.port, self._remote.token)
                 qr_label.setPixmap(qr_pixmap(url, scale=7))
                 url_edit.setText(url)
 
@@ -196,6 +221,14 @@ class RemoteMixin:
             self._apply_remote()
             refresh()
 
+        def save_caps() -> None:
+            self._save_settings_patch({"remote_pc": pc_box.isChecked(), "remote_screen": screen_box.isChecked(),
+                                       "remote_notify": notify_box.isChecked()})
+            refresh()
+
+        for w in (pc_box, screen_box, notify_box):
+            w.toggled.connect(lambda _c: save_caps())
+        away.toggled.connect(lambda _c: refresh())
         enabled.toggled.connect(lambda _c: apply())
         port.editingFinished.connect(apply)
         renew.clicked.connect(do_renew)

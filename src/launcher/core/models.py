@@ -215,11 +215,14 @@ class Group:
     items: list[str] = field(default_factory=list)
     icon: str | None = None
     delay: float = 1.0   # öğeler arası bekleme (sn)
+    stop: list[str] = field(default_factory=list)   # profil: başlamadan önce durdurulacak öğeler
+    game_mode: bool = False                          # profil: grup açıkken oyun modu
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Group":
         return cls(id=data["id"], name=data["name"], items=list(data.get("items") or []),
-                   icon=data.get("icon"), delay=float(data.get("delay", 1.0)))
+                   icon=data.get("icon"), delay=float(data.get("delay", 1.0)),
+                   stop=[str(x) for x in data.get("stop") or []], game_mode=bool(data.get("game_mode", False)))
 
 
 @dataclass
@@ -285,6 +288,18 @@ class Settings:
     discord_presence: bool = False # Discord'da "Oynuyor" durumu göster
     discord_client_id: str = ""    # Discord Developer Portal → Applications → Application ID
     plugins_enabled: bool = False  # <kök>/plugins/*.py eklentilerini yükle (güvendiğiniz kod olmalı)
+    game_mode: bool = False        # 🎮 oyun başlarken arka plan uygulamalarını kapat, güç planını yükselt
+    game_mode_close: list[str] = field(default_factory=list)  # kapatılacak süreç adları (ör. "OneDrive", "chrome")
+    game_mode_power: bool = True   # oyun modunda "yüksek performans" güç planı
+    mangohud: bool = False         # Linux: oyunlarda MangoHud FPS katmanı
+    perf_stats: bool = True        # oyun oturumunun CPU / RAM / sıcaklık özetini kaydet
+    save_mirror: str = ""          # save yedeklerinin kopyası (bulut klasörü ya da ${DISK}/…)
+    background: str = "none"       # none | cover — son oynanan oyunun kapağından bulanık arka plan
+    remote_pc: bool = False        # 📱 telefondan ses / kilit / uyku / kapatma
+    remote_screen: bool = False    # 📱 telefondan ekran görüntüsü
+    remote_notify: bool = True     # 📱 bildirimleri telefona da gönder
+    quick_hotkey: str = "ctrl+alt+space"  # komut paletini her yerden açan kısayol (Windows; boş = kapalı)
+    schedules: list[dict[str, Any]] = field(default_factory=list)  # ⏰ genel zamanlayıcı kuralları
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Settings":
@@ -344,4 +359,16 @@ class Settings:
             discord_presence=bool(data.get("discord_presence", defaults.discord_presence)),
             discord_client_id=str(data.get("discord_client_id", "") or ""),
             plugins_enabled=bool(data.get("plugins_enabled", defaults.plugins_enabled)),
+            game_mode=bool(data.get("game_mode", defaults.game_mode)),
+            game_mode_close=[str(x) for x in data.get("game_mode_close") or []],
+            game_mode_power=bool(data.get("game_mode_power", defaults.game_mode_power)),
+            mangohud=bool(data.get("mangohud", defaults.mangohud)),
+            perf_stats=bool(data.get("perf_stats", defaults.perf_stats)),
+            save_mirror=str(data.get("save_mirror", "") or ""),
+            background=data.get("background") if data.get("background") in ("none", "cover") else defaults.background,
+            remote_pc=bool(data.get("remote_pc", defaults.remote_pc)),
+            remote_screen=bool(data.get("remote_screen", defaults.remote_screen)),
+            remote_notify=bool(data.get("remote_notify", defaults.remote_notify)),
+            quick_hotkey=str(data.get("quick_hotkey", defaults.quick_hotkey) or ""),
+            schedules=[r for r in data.get("schedules") or [] if isinstance(r, dict)],
         )

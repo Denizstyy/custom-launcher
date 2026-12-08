@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr" data-title-tr="Paylaşılan kart — Custom Launcher" data-title-en="Shared card — Custom Launcher">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paylaşılan kart — Custom Launcher</title>
+<meta name="description" content="Custom Launcher paylaşılan kart / shared card">
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/img/logo.svg" alt="">Custom Launcher</a>
+    <div class="links">
+      <a href="/#features"><span lang="tr">Özellikler</span><span lang="en">Features</span></a>
+      <a href="/#dualboot">Dual-boot</a>
+      <a href="/#install"><span lang="tr">Kurulum</span><span lang="en">Install</span></a>
+      <a href="/docs"><span lang="tr">Belgeler</span><span lang="en">Docs</span></a>
+      <a href="/changelog"><span lang="tr">Yenilikler</span><span lang="en">What's new</span></a>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="tr">TR</button><button data-lang="en">EN</button>
+    </div>
+    <a class="gh" href="https://github.com/Denizstyy/custom-launcher" aria-label="GitHub">
+      <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+</nav>
+
+<header class="page-head">
+  <div class="wrap">
+    <div class="eyebrow"><span lang="tr">Paylaşılan kart</span><span lang="en">Shared card</span></div>
+    <h1 id="card-name">…</h1>
+    <p class="lead" id="card-sub"></p>
+  </div>
+</header>
+<div class="wrap" style="padding-bottom:64px">
+  <div class="term reveal">
+    <header><span lang="tr">Bu kart ne çalıştırır?</span><span lang="en">What does this card run?</span></header>
+    <div class="body"><ul id="card-profiles" style="margin:0;padding-left:20px;word-break:break-all"></ul></div>
+  </div>
+  <div class="callout" id="card-error" hidden><span lang="tr">Bu bağlantı geçersiz ya da eksik kopyalanmış.</span><span lang="en">This link is invalid or was copied incompletely.</span></div>
+  <h2 style="margin-top:32px"><span lang="tr">Nasıl eklenir?</span><span lang="en">How to add it</span></h2>
+  <ol>
+    <li><span lang="tr">Aşağıdaki düğmeyle bağlantıyı kopyalayın.</span><span lang="en">Copy the link with the button below.</span></li>
+    <li><span lang="tr">Custom Launcher'da <b>＋ → 🔗 Bağlantıdan ekle</b>'yi seçin (bağlantı kendiliğinden yapıştırılır).</span><span lang="en">In Custom Launcher choose <b>＋ → 🔗 Add from link</b> (the link is pasted automatically).</span></li>
+    <li><span lang="tr">Çalıştıracağı komutları kontrol edip <b>Ekle</b>'ye basın. Yalnızca güvendiğiniz kişilerden gelen kartları ekleyin.</span><span lang="en">Check the commands it runs and press <b>Add</b>. Only add cards from people you trust.</span></li>
+  </ol>
+  <p><button class="btn primary" id="copy-link"><span lang="tr">Bağlantıyı kopyala</span><span lang="en">Copy link</span></button>
+     <a class="btn" href="/#install"><span lang="tr">Custom Launcher'ı indir</span><span lang="en">Download Custom Launcher</span></a></p>
+  <p class="meta"><span lang="tr">Kartın bilgisi bağlantının # kısmındadır; bu sayfa onu yalnızca tarayıcınızda çözer, hiçbir yere göndermez.</span><span lang="en">The card lives in the # part of the link; this page only decodes it in your browser and sends it nowhere.</span></p>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Custom Launcher · MIT</span>
+    <span>
+      <a href="https://github.com/Denizstyy/custom-launcher">GitHub</a> ·
+      <a href="/docs"><span lang="tr">Belgeler</span><span lang="en">Docs</span></a> ·
+      <a href="/changelog"><span lang="tr">Yenilikler</span><span lang="en">What's new</span></a> ·
+      <a href="https://github.com/Denizstyy/custom-launcher/releases"><span lang="tr">Sürümler</span><span lang="en">Releases</span></a> ·
+      <a href="https://github.com/Denizstyy/custom-launcher/issues"><span lang="tr">Sorun bildir</span><span lang="en">Report an issue</span></a>
+    </span>
+  </div>
+</footer>
+
+<script src="/site.js"></script>
+<script src="/add.js"></script>
+</body>
+</html>

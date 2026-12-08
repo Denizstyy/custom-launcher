@@ -34,8 +34,40 @@ def _resolve_saves(item: AppItem, resolver: PathResolver) -> list[Path]:
     return out
 
 
-def backup_saves(item: AppItem, resolver: PathResolver, data_dir: Path) -> Path:
-    """Öğenin kayıt klasörlerini zaman damgalı bir zip'e yedekler (son 15 tutulur)."""
+def resolve_mirror(raw: str, resolver: PathResolver) -> Path | None:
+    """settings.json → save_mirror ("${OYUNLAR}/Kayıtlar", "~/Dropbox/Kayıtlar"…) → klasör ya da None."""
+    raw = (raw or "").strip()
+    if not raw:
+        return None
+    try:
+        path = Path(os.path.expanduser(resolver.expand_path(raw)))
+    except Exception:  # noqa: BLE001 — bağlı olmayan disk vb.
+        return None
+    return path if path.is_absolute() else None
+
+
+def _prune(folder: Path) -> None:
+    for old in sorted(folder.glob("*.zip"), key=lambda p: p.stat().st_mtime)[:-KEEP_SAVE_BACKUPS]:
+        old.unlink(missing_ok=True)
+
+
+def mirror_backup(backup: Path, item_id: str, mirror: Path) -> Path:
+    """Yedeği ayna klasöre (bulut klasörü / iki işletim sisteminin ortak diski) kopyalar."""
+    target_dir = mirror / item_id
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / backup.name
+    tmp = target.with_suffix(".part")
+    shutil.copy2(backup, tmp)
+    os.replace(tmp, target)
+    _prune(target_dir)
+    return target
+
+
+def backup_saves(item: AppItem, resolver: PathResolver, data_dir: Path, mirror: Path | None = None) -> Path:
+    """Öğenin kayıt klasörlerini zaman damgalı bir zip'e yedekler (son 15 tutulur).
+
+    mirror verilirse yedeğin bir kopyası oraya da konur (kopyalama hatası yedeği bozmaz).
+    """
     folders = [p for p in _resolve_saves(item, resolver) if p.exists()]
     if not folders:
         raise LauncherError(_("Kayıt klasörü bulunamadı", "Save folder not found"),
@@ -60,19 +92,32 @@ def backup_saves(item: AppItem, resolver: PathResolver, data_dir: Path) -> Path:
             for path in folder.rglob("*"):
                 if path.is_file():
                     zf.write(path, f"{root_name}/{path.relative_to(folder).as_posix()}")
-    for old in sorted(target_dir.glob("*.zip"), key=lambda p: p.stat().st_mtime)[:-KEEP_SAVE_BACKUPS]:
-        old.unlink(missing_ok=True)
+    _prune(target_dir)
+    if mirror is not None:
+        try:
+            mirror_backup(target, item.id, mirror)
+        except OSError:
+            pass
     return target
 
 
-def list_save_backups(item_id: str, data_dir: Path) -> list[SaveBackup]:
-    out = []
-    for p in sorted((data_dir / "save-backups" / item_id).glob("*.zip"), key=lambda p: p.stat().st_mtime, reverse=True):
+def list_save_backups(item_id: str, data_dir: Path, mirror: Path | None = None) -> list[SaveBackup]:
+    """Yerel ve (varsa) ayna klasördeki yedekler, yeniden eskiye. Aynı adlı yedek bir kez listelenir."""
+    out: dict[str, SaveBackup] = {}
+    folders = [data_dir / "save-backups" / item_id] + ([mirror / item_id] if mirror is not None else [])
+    for folder in folders:
         try:
-            out.append(SaveBackup(p, datetime.strptime(p.stem[:15], "%Y%m%d-%H%M%S"), p.stat().st_size))
-        except (ValueError, OSError):
+            files = list(folder.glob("*.zip"))
+        except OSError:
             continue
-    return out
+        for p in files:
+            if p.name in out:
+                continue
+            try:
+                out[p.name] = SaveBackup(p, datetime.strptime(p.stem[:15], "%Y%m%d-%H%M%S"), p.stat().st_size)
+            except (ValueError, OSError):
+                continue
+    return sorted(out.values(), key=lambda b: (b.when, b.path.name), reverse=True)
 
 
 def restore_saves(item: AppItem, resolver: PathResolver, data_dir: Path, backup: Path) -> int:
@@ -120,4 +165,22 @@ def due_actions(items: list[AppItem], now: datetime) -> list[tuple[str, str]]:
             days = rule.get("days") or list(range(7))
             if rule.get("time") == hhmm and now.weekday() in days:
                 out.append((item.id, rule.get("action", "start")))
+    return out
+
+
+# Genel zamanlayıcı (settings.json → "schedules"): grup başlat/durdur, uyku, kapatma
+RULE_ACTIONS = ("start", "stop", "start_group", "stop_group", "sleep", "shutdown")
+
+
+def due_rules(rules: list[dict], now: datetime) -> list[tuple[str, str]]:
+    """Bu dakikada çalışması gereken (eylem, hedef) listesi. Kapalı ("enabled": false) kurallar atlanır."""
+    hhmm = now.strftime("%H:%M")
+    out = []
+    for rule in rules or []:
+        if not isinstance(rule, dict) or rule.get("enabled") is False:
+            continue
+        action = rule.get("action")
+        days = rule.get("days") or list(range(7))
+        if action in RULE_ACTIONS and rule.get("time") == hhmm and now.weekday() in days:
+            out.append((action, str(rule.get("target") or "")))
     return out

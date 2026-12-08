@@ -18,4 +18,5 @@
     <string name="update_download">İndir</string>
     <string name="update_later">Sonra</string>
     <string name="update_skip">Bu sürümü atla</string>
+    <string name="notif_channel">Launcher bildirimleri</string>
 </resources>

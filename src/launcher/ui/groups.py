@@ -31,7 +31,7 @@ class GroupDialog(QDialog):
     def __init__(self, parent: QWidget, raw: dict[str, Any] | None, items: list[AppItem]):
         super().__init__(parent)
         self.setWindowTitle(T.GRP_TITLE_EDIT if raw else T.GRP_TITLE_NEW)
-        self.resize(520, 600)
+        self.resize(520, 720)
         self.original = copy.deepcopy(raw) if raw else {}
         self.result_raw: dict[str, Any] | None = None
         lay = QVBoxLayout(self)
@@ -47,6 +47,12 @@ class GroupDialog(QDialog):
         form.addRow(T.ED_NAME, self.name)
         form.addRow(T.ED_ICON, self.icon)
         form.addRow(T.GRP_DELAY, self.delay)
+        from PySide6.QtWidgets import QCheckBox
+
+        self.game_mode = QCheckBox(T.GRP_GAME_MODE)
+        self.game_mode.setChecked(bool(self.original.get("game_mode", False)))
+        self.game_mode.setToolTip(T.GRP_GAME_MODE_TIP)
+        form.addRow("", self.game_mode)
         lay.addLayout(form)
         lay.addWidget(QLabel(T.GRP_ITEMS))
         self.filter = QLineEdit()
@@ -67,6 +73,17 @@ class GroupDialog(QDialog):
         hint = QLabel(T.GRP_ORDER_HINT)
         hint.setObjectName("CardMeta")
         lay.addWidget(hint)
+        lay.addWidget(QLabel(T.GRP_STOP_FIRST))
+        self.stop_list = QListWidget()
+        self.stop_list.setMaximumHeight(140)
+        stops = set(self.original.get("stop") or [])
+        for item in sorted(items, key=lambda i: (i.id not in stops, i.name.casefold())):
+            row = QListWidgetItem(f"{item.icon if item.icon and len(item.icon) <= 3 else CATEGORY_ICONS.get(item.category, '')}  {item.name}")
+            row.setData(Qt.ItemDataRole.UserRole, item.id)
+            row.setFlags(row.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            row.setCheckState(Qt.CheckState.Checked if item.id in stops else Qt.CheckState.Unchecked)
+            self.stop_list.addItem(row)
+        lay.addWidget(self.stop_list)
         self.filter.textChanged.connect(self._filter)
 
         self.error = QLabel()
@@ -102,6 +119,17 @@ class GroupDialog(QDialog):
         raw["name"] = name
         raw["items"] = ids
         raw["delay"] = self.delay.value()
+        stop = [self.stop_list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.stop_list.count())
+                if self.stop_list.item(i).checkState() == Qt.CheckState.Checked]
+        stop = [i for i in stop if i not in ids]
+        if stop:
+            raw["stop"] = stop
+        else:
+            raw.pop("stop", None)
+        if self.game_mode.isChecked():
+            raw["game_mode"] = True
+        else:
+            raw.pop("game_mode", None)
         if self.icon.text().strip():
             raw["icon"] = self.icon.text().strip()
         else:

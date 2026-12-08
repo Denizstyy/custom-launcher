@@ -59,6 +59,7 @@ from .extras2 import V16Mixin
 from .mw_vr import VRMixin
 from .mw_remote import RemoteMixin
 from .mw_playtime import PlaytimeMixin
+from .mw_play import PlayMixin
 from .mw_v18 import V18Mixin
 from ..core import system
 from ..core.monitor import UsageSampler
@@ -88,7 +89,7 @@ def fold(text: str) -> str:
 
 
 class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixin,
-                 V18Mixin, V16Mixin, VRMixin, RemoteMixin, PlaytimeMixin, ExtrasMixin, QMainWindow):
+                 V18Mixin, V16Mixin, VRMixin, RemoteMixin, PlaytimeMixin, PlayMixin, ExtrasMixin, QMainWindow):
     def __init__(self, root: Path, dry_run: bool = False, app_dir: Path | None = None):
         super().__init__()
         self.bridge = RunnerBridge()
@@ -156,6 +157,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self._setup_tray()
         self._setup_dualboot()
         self._setup_v18()
+        self._setup_play()
 
         self.updates = UpdateController(self, self.update_btn, self.ctx.app_dir, self.ctx.data_dir,
                                         auto_check=self.ctx.settings.check_updates,
@@ -219,6 +221,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         add_menu = QMenu(self.add_btn)
         add_menu.addAction(T.ADD_NEW, self.new_item)
         add_menu.addAction(T.TPL_ADD, self.add_from_template)
+        add_menu.addAction(T.SH_IMPORT, self.import_shared_item)
         add_menu.addAction(T.ADD_SCAN_ALL, lambda: self.scan_items("all"))
         add_menu.addSeparator()
         add_menu.addAction(T.ADD_SCAN_PROGRAMS, lambda: self.scan_items("programs"))
@@ -268,6 +271,9 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         cfg_menu.addAction(T.WK_MENU, self.show_wake_help)
         cfg_menu.addAction(T.WN_MENU, self.show_whatsnew)
         cfg_menu.addAction(T.ST_MENU, self.show_stats)
+        cfg_menu.addAction(T.YW_MENU, self.show_wrapped)
+        cfg_menu.addAction(T.SC_MENU, self.show_scheduler)
+        cfg_menu.addAction(T.GM_MENU, self.show_game_mode)
         cfg_menu.addSeparator()
         cfg_menu.addAction(T.BK_MENU, self.show_backups)
         cfg_menu.addAction(T.BK_EXPORT, self.export_config)
@@ -517,6 +523,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
                 card.focus_requested.connect(self.focus_item_window)
                 card.cover_requested.connect(self.fetch_cover)
                 card.saves_backup_requested.connect(self.backup_item_saves)
+                card.share_requested.connect(self.share_item)
+                card.perf_requested.connect(self.show_item_perf)
                 card.saves_restore_requested.connect(self.restore_item_saves)
                 self.cards[item.id] = card
             else:
@@ -881,6 +889,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
             return
         for w in plan.warnings:
             self.log_panel.append(item_id, "error", f"⚠ {w}")
+        if hasattr(self, "_gm"):
+            self._before_launch(item, plan)
         try:
             self.ctx.runner.launch(plan)
         except LauncherError as err:
@@ -1086,6 +1096,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self.hidden_btn.blockSignals(False)
         self._apply_dualboot()
         self._apply_remote()
+        if hasattr(self, "_gm"):
+            self._apply_play_settings()
         self._populate()
         self._show_report(report)
         self.statusBar().showMessage(T.STATUS_CONFIG_RELOADED.format(n=len(self.ctx.items)), 4000)

@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Launcher bildirimlerini telefonda göstermek için (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Kamera yalnızca QR kodu okumak için; kamerası olmayan cihazlarda da kurulabilsin -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />

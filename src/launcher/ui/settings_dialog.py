@@ -160,6 +160,14 @@ class SettingsDialog(QDialog):
         f.addRow(T.VIEW_ACCENT, self.accent)
         f.addRow(T.SET_FONT_SIZE, self.font_scale)
         f.addRow(T.VIEW_CARD_SIZE, self.card_scale)
+        self.background = combo([("none", T.BG_NONE), ("cover", T.BG_COVER)], raw.get("background", "none"))
+        self.background.setToolTip(T.BG_TIP)
+        f.addRow(T.BG_LABEL, self.background)
+        self.hotkey = QLineEdit(raw.get("quick_hotkey", "ctrl+alt+space"))
+        self.hotkey.setPlaceholderText("ctrl+alt+space")
+        self.hotkey.setToolTip(T.HK_TIP)
+        if os_name == "windows":
+            f.addRow(T.HK_LABEL, self.hotkey)
         self.animations = check(T.SET_ANIMATIONS, raw.get("animations", True))
         self.tray = check(T.SET_TRAY, raw.get("minimize_to_tray", True))
         self.notifications = check(T.SET_NOTIFICATIONS, raw.get("notifications", True))
@@ -280,6 +288,8 @@ class SettingsDialog(QDialog):
             "animations": self.animations.isChecked(), "minimize_to_tray": self.tray.isChecked(),
             "notifications": self.notifications.isChecked(), "check_updates": self.updates.isChecked(),
             "auto_update": self.auto_update.isChecked(),
+            "background": self.background.currentData(),
+            "quick_hotkey": self.hotkey.text().strip().lower().replace(" ", ""),
             "hide_unsupported": self.hide_unsupported.isChecked(),
             "accent": self.accent.currentData(), "font_scale": float(self.font_scale.currentData()),
             "card_scale": float(self.card_scale.currentData()),

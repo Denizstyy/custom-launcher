@@ -13,9 +13,18 @@ Each item has separate `linux` / `windows` / `macos` profiles, and the active OS
 - **Core:** Standard library only. The config, process engine and CLI also work without PySide6.
 - **Languages:** English and Turkish. Switch from the 🌐 button in the top bar, with `--lang en`, or with `"language"` in `settings.json`.
 
-### What's new (v1.14.0)
-- 📣 Announcement screen: important news (e.g. a step you must do by hand) is shown once in the launcher without waiting for a new version; it only contains text and a safe link
-- 🍎 The prebuilt macOS .dmg is no longer published; use the install script (install.sh) on macOS
+### What's new (v1.15.0)
+- 🎮 Game mode: background apps you pick are closed and the power plan is raised while you play; everything comes back when the game ends (⚙ → Game mode & performance)
+- 📈 Performance log: average / peak CPU, RAM and temperature of each game session; MangoHud overlay on Linux
+- 💾 Save backups are also copied to a cloud folder or a disk shared by both operating systems
+- 🛒 New stores: Xbox / Game Pass, Amazon Games, itch.io and GOG on Linux (Minigalaxy)
+- 📱 From your phone: notifications, volume, screen lock, sleep, shutdown and screenshots; access away from home with Tailscale
+- 👥 Profiles: groups can stop other cards first and turn on game mode
+- ⏰ Scheduler: start / stop groups and cards, sleep or shut down the computer at set times
+- ⌨ Command palette: the Ctrl+K search now finds commands too; on Windows Ctrl+Alt+Space opens it from anywhere
+- 🖼 Background: a blurred backdrop from the last played game's cover (Settings → General)
+- 🔗 Card sharing: send a card as a link or QR code; add it with ＋ → Add from link
+- 🎁 Year in review: see your most played games this year as a shareable image
 
 All versions: [changelog](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). In the app: ⚙ → 🎉 What's new.
 
@@ -30,7 +39,7 @@ All versions: [changelog](https://custom-launcher.vercel.app/changelog) · [GitH
 - **Light/dark themes**, grid/compact/list views, drag-and-drop ordering, in-app updates.
 - **Windows games on Linux:** per-card Wine / Proton / umu-run with a prefix folder; **GameMode, MangoHud, gamescope** with one tick.
 - **Schedules** (e.g. start a server every weekday at 08:30, stop it at 23:00), **game save backups** (automatic on exit), **SteamGridDB covers**.
-- Scans **Epic, GOG, Ubisoft, EA, Battle.net** games (Epic is also found on a Windows disk mounted in Linux).
+- Scans **Epic, GOG, Ubisoft, EA, Battle.net, Xbox / Game Pass, Amazon Games, itch.io** games (Epic is also found on a Windows disk mounted in Linux; GOG games installed with Minigalaxy on Linux too).
 - **Settings window**, **first-run wizard**, **drive detection** (the same disk is matched across both OSes by UUID/serial).
 - **Keyboard navigation**, **fuzzy search** (`steem` → Steam, `vsc` → VS Code), **multi-select + bulk actions**, **Ctrl+Z undo**, desktop notifications, log search with ANSI colors, low-disk warning.
 - **Launch rules:** start-first dependencies (waits until healthy), close-first, internet check, daily time limit; run as administrator, GPU choice (PRIME / Windows Graphics settings), CPU priority, `.env` files.
