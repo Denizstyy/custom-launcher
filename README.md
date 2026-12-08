@@ -13,12 +13,10 @@ Her öğe için ayrı `linux` / `windows` / `macos` profili tanımlanır; açıl
 - **Çekirdek:** Yalnızca standart kütüphane. Config, süreç motoru ve CLI, PySide6 olmadan da çalışır.
 - **İki dil:** Türkçe ve İngilizce. Üst çubuktaki 🌐 butonundan, `--lang en` ile ya da `settings.json` → `"language"` ile değiştirilir.
 
-### Yenilikler (v1.11.0)
-- ⏱ Steam oyunlarının toplam oynama süresi, son oynanma ve son 2 hafta kartlarda (Steam'in kendi kaydından, internet gerekmez)
-- Yeni sıralamalar: en çok oynanan, son oynanan, uzun süredir açılmayan
-- 📡 Uyandır kartı (Wake-on-LAN): evdeki başka bir bilgisayarı uyandırın; telefondan kumandada da çalışır
-- 📡 ⚙ → Bu bilgisayarı uzaktan aç: MAC adresi ve Wake-on-LAN'ı açma adımları
-- 📦 winget ve AUR: yeni sürümler bu mağazalara kendiliğinden gönderilebilir
+### Yenilikler (v1.12.0)
+- 📲 Android uygulaması (APK): telefona kurun, QR kodu uygulamanın kamerasıyla okutun, kartları başlatın / durdurun; her sürümle birlikte yayınlanır
+- Bilgisayara ulaşılamazsa uygulama "Tekrar dene / Yeniden eşleştir" ekranı gösterir
+- Telefondan kumanda penceresinde Android uygulamasının indirme bağlantısı
 
 Tüm sürümler: [sürüm geçmişi](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). Uygulamada: ⚙ → 🎉 Yenilikler.
 
@@ -249,6 +247,8 @@ Steam oyunlarının kartında toplam oynama süresi, son oynanma ve son iki haft
 - Bir bilgisayar kendi kendini uyandıramaz: paketi telefondaki bir Wake-on-LAN uygulaması ya da açık olan başka bir cihaz göndermelidir. En iyi sonuç kablolu bağlantıda alınır.
 
 ### 📱 Android
+**Android uygulaması (önerilen):** [CustomLauncher-Remote-Android.apk](https://github.com/Denizstyy/custom-launcher/releases/latest/download/CustomLauncher-Remote-Android.apk) dosyasını telefona indirip kurun (Android "bilinmeyen kaynaklardan yükleme" izni isteyebilir), açınca **📷 QR kodu okut** deyin. Bilgisayara ulaşılamazsa uygulama **Tekrar dene / Yeniden eşleştir** ekranı gösterir.
+
 **Telefondan kumanda:** ⚙ → **📱 Telefondan kumanda** → "Telefondan kumandayı aç". Telefonun kamerasıyla QR kodu okutun; açılan sayfada kartları görür, **Başlat / Durdur** dersiniz. Tarayıcı menüsünden **Ana ekrana ekle** ile uygulama gibi açılır. Telefon bilgisayarla aynı Wi-Fi'da olmalı. Bağlantı yalnızca yerel ağdadır ve gizli bir anahtar ister (QR kodun içinde). **Anahtarı yenile** eşleşmiş tüm telefonların erişimini keser. Windows güvenlik duvarı sorarsa "Özel ağlar"a izin verin.
 
 **Android uygulamaları kart olarak:** tür olarak **🤖 Android uygulaması** seçip hedefe paket adını yazın (ör. `com.spotify.music`; belirli bir ekran için `paket/.Etkinlik`).

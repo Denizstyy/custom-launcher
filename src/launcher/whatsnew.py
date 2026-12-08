@@ -25,6 +25,16 @@ class Release:
 
 
 RELEASES: tuple[Release, ...] = (
+    Release("1.12.0", "2026-12-08", ("Android uygulaması", "Android app"), (
+        ("📲 Android uygulaması (APK): telefona kurun, QR kodu uygulamanın kamerasıyla okutun, kartları başlatın / "
+         "durdurun; her sürümle birlikte yayınlanır",
+         "📲 Android app (APK): install it on your phone, scan the QR code with the app's camera, start / stop your "
+         "cards; published with every release"),
+        ("Bilgisayara ulaşılamazsa uygulama \"Tekrar dene / Yeniden eşleştir\" ekranı gösterir",
+         "If the computer can't be reached, the app shows a \"Try again / Pair again\" screen"),
+        ("Telefondan kumanda penceresinde Android uygulamasının indirme bağlantısı",
+         "The phone remote window links to the Android app download"),
+    )),
     Release("1.11.0", "2026-12-08", ("Oynama süresi, uzaktan açma, winget ve AUR", "Play time, remote wake, winget and AUR"), (
         ("⏱ Steam oyunlarının toplam oynama süresi, son oynanma ve son 2 hafta kartlarda (Steam'in kendi kaydından, "
          "internet gerekmez)",

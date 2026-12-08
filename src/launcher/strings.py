@@ -316,6 +316,10 @@ _STRINGS: dict[str, tuple[str, str]] = {
                 "Scan the QR code with your phone's camera. In the page's menu, \"Add to Home screen\" makes it open "
                 "like an app. If Windows Firewall asks, allow \"Private networks\". It works only on your local network "
                 "and needs the key; don't share the link."),
+    "RM_APP": ("📲 <b>Android uygulaması:</b> <a href='{u}'>CustomLauncher-Remote-Android.apk</a> dosyasını telefona "
+               "indirip kurun, açınca \"QR kodu okut\" deyin. (Kurarken \"Bilinmeyen kaynaklar\" izni istenebilir.)",
+               "📲 <b>Android app:</b> download <a href='{u}'>CustomLauncher-Remote-Android.apk</a> on your phone, install it "
+               "and tap \"Scan the QR code\". (Android may ask to allow installs from unknown sources.)"),
     "RM_RENEW": ("Anahtarı yenile", "Renew key"),
     "RM_RENEW_TIP": ("Eşleşmiş tüm telefonların erişimini keser; yeni QR kodu okutmanız gerekir.",
                      "Cuts off every paired phone; you'll need to scan the new QR code."),

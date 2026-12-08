@@ -44,4 +44,4 @@ modules:
     sources:
       - type: git
         url: https://github.com/Denizstyy/custom-launcher.git
-        tag: v1.11.0
+        tag: v1.12.0

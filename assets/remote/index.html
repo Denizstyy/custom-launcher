@@ -67,6 +67,7 @@
   <div class="top">
     <img src="/icon.png" alt="">
     <h1>Custom Launcher</h1>
+    <button class="chip" id="repair" hidden></button>
     <span class="dot" id="dot" title=""></span>
   </div>
   <input type="search" id="q" autocomplete="off">
@@ -84,14 +85,14 @@
     noToken: "Not paired", noTokenText: "In Custom Launcher on your computer open ⚙ → 📱 Phone remote and scan the QR code.",
     badToken: "Pairing expired", badTokenText: "The key was renewed on the computer. Scan the new QR code.",
     offline: "Can't reach the computer", offlineText: "Is Custom Launcher running and is this phone on the same Wi-Fi?",
-    none: "Nothing found", sent: "Sent to the computer", failed: "Failed", locked: "Too many wrong attempts; try again later."
+    repair: "🔗 Pair again", none: "Nothing found", sent: "Sent to the computer", failed: "Failed", locked: "Too many wrong attempts; try again later."
   } : {
     search: "Ara…", all: "Tümü", running: "Çalışan", vr: "🥽 VR", android: "🤖 Android",
     start: "Başlat", stop: "Durdur", ready: "Hazır", notHere: "Bu bilgisayarda kullanılamaz",
     noToken: "Eşleşme yok", noTokenText: "Bilgisayardaki Custom Launcher'da ⚙ → 📱 Telefondan kumanda'yı açıp QR kodu okutun.",
     badToken: "Eşleşme geçersiz", badTokenText: "Anahtar bilgisayarda yenilenmiş. Yeni QR kodu okutun.",
     offline: "Bilgisayara ulaşılamıyor", offlineText: "Custom Launcher açık mı, telefon aynı Wi-Fi'da mı?",
-    none: "Bir şey bulunamadı", sent: "Bilgisayara gönderildi", failed: "Olmadı", locked: "Çok fazla hatalı deneme; biraz sonra tekrar deneyin."
+    repair: "🔗 Yeniden eşleştir", none: "Bir şey bulunamadı", sent: "Bilgisayara gönderildi", failed: "Olmadı", locked: "Çok fazla hatalı deneme; biraz sonra tekrar deneyin."
   };
   document.documentElement.lang = en ? "en" : "tr";
   var $ = function (id) { return document.getElementById(id); };
@@ -111,11 +112,23 @@
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 2200);
   }
   function state(cls, title) { var d = $("dot"); d.className = "dot " + cls; d.title = title || ""; }
-  function empty(title, text) {
+  // Android uygulamasının içindeysek (CustomLauncherApp) "Yeniden eşleştir" uygulamaya döner
+  var app = window.AndroidApp && typeof window.AndroidApp.repair === "function" ? window.AndroidApp : null;
+  if (app) {
+    $("repair").hidden = false; $("repair").textContent = T.repair;
+    $("repair").onclick = function () { app.repair(); };
+  }
+  function empty(title, text, withRepair) {
     $("list").innerHTML = "";
     var e = document.createElement("div"); e.className = "empty";
     var b = document.createElement("b"); b.textContent = title; e.appendChild(b);
-    e.appendChild(document.createTextNode(text || "")); $("list").appendChild(e);
+    e.appendChild(document.createTextNode(text || ""));
+    if (withRepair && app) {
+      var r = document.createElement("button"); r.className = "act"; r.style.marginTop = "18px";
+      r.textContent = T.repair; r.onclick = function () { app.repair(); };
+      e.appendChild(document.createElement("br")); e.appendChild(r);
+    }
+    $("list").appendChild(e);
   }
   function api(path, body) {
     return fetch(path, {
@@ -182,9 +195,9 @@
     });
   }
   function load() {
-    if (!token) { state("off"); empty(T.noToken, T.noTokenText); return; }
+    if (!token) { state("off"); empty(T.noToken, T.noTokenText, true); return; }
     api("/api/items").then(function (j) {
-      if (j._status === 401) { state("off"); empty(T.badToken, T.badTokenText); return; }
+      if (j._status === 401) { state("off"); empty(T.badToken, T.badTokenText, true); return; }
       if (j._status === 429) { state("off"); empty(T.failed, T.locked); return; }
       state("on");
       var json = JSON.stringify(j.items || []);

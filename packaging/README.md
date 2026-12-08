@@ -74,3 +74,18 @@ Manifests (schema 1.12.0, `en-US` + `tr-TR`) are in `winget/manifests/d/Denizsty
   `CustomLauncher-Setup.exe` dosyasından hesaplanır, sürüm notları `src/launcher/whatsnew.py`'den gelir.
   İlk gönderim "New package", sonrakiler "New version" PR'ı açar (wingetcreate).
 - AUR: `packaging/aur/PKGBUILD` sürüm numarası ve özetleri güncellenerek gönderilir (ilk gönderim paketi oluşturur).
+
+## Android kumanda uygulaması / Android remote app
+
+`android/` — WebView + QR okuyucu (zxing-android-embedded). GitHub Actions her sürümde
+`CustomLauncher-Remote-Android.apk` üretir ve sürüme ekler (`gradle -p android assembleRelease -PappVersion=X.Y.Z`).
+
+İmza: `ANDROID_KEYSTORE_B64` ve `ANDROID_KEYSTORE_PASSWORD` gizli anahtarları tanımlıysa kalıcı anahtarla
+imzalanır (anahtar adı `customlauncher`). Tanımlı değilse her derleme farklı bir hata ayıklama anahtarıyla imzalanır;
+o durumda telefondaki eski sürümü kaldırmadan yenisi kurulamaz. Kalıcı anahtar oluşturmak için:
+
+```bash
+keytool -genkeypair -v -keystore release.jks -alias customlauncher -keyalg RSA -keysize 4096 -validity 36500
+base64 -w0 release.jks   # → ANDROID_KEYSTORE_B64 (keystore ve anahtar için aynı parola → ANDROID_KEYSTORE_PASSWORD)
+```
+Anahtar dosyasını güvenli bir yerde saklayın; kaybolursa mevcut kurulumlar yeni sürüme güncellenemez.
