@@ -13,10 +13,9 @@ Each item has separate `linux` / `windows` / `macos` profiles, and the active OS
 - **Core:** Standard library only. The config, process engine and CLI also work without PySide6.
 - **Languages:** English and Turkish. Switch from the 🌐 button in the top bar, with `--lang en`, or with `"language"` in `settings.json`.
 
-### What's new (v1.13.0)
-- ⬇ Updates install automatically: new versions download in the background and the launcher switches when it is idle in the tray or on the next start (can be turned off in Settings → General)
-- New versions are checked every 6 hours while the launcher runs, not only at startup
-- 📲 The Android app checks for its own updates and offers to download the new APK
+### What's new (v1.14.0)
+- 📣 Announcement screen: important news (e.g. a step you must do by hand) is shown once in the launcher without waiting for a new version; it only contains text and a safe link
+- 🍎 The prebuilt macOS .dmg is no longer published; use the install script (install.sh) on macOS
 
 All versions: [changelog](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). In the app: ⚙ → 🎉 What's new.
 
@@ -44,7 +43,7 @@ All versions: [changelog](https://custom-launcher.vercel.app/changelog) · [GitH
 - **Discord "Playing" status** (optional), **plugins** (`plugins/*.py`) and **10 ready-made templates** (＋ → Add from template).
 - **🥽 VR support:** headset and runtime detection; before a VR game starts, SteamVR / Monado / WiVRn / ALVR / Quest Link is started and awaited; the Steam scan tags VR games automatically; a "VR games only" filter.
 - **📱 Android:** phone remote (pair with a QR code, add to the home screen) and Android apps as cards (adb / Waydroid, screen via scrcpy).
-- **🍎 macOS:** scans `.app` apps in `/Applications` (with icons), macOS Steam and Heroic libraries, `/Volumes` drives, `.dmg` package.
+- **🍎 macOS:** scans `.app` apps in `/Applications` (with icons), macOS Steam and Heroic libraries, `/Volumes` drives; installed with the install script (`install.sh`).
 
 Full guide: **[custom-launcher.vercel.app/docs](https://custom-launcher.vercel.app/docs)** · Release history: **[/changelog](https://custom-launcher.vercel.app/changelog)**
 
@@ -68,9 +67,7 @@ Download **CustomLauncher-x86_64.AppImage** from the [Releases](https://github.c
 AUR, Flatpak and winget manifests are ready in [packaging/](packaging/README.md) (not submitted to those repositories yet).
 
 ### macOS
-Download **CustomLauncher-macOS-arm64.dmg** (Apple Silicon) from the [Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) page, open it and drag **Custom Launcher** to **Applications**.
-The app is not notarized by Apple, so the first time **right-click → Open** it in Finder (or System Settings → Privacy & Security → **Open Anyway**).
-On Intel Macs, or to install from source, the Linux one-liner works on macOS too (needs `python@3.12` and `git` from Homebrew); it adds a **Custom Launcher** app to `~/Applications`:
+A prebuilt `.dmg` is no longer published. The Linux one-liner works on macOS too (Apple Silicon and Intel) (needs `python@3.12` and `git` from Homebrew); it adds a **Custom Launcher** app to `~/Applications`:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash
 ```
@@ -389,7 +386,7 @@ custom-launcher/
 ```bash
 python3 -m unittest discover -s tests -t .
 ```
-**Releases are published automatically:** bump `__version__` in `src/launcher/__init__.py` and merge into `main`. GitHub Actions runs the tests; if the `vX.Y.Z` tag doesn't exist yet it creates the tag and the release, and attaches the Windows (`.exe` + installer), Linux (AppImage) and macOS (`.dmg`) packages.
+**Releases are published automatically:** bump `__version__` in `src/launcher/__init__.py` and merge into `main`. GitHub Actions runs the tests; if the `vX.Y.Z` tag doesn't exist yet it creates the tag and the release, and attaches the Windows (`.exe` + installer), Linux (AppImage) and Android (APK) packages.
 Pushing a tag by hand (`git tag v1.2.1 && git push --tags`) still works. If the tag already exists, the automation does nothing.
 
 ## Code signing

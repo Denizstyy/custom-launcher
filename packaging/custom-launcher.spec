@@ -1,7 +1,7 @@
 # PyInstaller tanımı.
 #   pyinstaller packaging/custom-launcher.spec --noconfirm
 # Windows / Linux: tek dosyalık, konsolsuz CustomLauncher(.exe)
-# macOS          : "Custom Launcher.app" paketi (onedir; .dmg için packaging/macos/build-dmg.sh)
+# macOS          : "Custom Launcher.app" paketi (onedir; elle derleme — resmi .dmg artık yayınlanmıyor)
 # (Her paket yalnızca kendi işletim sisteminde üretilebilir; GitHub Actions bunu otomatik yapar.)
 # -*- mode: python ; coding: utf-8 -*-
 import os

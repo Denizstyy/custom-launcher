@@ -25,6 +25,14 @@ class Release:
 
 
 RELEASES: tuple[Release, ...] = (
+    Release("1.14.0", "2026-12-08", ("Duyurular", "Announcements"), (
+        ("📣 Duyuru ekranı: önemli haberler (ör. elle yapılması gereken bir adım) yeni sürüm beklemeden "
+         "launcher'da bir kez gösterilir; yalnızca metin ve güvenli bir bağlantı içerir",
+         "📣 Announcement screen: important news (e.g. a step you must do by hand) is shown once in the launcher "
+         "without waiting for a new version; it only contains text and a safe link"),
+        ("🍎 Hazır macOS .dmg paketi artık yayınlanmıyor; macOS'ta kurulum betiği (install.sh) kullanılır",
+         "🍎 The prebuilt macOS .dmg is no longer published; use the install script (install.sh) on macOS"),
+    )),
     Release("1.13.0", "2026-12-08", ("Otomatik güncelleme", "Automatic updates"), (
         ("⬇ Güncellemeler otomatik kurulur: yeni sürüm arka planda indirilir, launcher tepside boştayken ya da bir "
          "sonraki açılışta yeni sürüme geçer (Ayarlar → Genel'den kapatılabilir)",

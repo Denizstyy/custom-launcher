@@ -21,6 +21,14 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.14.0" date="2026-12-08">
+      <description>
+        <ul>
+          <li>📣 Announcement screen: important news (e.g. a step you must do by hand) is shown once in the launcher without waiting for a new version; it only contains text and a safe link</li>
+          <li>🍎 The prebuilt macOS .dmg is no longer published; use the install script (install.sh) on macOS</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.13.0" date="2026-12-08">
       <description>
         <ul>
@@ -57,19 +65,6 @@
           <li>🤖 Android apps as cards: they open on a phone connected over USB/Wi-Fi (adb) or in Waydroid on Linux; optionally mirrored to the computer with scrcpy</li>
           <li>🤖 The full scan also finds Waydroid apps and the apps on a connected phone</li>
           <li>The website no longer overflows on phones; missing release packages (e.g. the macOS .dmg) are added later</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.9.0" date="2026-12-07">
-      <description>
-        <ul>
-          <li>🍎 macOS support: a macOS profile on cards, /Applications scan (with icons), macOS Steam and Heroic, /Volumes disks, Terminal, notifications, start at login</li>
-          <li>🍎 A .dmg package for Apple Silicon; the install script (install.sh) works on macOS too</li>
-          <li>🥽 VR games: SteamVR, Monado, WiVRn, ALVR, Meta Quest Link or Virtual Desktop starts and is awaited before a VR game</li>
-          <li>🥽 VR headset detection, automatic VR tagging in the Steam scan, a 🥽 menu in the top bar and a &quot;VR games only&quot; filter</li>
-          <li>⏻ Automatic dual-boot detection: the ⏻ button is hidden on single-OS computers (Settings → Advanced → Dual-boot)</li>
-          <li>🎉 This &quot;What&#x27;s new&quot; window: opens once after an update and lives in the ⚙ menu</li>
-          <li>The project moved to a new GitHub account: Denizstyy/custom-launcher; new versions are published automatically</li>
         </ul>
       </description>
     </release>

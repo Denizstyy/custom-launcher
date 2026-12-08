@@ -41,7 +41,7 @@ jobs:
   # main'e yeni bir sürüm numarası (src/launcher/__init__.py → __version__) geldiğinde
   # vX.Y.Z etiketini ve GitHub sürümünü otomatik oluşturur; aşağıdaki paket işleri dosyalarını
   # bu sürüme ekler. Sürüm zaten varsa yeni sürüm açılmaz; yalnızca sürümde EKSİK olan paket
-  # dosyaları (ör. sırada beklerken iptal olan macOS .dmg) eklenir, var olanlara dokunulmaz.
+  # dosyaları (ör. sırada beklerken iptal olan bir paket işi) eklenir, var olanlara dokunulmaz.
   # Not: GITHUB_TOKEN ile oluşturulan etiket yeni bir iş akışı başlatmaz; paketler bu çalıştırmada eklenir.
   auto-release:
     name: Sürüm numarası değiştiyse yayınla
@@ -127,60 +127,6 @@ jobs:
         with:
           tag_name: ${{ needs.auto-release.outputs.tag || needs.auto-release.outputs.current || github.ref_name }}
           files: dist/CustomLauncher-x86_64.AppImage
-
-  macos-dmg:
-    name: macOS dmg (Apple Silicon)
-    runs-on: macos-latest   # arm64
-    needs: [test, auto-release]
-    if: ${{ !cancelled() && needs.test.result == 'success' }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Bağımlılıklar
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller pillow
-      - name: Birim testleri (macOS)
-        env:
-          QT_QPA_PLATFORM: offscreen
-        run: python -m unittest discover -s tests -t .
-      - name: .app ve .dmg oluştur
-        run: bash packaging/macos/build-dmg.sh
-      - name: Duman testi (--where, --check)
-        env:
-          CUSTOM_LAUNCHER_HOME: ${{ runner.temp }}/cl-test
-          QT_QPA_PLATFORM: offscreen
-        run: |
-          BIN="dist/Custom Launcher.app/Contents/MacOS/CustomLauncher"
-          "$BIN" --version
-          "$BIN" --where
-          "$BIN" --check
-          test -f "$CUSTOM_LAUNCHER_HOME/config/apps.json"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CustomLauncher-macos
-          path: dist/CustomLauncher-macOS-arm64.dmg
-      - name: Sürümde bu paket eksik mi?
-        id: missing
-        if: needs.auto-release.outputs.current != ''
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.auto-release.outputs.current }}
-        run: |
-          have=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')
-          for f in "CustomLauncher-macOS-arm64.dmg"; do
-            if grep -qxF "$f" <<< "$have"; then echo "$f zaten sürümde; yüklenmeyecek."; exit 0; fi
-          done
-          echo "upload=true" >> "$GITHUB_OUTPUT"
-      - name: Sürüme ekle
-        if: startsWith(github.ref, 'refs/tags/v') || needs.auto-release.outputs.tag != '' || steps.missing.outputs.upload == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ needs.auto-release.outputs.tag || needs.auto-release.outputs.current || github.ref_name }}
-          files: dist/CustomLauncher-macOS-arm64.dmg
 
   android-apk:
     name: Android kumanda (APK)
