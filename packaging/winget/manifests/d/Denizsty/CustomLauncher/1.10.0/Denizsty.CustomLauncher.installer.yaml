@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
 PackageIdentifier: Denizsty.CustomLauncher
-PackageVersion: 1.9.0
+PackageVersion: 1.10.0
 InstallerType: inno
 Scope: user
 InstallModes:
@@ -12,10 +12,10 @@ ProductCode: '{6B6F2B9E-3D1C-4C35-9C1E-7A0B3C2D5E41}_is1'
 AppsAndFeaturesEntries:
   - Publisher: Denizsty
     ProductCode: '{6B6F2B9E-3D1C-4C35-9C1E-7A0B3C2D5E41}_is1'
-ReleaseDate: 2026-12-07
+ReleaseDate: 2026-12-08
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/Denizstyy/custom-launcher/releases/download/v1.9.0/CustomLauncher-Setup.exe
-    InstallerSha256: 67D9D4323738CD638AEF9F2A5090C7D8A87BD911D16C9FD057CF2899B6F18EAB
+    InstallerUrl: https://github.com/Denizstyy/custom-launcher/releases/download/v1.10.0/CustomLauncher-Setup.exe
+    InstallerSha256: 76EB88B13A3E475FA111049449C364F25DA61C5470262FCCB917349F11330CB5
 ManifestType: installer
 ManifestVersion: 1.12.0

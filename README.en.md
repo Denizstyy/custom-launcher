@@ -13,11 +13,12 @@ Each item has separate `linux` / `windows` / `macos` profiles, and the active OS
 - **Core:** Standard library only. The config, process engine and CLI also work without PySide6.
 - **Languages:** English and Turkish. Switch from the 🌐 button in the top bar, with `--lang en`, or with `"language"` in `settings.json`.
 
-### What's new (v1.10.0)
-- 📱 Phone remote: see, start and stop your cards from your Android phone's browser (⚙ → 📱 Phone remote, pair with a QR code; add it to the home screen like an app)
-- 🤖 Android apps as cards: they open on a phone connected over USB/Wi-Fi (adb) or in Waydroid on Linux; optionally mirrored to the computer with scrcpy
-- 🤖 The full scan also finds Waydroid apps and the apps on a connected phone
-- The website no longer overflows on phones; missing release packages (e.g. the macOS .dmg) are added later
+### What's new (v1.11.0)
+- ⏱ Total play time, last played and the last 2 weeks for Steam games on the cards (from Steam's own records, no internet needed)
+- New sort orders: most played, recently played, not played in a while
+- 📡 Wake up card (Wake-on-LAN): wake another computer at home; works from the phone remote too
+- 📡 ⚙ → Wake this computer remotely: MAC address and steps to turn on Wake-on-LAN
+- 📦 winget and AUR: new versions can be submitted to these stores automatically
 
 All versions: [changelog](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). In the app: ⚙ → 🎉 What's new.
 
@@ -239,6 +240,14 @@ When you launch a VR game, the launcher:
 
 The **🥽** menu in the top bar shows the headset, the installed runtimes and whether they are running; you can start a runtime by hand and list **VR games only** (the header shows **· 🥽 VR** while the filter is on). VR is off on macOS because SteamVR has no macOS version.
 
+### ⏱ Play time
+Steam game cards show total play time, last played and the last two weeks. It is read from Steam's own records (`Steam/userdata/*/config/localconfig.vdf`); no internet or Steam API key is needed and the file is never changed. Other cards use the time measured by the launcher. In the ▦ menu you can sort by **Most played**, **Recently played** and **Not played in a while**.
+
+### 📡 Remote wake (Wake-on-LAN)
+- **📡 Wake up card:** pick the **Wake up (Wake-on-LAN)** type and enter the MAC address of the computer to wake (optional `"broadcast": "192.168.1.255"`). Start sends it a wake-up packet. The card shows up in the phone remote too, so a launcher on an always-on computer lets you wake your gaming PC from your phone.
+- **⚙ → 📡 Wake this computer remotely:** shows this computer's MAC address and how to turn on Wake-on-LAN (BIOS, Windows driver settings, Linux `nmcli`, macOS "Wake for network access").
+- A computer can't wake itself: the packet must come from a Wake-on-LAN app on your phone or another device that is on. It works best over a cable.
+
 ### 📱 Android
 **Phone remote:** ⚙ → **📱 Phone remote** → "Turn on phone remote". Scan the QR code with your phone's camera; the page lists your cards with **Start / Stop**. **Add to Home screen** in the browser menu makes it open like an app. The phone must be on the same Wi-Fi. It works only on your local network and needs a secret key (inside the QR code). **Renew key** cuts off every paired phone. If Windows Firewall asks, allow "Private networks".
 
@@ -329,7 +338,7 @@ For Steam games, the tracked process is the `steam` command, not the game itself
 | `language` | `"auto"` | `auto` (system language), `tr` or `en` |
 | `theme` | `"dark"` | `dark`, `light` or `auto` (system color scheme); also in the ▦ menu |
 | `view` | `"grid"` | `grid`, `compact` or `list` |
-| `sort` | `"favorites"` | `favorites`, `name`, `usage` or `manual` (drag-and-drop ordering) |
+| `sort` | `"favorites"` | `favorites`, `name`, `usage`, `playtime` (most played), `recent` (recently played), `forgotten` (not played in a while) or `manual` (drag-and-drop) |
 | `minimize_to_tray` | `true` | Keep running in the system tray when the window is closed |
 | `dual_boot` | `"auto"` | ⏻ button: `auto` (detect), `on` (always show), `off` (hide). There is no button on macOS. |
 | `remote_enabled` | `false` | 📱 Phone remote (local network, key required) |

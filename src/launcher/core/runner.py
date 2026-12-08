@@ -68,6 +68,7 @@ class LaunchPlan:
     env: dict[str, str]
     steps: list[Step]
     url: str | None = None
+    wol: tuple[str, str | None] | None = None   # (MAC, yayın adresi): Wake-on-LAN kartı
     timeout: float | None = None
     findings: list[Finding] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
@@ -107,6 +108,10 @@ class LaunchPlan:
         if self.url:
             n += 1
             lines.append(f"  {n}. [{phase_label('main')}] " + _("Varsayılan tarayıcıda aç → {u}", "Open in default browser → {u}", u=self.url))
+        if self.wol:
+            n += 1
+            lines.append(f"  {n}. [{phase_label('main')}] " + _("Uyandırma paketi gönder (Wake-on-LAN) → {m}",
+                                                               "Send a wake-up packet (Wake-on-LAN) → {m}", m=self.wol[0]))
         lines.append(_("Zaman aşımı      : {t}", "Timeout          : {t}", t=timeout))
         if self.warnings:
             lines.append("")
@@ -400,8 +405,11 @@ def build_plan(item: AppItem, resolver: PathResolver, settings: Settings) -> Lau
     url = None
 
     stop_command = exp(profile.stop_command) if profile.stop_command else None
+    wol_target = None
     if profile.type == "url":
         url = exp(profile.target)
+    elif profile.type == "wol":
+        wol_target = (exp(profile.target), exp(profile.broadcast) if profile.broadcast else None)
     elif profile.type == "android":
         cmds = android.commands(exp(profile.target), args, os_name, profile.android_via,
                                 exp(profile.adb_device) if profile.adb_device else None, profile.mirror)
@@ -487,6 +495,7 @@ def build_plan(item: AppItem, resolver: PathResolver, settings: Settings) -> Lau
         env=env,
         steps=steps,
         url=url,
+        wol=wol_target,
         timeout=profile.timeout,
         interactive=profile.interactive and url is None,
         priority=profile.priority,
@@ -864,6 +873,26 @@ class ProcessRunner:
                 raise LauncherError(_("Başlatma iptal edildi", "Launch cancelled"),
                                     _("Kullanıcı durdurdu.", "Stopped by user."), code="cancelled")
 
+            if plan.wol is not None:
+                from . import wol
+
+                try:
+                    sent = wol.send(*plan.wol)
+                except (OSError, ValueError) as exc:
+                    raise LauncherError(_("Uyandırma paketi gönderilemedi", "Could not send the wake-up packet"),
+                                        str(exc), _("MAC adresini ve ağ bağlantısını kontrol edin.",
+                                                    "Check the MAC address and the network connection."),
+                                        code="wol") from exc
+                self._emit(item_id, "info", _("📡 Uyandırma paketi gönderildi: {m} → {a}",
+                                              "📡 Wake-up packet sent: {m} → {a}",
+                                              m=wol.normalize_mac(plan.wol[0]), a=", ".join(sent)))
+                self.history.record_start(item_id, (time.monotonic() - t0) * 1000)
+                self._run_posts(plan, env)
+                exit_code, finished = 0, True
+                final_msg = _("Uyandırma paketi gönderildi; bilgisayarın açılması 10-60 sn sürebilir.",
+                              "Wake-up packet sent; the computer may take 10-60 s to start.")
+                return
+
             if plan.url is not None:
                 self._emit(item_id, "info", _("🌐 Tarayıcıda açılıyor: {u}", "🌐 Opening in browser: {u}", u=plan.url))
                 if not webbrowser.open(plan.url):
@@ -942,7 +971,7 @@ class ProcessRunner:
             else:
                 final_msg = _("Son çalıştırma başarıyla tamamlandı.", "Last run completed successfully.")
         except Exception as exc:  # noqa: BLE001 — tüm hatalar kullanıcıya açıklanmalı
-            target = plan.main.display if plan.main else (plan.url or "")
+            target = plan.main.display if plan.main else (plan.url or (plan.wol[0] if plan.wol else ""))
             error = explain_exception(exc, target)
             if run.proc is None:
                 self.history.record_failure(item_id)

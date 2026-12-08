@@ -145,6 +145,7 @@ class SettingsDialog(QDialog):
         self.theme = combo([("dark", T.THEME_DARK), ("light", T.THEME_LIGHT), ("auto", T.THEME_AUTO)], raw.get("theme", "dark"))
         self.view = combo([("grid", T.VIEW_GRID), ("compact", T.VIEW_COMPACT), ("list", T.VIEW_LIST)], raw.get("view", "grid"))
         self.sort = combo([("favorites", T.SORT_FAVORITES), ("name", T.SORT_NAME), ("usage", T.SORT_USAGE),
+                           ("playtime", T.SORT_PLAYTIME), ("recent", T.SORT_RECENT), ("forgotten", T.SORT_FORGOTTEN),
                            ("manual", T.SORT_MANUAL)], raw.get("sort", "favorites"))
         f.addRow(T.SET_LANGUAGE, self.language)
         f.addRow(T.VIEW_THEME, self.theme)

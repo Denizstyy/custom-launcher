@@ -315,6 +315,15 @@ def _check_profile(profile: Profile, resolver: PathResolver) -> CheckResult:
             interp = _split(profile.interpreter, os_name)[0]
             if resolve_executable(interp, os_name) is None:
                 return CheckResult(Status.MISSING, _("Yorumlayıcı bulunamadı: {i}", "Interpreter not found: {i}", i=interp), warnings)
+    elif profile.type == "wol":
+        from . import wol
+
+        try:
+            wol.normalize_mac(resolver.expand_text(profile.target))
+        except ValueError:
+            return CheckResult(Status.ERROR, _("Geçersiz MAC adresi: {m} (ör. AA:BB:CC:DD:EE:FF)",
+                                               "Invalid MAC address: {m} (e.g. AA:BB:CC:DD:EE:FF)", m=profile.target),
+                               warnings)
     elif profile.type == "android":
         from . import android
 

@@ -13,11 +13,12 @@ Her öğe için ayrı `linux` / `windows` / `macos` profili tanımlanır; açıl
 - **Çekirdek:** Yalnızca standart kütüphane. Config, süreç motoru ve CLI, PySide6 olmadan da çalışır.
 - **İki dil:** Türkçe ve İngilizce. Üst çubuktaki 🌐 butonundan, `--lang en` ile ya da `settings.json` → `"language"` ile değiştirilir.
 
-### Yenilikler (v1.10.0)
-- 📱 Telefondan kumanda: Android telefonun tarayıcısından kartları görüp başlatın ve durdurun (⚙ → 📱 Telefondan kumanda, QR kodla eşleşme; ana ekrana uygulama gibi eklenebilir)
-- 🤖 Android uygulamaları kart olarak: USB/Wi-Fi ile bağlı telefonda (adb) ya da Linux'ta Waydroid'de açılır; istenirse ekran scrcpy ile bilgisayarda gösterilir
-- 🤖 Tam taramada Waydroid uygulamaları ve bağlı telefondaki uygulamalar da bulunur
-- Site telefonda artık yana taşmıyor; eksik kalan sürüm paketleri (ör. macOS .dmg) sonradan eklenir
+### Yenilikler (v1.11.0)
+- ⏱ Steam oyunlarının toplam oynama süresi, son oynanma ve son 2 hafta kartlarda (Steam'in kendi kaydından, internet gerekmez)
+- Yeni sıralamalar: en çok oynanan, son oynanan, uzun süredir açılmayan
+- 📡 Uyandır kartı (Wake-on-LAN): evdeki başka bir bilgisayarı uyandırın; telefondan kumandada da çalışır
+- 📡 ⚙ → Bu bilgisayarı uzaktan aç: MAC adresi ve Wake-on-LAN'ı açma adımları
+- 📦 winget ve AUR: yeni sürümler bu mağazalara kendiliğinden gönderilebilir
 
 Tüm sürümler: [sürüm geçmişi](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). Uygulamada: ⚙ → 🎉 Yenilikler.
 
@@ -239,6 +240,14 @@ VR oyununu başlattığınızda launcher:
 
 Üst çubuktaki **🥽** menüsü başlığı, kurulu ortamları ve çalışıp çalışmadıklarını gösterir; ortamı elle başlatabilir ve **yalnızca VR oyunlarını** listeleyebilirsiniz (süzgeç açıkken başlıkta **· 🥽 VR** görünür). VR, SteamVR'ın macOS sürümü olmadığı için macOS'te kapalıdır.
 
+### ⏱ Oynama süresi
+Steam oyunlarının kartında toplam oynama süresi, son oynanma ve son iki haftadaki süre görünür. Bilgi Steam'in kendi kaydından okunur (`Steam/userdata/*/config/localconfig.vdf`); internet ya da Steam hesabı anahtarı gerekmez, dosya değiştirilmez. Diğer kartlarda launcher'ın ölçtüğü süre kullanılır. ▦ menüsünden **En çok oynanan**, **Son oynanan** ve **Uzun süredir açılmayan** sıralamaları seçilebilir.
+
+### 📡 Uzaktan açma (Wake-on-LAN)
+- **📡 Uyandır kartı:** tür olarak **Uyandır (Wake-on-LAN)** seçip hedefe uyandırılacak bilgisayarın MAC adresini yazın (isteğe bağlı `"broadcast": "192.168.1.255"`). Başlat'a basınca o bilgisayara uyandırma paketi gider. Bu kart telefondan kumandada da görünür; her zaman açık bir bilgisayardaki launcher'dan, telefonla evdeki oyun bilgisayarını uyandırabilirsiniz.
+- **⚙ → 📡 Bu bilgisayarı uzaktan aç:** bu bilgisayarın MAC adresini ve Wake-on-LAN'ı açma adımlarını (BIOS, Windows sürücü ayarları, Linux `nmcli`, macOS "Ağ erişimi için uyandır") gösterir.
+- Bir bilgisayar kendi kendini uyandıramaz: paketi telefondaki bir Wake-on-LAN uygulaması ya da açık olan başka bir cihaz göndermelidir. En iyi sonuç kablolu bağlantıda alınır.
+
 ### 📱 Android
 **Telefondan kumanda:** ⚙ → **📱 Telefondan kumanda** → "Telefondan kumandayı aç". Telefonun kamerasıyla QR kodu okutun; açılan sayfada kartları görür, **Başlat / Durdur** dersiniz. Tarayıcı menüsünden **Ana ekrana ekle** ile uygulama gibi açılır. Telefon bilgisayarla aynı Wi-Fi'da olmalı. Bağlantı yalnızca yerel ağdadır ve gizli bir anahtar ister (QR kodun içinde). **Anahtarı yenile** eşleşmiş tüm telefonların erişimini keser. Windows güvenlik duvarı sorarsa "Özel ağlar"a izin verin.
 
@@ -329,7 +338,7 @@ Steam ile başlatılan oyunlarda takip edilen süreç `steam` komutudur, oyunun 
 | `language` | `"auto"` | `auto` (sistem dili), `tr` veya `en` |
 | `theme` | `"dark"` | `dark`, `light` veya `auto` (sistem renk şeması); ▦ menüsünden de değişir |
 | `view` | `"grid"` | `grid`, `compact` veya `list` |
-| `sort` | `"favorites"` | `favorites`, `name`, `usage` veya `manual` (kartları sürükle-bırakla sıralama) |
+| `sort` | `"favorites"` | `favorites`, `name`, `usage`, `playtime` (en çok oynanan), `recent` (son oynanan), `forgotten` (uzun süredir açılmayan) veya `manual` (sürükle-bırak) |
 | `minimize_to_tray` | `true` | Pencere kapatılınca sistem tepsisinde çalışmaya devam et |
 | `dual_boot` | `"auto"` | ⏻ düğmesi: `auto` (algıla), `on` (her zaman göster), `off` (gizle). macOS'te düğme yoktur. |
 | `remote_enabled` | `false` | 📱 Telefondan kumanda (yerel ağ, anahtarla) |

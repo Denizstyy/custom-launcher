@@ -1,4 +1,4 @@
-New package: Denizsty.CustomLauncher version 1.9.0
+New package: Denizsty.CustomLauncher version 1.10.0
 
 Custom Launcher is an open-source (MIT) launcher for games, apps, servers and scripts on Windows, Linux and macOS (dual-boot and VR aware).
 

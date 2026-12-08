@@ -324,6 +324,56 @@ _STRINGS: dict[str, tuple[str, str]] = {
     "RM_STARTED": ("📱 Telefondan kumanda açık: {u}", "📱 Phone remote is on: {u}"),
     "RM_PORT_BUSY": ("📱 Telefondan kumanda başlatılamadı (port {p}): {e}", "📱 Could not start the phone remote (port {p}): {e}"),
     "RM_FROM_PHONE": ("📱 Telefondan: {a}", "📱 From phone: {a}"),
+    "WK_MENU": ("📡 Bu bilgisayarı uzaktan aç", "📡 Wake this computer remotely"),
+    "WK_TITLE": ("📡 Bu bilgisayarı uzaktan aç (Wake-on-LAN)", "📡 Wake this computer remotely (Wake-on-LAN)"),
+    "WK_INTRO": ("Bilgisayar kapalı ya da uykudayken aynı ağdaki başka bir cihaz onu uyandırabilir: telefondaki bir "
+                 "Wake-on-LAN uygulaması ya da launcher'ın açık olduğu başka bir bilgisayardaki <b>📡 Uyandır</b> kartı. "
+                 "Bunun için aşağıdaki MAC adresi gerekir. En güvenilir sonuç kablolu (Ethernet) bağlantıda alınır; "
+                 "Wi-Fi'da çoğu bilgisayar uyandırılamaz.",
+                 "While this computer is off or asleep, another device on the same network can wake it: a Wake-on-LAN "
+                 "app on your phone or a <b>📡 Wake up</b> card in Custom Launcher on another computer. They need the MAC "
+                 "address below. It works most reliably over a cable (Ethernet); most computers can't be woken over Wi-Fi."),
+    "WK_MAC": ("MAC adresi", "MAC address"),
+    "WK_IP": ("IP adresi", "IP address"),
+    "WK_BCAST": ("Yayın adresi", "Broadcast address"),
+    "WK_IFACE": ("Ağ arayüzü", "Network interface"),
+    "WK_NO_IFACE": ("Ağ arayüzü okunamadı (psutil kurulu değil ya da ağ bağlantısı yok).",
+                    "Could not read the network interface (psutil is missing or there is no network)."),
+    "WK_COPY": ("MAC adresini kopyala", "Copy MAC address"),
+    "WK_HOW": ("Bu bilgisayarda Wake-on-LAN'ı açın", "Turn on Wake-on-LAN on this computer"),
+    "WK_STEPS_WINDOWS": ("<ol><li>BIOS/UEFI'de <b>Wake on LAN</b> (veya <i>Power On By PCI-E</i>) seçeneğini açın.</li>"
+                         "<li>Aygıt Yöneticisi → Ağ bağdaştırıcıları → kablolu kart → Özellikler → <b>Güç Yönetimi</b>: "
+                         "\"Bu aygıtın bilgisayarı uyandırmasına izin ver\" ve \"Yalnızca sihirli paket\" işaretli olsun.</li>"
+                         "<li>Aynı pencerede <b>Gelişmiş</b> → \"Wake on Magic Packet\": Etkin.</li>"
+                         "<li>Tamamen kapalıyken uyanması için Hızlı Başlangıç'ı kapatın (⚙ menüsünde bunun için bir seçenek var).</li></ol>",
+                         "<ol><li>Turn on <b>Wake on LAN</b> (or <i>Power On By PCI-E</i>) in BIOS/UEFI.</li>"
+                         "<li>Device Manager → Network adapters → wired adapter → Properties → <b>Power Management</b>: tick "
+                         "\"Allow this device to wake the computer\" and \"Only allow a magic packet\".</li>"
+                         "<li>Same window, <b>Advanced</b> → \"Wake on Magic Packet\": Enabled.</li>"
+                         "<li>To wake from full shutdown, turn off Fast Startup (there's an option for it in the ⚙ menu).</li></ol>"),
+    "WK_STEPS_LINUX": ("<ol><li>BIOS/UEFI'de <b>Wake on LAN</b> seçeneğini açın.</li>"
+                       "<li>Kalıcı olarak açmak için (NetworkManager): "
+                       "<code>nmcli connection modify \"$(nmcli -g GENERAL.CONNECTION device show IFACE)\" 802-3-ethernet.wake-on-lan magic</code></li>"
+                       "<li>Denetlemek için: <code>sudo ethtool IFACE | grep Wake-on</code> → <code>Wake-on: g</code> görünmeli.</li></ol>",
+                       "<ol><li>Turn on <b>Wake on LAN</b> in BIOS/UEFI.</li>"
+                       "<li>To turn it on permanently (NetworkManager): "
+                       "<code>nmcli connection modify \"$(nmcli -g GENERAL.CONNECTION device show IFACE)\" 802-3-ethernet.wake-on-lan magic</code></li>"
+                       "<li>To check: <code>sudo ethtool IFACE | grep Wake-on</code> → it should show <code>Wake-on: g</code>.</li></ol>"),
+    "WK_STEPS_MACOS": ("<ol><li>Sistem Ayarları → <b>Enerji</b> (dizüstünde <b>Pil → Seçenekler</b>) → "
+                       "\"Ağ erişimi için uyandır\" seçeneğini açın.</li>"
+                       "<li>Mac'ler uykudan uyandırılabilir; tamamen kapalı bir Mac genellikle uyandırılamaz.</li></ol>",
+                       "<ol><li>System Settings → <b>Energy</b> (on laptops <b>Battery → Options</b>) → turn on "
+                       "\"Wake for network access\".</li>"
+                       "<li>Macs can be woken from sleep; a Mac that is fully shut down usually can't.</li></ol>"),
+    "WK_WAKE": ("Nasıl uyandırılır", "How to wake it"),
+    "WK_WAKE_TEXT": ("<ul><li><b>Telefondan:</b> Google Play'deki herhangi bir Wake-on-LAN uygulamasına bu MAC adresini girin "
+                     "(telefon aynı Wi-Fi'da olmalı).</li>"
+                     "<li><b>Başka bir bilgisayardan:</b> orada Custom Launcher'da yeni kart → tür <b>📡 Uyandır</b>, hedef bu MAC adresi. "
+                     "O bilgisayarda telefondan kumanda açıksa bu kartı telefondan da başlatabilirsiniz.</li></ul>",
+                     "<ul><li><b>From your phone:</b> enter this MAC address in any Wake-on-LAN app from Google Play "
+                     "(the phone must be on the same Wi-Fi).</li>"
+                     "<li><b>From another computer:</b> in Custom Launcher there, add a card of type <b>📡 Wake up</b> with this MAC "
+                     "as the target. If the phone remote is on there, you can start that card from your phone too.</li></ul>"),
     "WN_MENU": ("🎉 Yenilikler", "🎉 What's new"),
     "WN_TITLE": ("Yenilikler — v{v}", "What's new — v{v}"),
     "WN_HEAD": ("🎉 Custom Launcher v{v} sürümüne güncellendi", "🎉 Custom Launcher was updated to v{v}"),
@@ -674,6 +724,13 @@ _STRINGS: dict[str, tuple[str, str]] = {
     "SORT_NAME": ("Ada göre", "By name"),
     "SORT_USAGE": ("En çok kullanılan", "Most used"),
     "SORT_MANUAL": ("Elle (sürükle-bırak)", "Manual (drag & drop)"),
+    "SORT_PLAYTIME": ("En çok oynanan (Steam süresi dahil)", "Most played (incl. Steam time)"),
+    "SORT_RECENT": ("Son oynanan", "Recently played"),
+    "SORT_FORGOTTEN": ("Uzun süredir açılmayan", "Not played in a while"),
+    "PLAY_TOTAL": ("⏱ {d}", "⏱ {d}"),
+    "PLAY_RECENT": ("son 2 hafta {d}", "last 2 weeks {d}"),
+    "PLAY_TIP": ("Toplam oynama: {d}\nSon oynanma: {l}\nSon 2 hafta: {r}\n(Steam kaydı ve launcher kullanımı)",
+                 "Total played: {d}\nLast played: {l}\nLast 2 weeks: {r}\n(Steam records and launcher usage)"),
     "SORT_MANUAL_HINT": ("Kartları sürükleyip başka bir kartın üzerine bırakarak sıralayın.",
                          "Drag a card and drop it on another card to reorder."),
     "VIEW_THEME": ("Tema", "Theme"),
