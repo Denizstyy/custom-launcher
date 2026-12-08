@@ -13,10 +13,9 @@ Her öğe için ayrı `linux` / `windows` / `macos` profili tanımlanır; açıl
 - **Çekirdek:** Yalnızca standart kütüphane. Config, süreç motoru ve CLI, PySide6 olmadan da çalışır.
 - **İki dil:** Türkçe ve İngilizce. Üst çubuktaki 🌐 butonundan, `--lang en` ile ya da `settings.json` → `"language"` ile değiştirilir.
 
-### Yenilikler (v1.13.0)
-- ⬇ Güncellemeler otomatik kurulur: yeni sürüm arka planda indirilir, launcher tepside boştayken ya da bir sonraki açılışta yeni sürüme geçer (Ayarlar → Genel'den kapatılabilir)
-- Yeni sürüm denetimi yalnızca açılışta değil, launcher açık kaldıkça 6 saatte bir yapılır
-- 📲 Android uygulaması kendi güncellemesini denetler ve yeni APK'yı indirmeyi önerir
+### Yenilikler (v1.14.0)
+- 📣 Duyuru ekranı: önemli haberler (ör. elle yapılması gereken bir adım) yeni sürüm beklemeden launcher'da bir kez gösterilir; yalnızca metin ve güvenli bir bağlantı içerir
+- 🍎 Hazır macOS .dmg paketi artık yayınlanmıyor; macOS'ta kurulum betiği (install.sh) kullanılır
 
 Tüm sürümler: [sürüm geçmişi](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). Uygulamada: ⚙ → 🎉 Yenilikler.
 
@@ -44,7 +43,7 @@ Tüm sürümler: [sürüm geçmişi](https://custom-launcher.vercel.app/changelo
 - **Discord "Oynuyor" durumu** (isteğe bağlı), **eklentiler** (`plugins/*.py`) ve **10 hazır şablon** (＋ → Şablondan ekle).
 - **🥽 VR desteği:** VR başlığı ve çalışma ortamı algılama, VR oyunundan önce SteamVR / Monado / WiVRn / ALVR / Quest Link'i açıp hazır olmasını bekleme, Steam taramasında VR oyunlarını otomatik etiketleme, "yalnızca VR oyunları" süzgeci.
 - **📱 Android:** telefondan kumanda (QR kodla eşleşme, ana ekrana eklenebilir) ve Android uygulamalarını kart olarak açma (adb / Waydroid, scrcpy ile ekran).
-- **🍎 macOS:** `/Applications` içindeki `.app` uygulamalarını tarama ve ikonları, macOS Steam ve Heroic kütüphaneleri, `/Volumes` sürücüleri, `.dmg` paketi.
+- **🍎 macOS:** `/Applications` içindeki `.app` uygulamalarını tarama ve ikonları, macOS Steam ve Heroic kütüphaneleri, `/Volumes` sürücüleri; kurulum betiği (`install.sh`) ile kurulur.
 
 Ayrıntılı kılavuz: **[custom-launcher.vercel.app/docs](https://custom-launcher.vercel.app/docs)** · Sürüm geçmişi: **[/changelog](https://custom-launcher.vercel.app/changelog)**
 
@@ -68,9 +67,7 @@ curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/inst
 AUR, Flatpak ve winget tanımları [packaging/](packaging/README.md) klasöründe hazırdır (henüz bu depolara gönderilmedi).
 
 ### macOS
-[Releases](https://github.com/Denizstyy/custom-launcher/releases/latest) sayfasından **CustomLauncher-macOS-arm64.dmg** (Apple Silicon) dosyasını indirin, açın ve **Custom Launcher**'ı **Uygulamalar** klasörüne sürükleyin.
-Uygulama Apple tarafından onaylanmadığı (notarize edilmediği) için ilk açılışta Finder'da **sağ tık → Aç** deyin (ya da Sistem Ayarları → Gizlilik ve Güvenlik → **Yine de Aç**).
-Intel Mac'lerde veya kaynak koddan kurmak için Linux'taki tek komut macOS'ta da çalışır (Homebrew ile `python@3.12` ve `git` gerekir); `~/Applications` içine **Custom Launcher** uygulaması eklenir:
+Hazır `.dmg` paketi artık yayınlanmıyor. Linux'taki tek komut macOS'ta da çalışır (Apple Silicon ve Intel) (Homebrew ile `python@3.12` ve `git` gerekir); `~/Applications` içine **Custom Launcher** uygulaması eklenir:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/install.sh | bash
 ```
@@ -389,7 +386,7 @@ custom-launcher/
 ```bash
 python3 -m unittest discover -s tests -t .
 ```
-**Yeni sürüm otomatik yayınlanır:** `src/launcher/__init__.py` içindeki `__version__` değerini artırıp `main`'e birleştirin. GitHub Actions testleri çalıştırır; `vX.Y.Z` etiketi yoksa etiketi ve sürümü oluşturur, Windows (`.exe` + kurulum), Linux (AppImage) ve macOS (`.dmg`) paketlerini Releases sayfasına ekler.
+**Yeni sürüm otomatik yayınlanır:** `src/launcher/__init__.py` içindeki `__version__` değerini artırıp `main`'e birleştirin. GitHub Actions testleri çalıştırır; `vX.Y.Z` etiketi yoksa etiketi ve sürümü oluşturur, Windows (`.exe` + kurulum), Linux (AppImage) ve Android (APK) paketlerini Releases sayfasına ekler.
 Etiketi elle göndermek (`git tag v1.2.1 && git push --tags`) de hâlâ çalışır. Etiket zaten varsa otomasyon hiçbir şey yapmaz.
 
 ## Kod imzalama

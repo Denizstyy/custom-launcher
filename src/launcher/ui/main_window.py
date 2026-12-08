@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import shutil
 import time
 import logging
@@ -140,6 +141,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         if not self.ctx.settings.setup_done:
             QTimer.singleShot(1800, self.open_setup_wizard)
         QTimer.singleShot(2200, self._maybe_show_whatsnew)
+        if self.ctx.settings.check_updates:
+            QTimer.singleShot(9000, self._check_announcement)
 
         self._quitting = False
         self._relayout_timer = QTimer(self)
@@ -798,6 +801,48 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
             releases = list(whatsnew.RELEASES)
         WhatsNewDialog(self, releases).exec()
         whatsnew.mark_seen(self.ctx.data_dir, __version__)
+
+    # ------------------------------------------------------------------ #
+    # 📣 Duyurular (website/announcement.json) — sürümden bağımsız tek seferlik mesaj
+    # ------------------------------------------------------------------ #
+    announcement_ready = Signal(object)
+
+    def _check_announcement(self) -> None:
+        import threading
+
+        from ..core import announce
+        from ..i18n import get_language
+
+        if not getattr(self, "_ann_connected", False):
+            self.announcement_ready.connect(self._show_announcement)
+            self._ann_connected = True
+        data_dir, lang = self.ctx.data_dir, get_language()
+        threading.Thread(target=lambda: self.announcement_ready.emit(announce.pending(data_dir, lang)),
+                         daemon=True, name="announce").start()
+
+    def _show_announcement(self, ann) -> None:
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+
+        from ..core import announce
+
+        if ann is None:
+            return
+        if not self.isVisible():  # tepside: kısa bildirim, pencere açılınca tam metin
+            self.notify(ann.title or T.ANN_TITLE, ann.message)
+            QTimer.singleShot(5000, lambda: self._show_announcement(ann))
+            return
+        announce.mark_seen(self.ctx.data_dir, ann.id)
+        box = QMessageBox(self)
+        box.setWindowTitle(T.ANN_TITLE)
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setText(f"<b>{html.escape(ann.title)}</b>" if ann.title else T.ANN_TITLE)
+        box.setInformativeText(html.escape(ann.message).replace("\n", "<br>"))
+        open_btn = box.addButton(T.ANN_OPEN, QMessageBox.ButtonRole.AcceptRole) if ann.url else None
+        box.addButton(T.ANN_CLOSE, QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if open_btn is not None and box.clickedButton() is open_btn:
+            QDesktopServices.openUrl(QUrl(ann.url))
 
     def request_start(self, item_id: str, force_preview: bool = False) -> None:
         item = self.ctx.items_by_id.get(item_id)

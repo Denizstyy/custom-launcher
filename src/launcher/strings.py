@@ -379,6 +379,9 @@ _STRINGS: dict[str, tuple[str, str]] = {
                      "<li><b>From another computer:</b> in Custom Launcher there, add a card of type <b>📡 Wake up</b> with this MAC "
                      "as the target. If the phone remote is on there, you can start that card from your phone too.</li></ul>"),
     "WN_MENU": ("🎉 Yenilikler", "🎉 What's new"),
+    "ANN_TITLE": ("📣 Duyuru", "📣 Announcement"),
+    "ANN_OPEN": ("Aç", "Open"),
+    "ANN_CLOSE": ("Kapat", "Close"),
     "WN_TITLE": ("Yenilikler — v{v}", "What's new — v{v}"),
     "WN_HEAD": ("🎉 Custom Launcher v{v} sürümüne güncellendi", "🎉 Custom Launcher was updated to v{v}"),
     "WN_ALL": ("Tüm sürümler ve indirmeler (GitHub)", "All releases and downloads (GitHub)"),

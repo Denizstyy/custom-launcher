@@ -4,22 +4,12 @@
 |---|---|---|---|
 | Windows exe + kurulum | `custom-launcher.spec`, `installer.iss` | GitHub Actions, her `v*` etiketinde | Otomatik |
 | AppImage (Linux) | `linux/build-appimage.sh` | GitHub Actions, her `v*` etiketinde | Otomatik |
-| macOS .app + .dmg (Apple Silicon) | `custom-launcher.spec`, `macos/build-dmg.sh` | GitHub Actions, her `v*` etiketinde | Otomatik (imzasız, notarize edilmemiş) |
+| macOS | `install.sh` (kaynak koddan) | Kullanıcı çalıştırır | `.dmg` artık yayınlanmıyor |
 | AUR | `aur/PKGBUILD` | Elle gönderilir | Hazır, gönderilmedi |
 | Flatpak / Flathub | `flatpak/io.github.denizsty.CustomLauncher.yml` | Elle gönderilir | Hazır, gönderilmedi |
 | winget | `winget/manifests/…/1.10.0/`, `winget/submit.sh` | `submit.sh` ile PR | Hazır ve doğrulandı, gönderilmedi |
 
 Ortak masaüstü dosyaları `linux/` altındadır: `.desktop` (hızlı başlatıcı ve büyük ekran kısayollarıyla) ve AppStream `metainfo.xml`.
-
-## macOS (.app / .dmg)
-
-```bash
-pip install -r requirements.txt pyinstaller pillow
-bash packaging/macos/build-dmg.sh          # → dist/Custom Launcher.app, dist/CustomLauncher-macOS-<arch>.dmg
-```
-
-The bundle is ad-hoc signed only. Without an Apple Developer ID and notarization, Gatekeeper asks users to
-right-click → Open the first time. The in-app updater does not replace the `.app`; it links to the release page.
 
 ## AppImage
 
