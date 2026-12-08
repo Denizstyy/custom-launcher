@@ -13,14 +13,11 @@ Her öğe için ayrı `linux` / `windows` / `macos` profili tanımlanır; açıl
 - **Çekirdek:** Yalnızca standart kütüphane. Config, süreç motoru ve CLI, PySide6 olmadan da çalışır.
 - **İki dil:** Türkçe ve İngilizce. Üst çubuktaki 🌐 butonundan, `--lang en` ile ya da `settings.json` → `"language"` ile değiştirilir.
 
-### Yenilikler (v1.9.0)
-- 🍎 macOS desteği: kartlarda macOS profili, /Applications taraması (ikonlarla), macOS Steam ve Heroic, /Volumes diskleri, Terminal, bildirimler, oturum açılışında başlatma
-- 🍎 Apple Silicon için .dmg paketi; kurulum betiği (install.sh) macOS'ta da çalışır
-- 🥽 VR oyunları: VR oyunundan önce SteamVR, Monado, WiVRn, ALVR, Meta Quest Link veya Virtual Desktop açılır ve hazır olması beklenir
-- 🥽 VR başlığı algılama, Steam taramasında VR oyunlarını otomatik etiketleme, üst çubukta 🥽 menüsü ve "yalnızca VR oyunları" süzgeci
-- ⏻ Dual-boot otomatik algılama: tek işletim sistemli bilgisayarlarda ⏻ düğmesi gizlenir (Ayarlar → Gelişmiş → Dual-boot)
-- 🎉 Bu "Yenilikler" penceresi: güncellemeden sonra bir kez açılır, ⚙ menüsünde de var
-- Proje yeni GitHub hesabına taşındı: Denizstyy/custom-launcher; yeni sürümler otomatik yayınlanır
+### Yenilikler (v1.10.0)
+- 📱 Telefondan kumanda: Android telefonun tarayıcısından kartları görüp başlatın ve durdurun (⚙ → 📱 Telefondan kumanda, QR kodla eşleşme; ana ekrana uygulama gibi eklenebilir)
+- 🤖 Android uygulamaları kart olarak: USB/Wi-Fi ile bağlı telefonda (adb) ya da Linux'ta Waydroid'de açılır; istenirse ekran scrcpy ile bilgisayarda gösterilir
+- 🤖 Tam taramada Waydroid uygulamaları ve bağlı telefondaki uygulamalar da bulunur
+- Site telefonda artık yana taşmıyor; eksik kalan sürüm paketleri (ör. macOS .dmg) sonradan eklenir
 
 Tüm sürümler: [sürüm geçmişi](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). Uygulamada: ⚙ → 🎉 Yenilikler.
 
@@ -47,6 +44,7 @@ Tüm sürümler: [sürüm geçmişi](https://custom-launcher.vercel.app/changelo
 - **Docker, Compose, systemd ve SSH kartları:** durdurunca `docker stop` / `compose down` / `systemctl stop` çalışır; tam taramada kapsayıcılar, kullanıcı servisleri ve `~/.ssh/config` sunucuları bulunur. Her komut kartı terminalde açılabilir.
 - **Discord "Oynuyor" durumu** (isteğe bağlı), **eklentiler** (`plugins/*.py`) ve **10 hazır şablon** (＋ → Şablondan ekle).
 - **🥽 VR desteği:** VR başlığı ve çalışma ortamı algılama, VR oyunundan önce SteamVR / Monado / WiVRn / ALVR / Quest Link'i açıp hazır olmasını bekleme, Steam taramasında VR oyunlarını otomatik etiketleme, "yalnızca VR oyunları" süzgeci.
+- **📱 Android:** telefondan kumanda (QR kodla eşleşme, ana ekrana eklenebilir) ve Android uygulamalarını kart olarak açma (adb / Waydroid, scrcpy ile ekran).
 - **🍎 macOS:** `/Applications` içindeki `.app` uygulamalarını tarama ve ikonları, macOS Steam ve Heroic kütüphaneleri, `/Volumes` sürücüleri, `.dmg` paketi.
 
 Ayrıntılı kılavuz: **[custom-launcher.vercel.app/docs](https://custom-launcher.vercel.app/docs)** · Sürüm geçmişi: **[/changelog](https://custom-launcher.vercel.app/changelog)**
@@ -241,6 +239,22 @@ VR oyununu başlattığınızda launcher:
 
 Üst çubuktaki **🥽** menüsü başlığı, kurulu ortamları ve çalışıp çalışmadıklarını gösterir; ortamı elle başlatabilir ve **yalnızca VR oyunlarını** listeleyebilirsiniz (süzgeç açıkken başlıkta **· 🥽 VR** görünür). VR, SteamVR'ın macOS sürümü olmadığı için macOS'te kapalıdır.
 
+### 📱 Android
+**Telefondan kumanda:** ⚙ → **📱 Telefondan kumanda** → "Telefondan kumandayı aç". Telefonun kamerasıyla QR kodu okutun; açılan sayfada kartları görür, **Başlat / Durdur** dersiniz. Tarayıcı menüsünden **Ana ekrana ekle** ile uygulama gibi açılır. Telefon bilgisayarla aynı Wi-Fi'da olmalı. Bağlantı yalnızca yerel ağdadır ve gizli bir anahtar ister (QR kodun içinde). **Anahtarı yenile** eşleşmiş tüm telefonların erişimini keser. Windows güvenlik duvarı sorarsa "Özel ağlar"a izin verin.
+
+**Android uygulamaları kart olarak:** tür olarak **🤖 Android uygulaması** seçip hedefe paket adını yazın (ör. `com.spotify.music`; belirli bir ekran için `paket/.Etkinlik`).
+| Nerede açılır | Gerekenler | Durdur |
+|---|---|---|
+| Telefon / tablet (USB veya Wi-Fi) | [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (`adb`), telefonda USB hata ayıklama | `adb shell am force-stop` |
+| Ekranı bilgisayarda göster | [scrcpy](https://github.com/Genymobile/scrcpy) 2.4+ | scrcpy penceresini kapatır |
+| Linux'ta Waydroid | [Waydroid](https://waydro.id) | `waydroid app stop` |
+
+Birden çok cihaz bağlıysa **Cihaz** alanına seri numarasını ya da `ip:port` yazın. **Bilgisayarı tamamen tara**, Waydroid uygulamalarını ve bağlı telefondaki uygulamaları da bulur.
+```json
+{ "id": "spotify", "name": "Spotify", "category": "Araç",
+  "profiles": { "linux": { "type": "android", "target": "com.spotify.music", "mirror": true } } }
+```
+
 ## 4. Dual-boot disk yollarını yapılandırma
 
 `config/settings.json` → `drives` bölümünde her disk için iki işletim sistemindeki kök yol tanımlanır:
@@ -318,6 +332,8 @@ Steam ile başlatılan oyunlarda takip edilen süreç `steam` komutudur, oyunun 
 | `sort` | `"favorites"` | `favorites`, `name`, `usage` veya `manual` (kartları sürükle-bırakla sıralama) |
 | `minimize_to_tray` | `true` | Pencere kapatılınca sistem tepsisinde çalışmaya devam et |
 | `dual_boot` | `"auto"` | ⏻ düğmesi: `auto` (algıla), `on` (her zaman göster), `off` (gizle). macOS'te düğme yoktur. |
+| `remote_enabled` | `false` | 📱 Telefondan kumanda (yerel ağ, anahtarla) |
+| `remote_port` | `47800` | Telefondan kumanda bağlantı noktası |
 | `vr_runtime` | `"auto"` | VR oyunlarından önce açılacak ortam: `auto`, `steamvr`, `monado`, `wivrn`, `alvr`, `oculus`, `virtualdesktop` veya `none` (açma) |
 | `vr_headset_warning` | `true` | VR oyununda başlık USB'de görünmüyorsa log'a uyarı yaz |
 | `reboot_target` | `""` | Diğer işletim sisteminin önyükleme kaydı adı (boşsa otomatik bulunur) |

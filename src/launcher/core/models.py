@@ -22,7 +22,7 @@ def normalize_category(name: str) -> str:
 def category_label(name: str) -> str:
     """Kategorinin aktif dildeki görünen adı."""
     return _(name, CATEGORY_EN.get(name, name))
-PROFILE_TYPES = ("executable", "command", "url", "script", "docker", "compose", "systemd", "ssh")
+PROFILE_TYPES = ("executable", "command", "url", "script", "docker", "compose", "systemd", "ssh", "android")
 OS_NAMES = ("linux", "windows", "macos")
 POSIX_OS = ("linux", "macos")
 OS_OVERRIDES = ("auto", *OS_NAMES)
@@ -103,6 +103,9 @@ class Profile:
     stop_command: str | None = None        # Durdur'da süreci öldürmek yerine çalıştırılır (ör. docker stop x)
     terminal: bool = False                 # komutu bir terminal penceresinde aç
     scope: str = "user"                    # systemd: user | system
+    android_via: str | None = None         # android: auto | waydroid | adb
+    adb_device: str | None = None          # android: adb seri no / ip:port (birden çok cihaz bağlıysa)
+    mirror: bool = False                   # android: ekranı scrcpy penceresinde göster
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Profile":
@@ -132,6 +135,9 @@ class Profile:
             stop_command=data.get("stop_command") or None,
             terminal=bool(data.get("terminal", False)),
             scope=data.get("scope") or "user",
+            android_via=data.get("android_via") or None,
+            adb_device=data.get("adb_device") or None,
+            mirror=bool(data.get("mirror", False)),
         )
 
 
@@ -255,6 +261,8 @@ class Settings:
     view: str = "grid"             # grid | compact | list
     sort: str = "favorites"        # favorites | name | usage | manual
     minimize_to_tray: bool = True  # pencere kapatılınca sistem tepsisinde çalışmaya devam et
+    remote_enabled: bool = False   # 📱 telefondan kumanda (yerel ağ)
+    remote_port: int = 47800
     vr_runtime: str = "auto"       # VR oyunlarından önce açılacak ortam: auto | steamvr | monado | wivrn | alvr | oculus | virtualdesktop | none
     vr_headset_warning: bool = True  # VR oyununda başlık bağlı görünmüyorsa günlüğe uyarı yaz
     dual_boot: str = "auto"        # auto | on | off — ⏻ düğmesi (auto: diskler/EFI kayıtlarından algılanır)
@@ -311,6 +319,8 @@ class Settings:
             view=data.get("view", defaults.view) or "grid",
             sort=data.get("sort", defaults.sort) or "favorites",
             minimize_to_tray=bool(data.get("minimize_to_tray", defaults.minimize_to_tray)),
+            remote_enabled=bool(data.get("remote_enabled", defaults.remote_enabled)),
+            remote_port=int(data.get("remote_port") or defaults.remote_port),
             vr_runtime=data.get("vr_runtime") if data.get("vr_runtime") in VR_RUNTIME_CHOICES else defaults.vr_runtime,
             vr_headset_warning=bool(data.get("vr_headset_warning", defaults.vr_headset_warning)),
             dual_boot=data.get("dual_boot", defaults.dual_boot) if data.get("dual_boot") in ("auto", "on", "off") else defaults.dual_boot,

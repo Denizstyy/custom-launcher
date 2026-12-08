@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Custom Launcher</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<style>
+  :root {
+    --bg: #0b0d12; --panel: #141821; --panel2: #1b2030; --line: #262c3d; --text: #e8eaf2; --muted: #9aa1b5;
+    --accent: #8b5cf6; --accent2: #6d28d9; --ok: #34d399; --run: #60a5fa; --bad: #fb7185; --warn: #fbbf24;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f5f6fa; --panel: #ffffff; --panel2: #eef0f6; --line: #dfe2ec; --text: #161a24; --muted: #5d6478;
+            --accent: #7c3aed; --accent2: #6d28d9; --ok: #059669; --run: #2563eb; --bad: #e11d48; --warn: #b45309; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 14px 16px 10px;
+    padding-top: max(14px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); }
+  .top { display: flex; align-items: center; gap: 10px; }
+  .top img { width: 30px; height: 30px; border-radius: 8px; }
+  h1 { font-size: 18px; margin: 0; flex: 1; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+  .dot.on { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent); }
+  .dot.off { background: var(--bad); }
+  input[type=search] { width: 100%; margin-top: 10px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font-size: 16px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; scrollbar-width: none; }
+  .chip { flex: none; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--muted); font-size: 14px; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  main { padding: 12px 16px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 10px;
+    grid-template-columns: minmax(0, 1fr); }  /* uzun adlar satırı ekrandan taşırmasın */
+  .item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--panel);
+    border: 1px solid var(--line); }
+  .item.running { border-color: color-mix(in srgb, var(--run) 55%, var(--line)); }
+  .ico { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px;
+    background: var(--panel2); font-size: 22px; }
+  .meta { flex: 1; min-width: 0; }
+  .name { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub b { font-weight: 600; color: var(--ok); }
+  .running .sub b { color: var(--run); }
+  .warn .sub b { color: var(--warn); }
+  .na .sub b { color: var(--bad); }
+  button.act { flex: none; min-width: 84px; padding: 11px 14px; border: 0; border-radius: 12px; font-size: 15px;
+    font-weight: 650; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  button.act.stop { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+  button.act:disabled { opacity: .45; }
+  .empty { text-align: center; color: var(--muted); padding: 48px 12px; }
+  .empty b { display: block; color: var(--text); font-size: 18px; margin-bottom: 6px; }
+  .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: var(--panel2); border: 1px solid var(--line); padding: 10px 16px; border-radius: 12px; font-size: 14px;
+    opacity: 0; transition: opacity .25s; pointer-events: none; max-width: calc(100% - 32px); }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <img src="/icon.png" alt="">
+    <h1>Custom Launcher</h1>
+    <span class="dot" id="dot" title=""></span>
+  </div>
+  <input type="search" id="q" autocomplete="off">
+  <div class="chips" id="chips"></div>
+</header>
+<main id="list"></main>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  "use strict";
+  var en = !/^tr/i.test(navigator.language || "");
+  var T = en ? {
+    search: "Search…", all: "All", running: "Running", vr: "🥽 VR", android: "🤖 Android",
+    start: "Start", stop: "Stop", ready: "Ready", notHere: "Not available on this computer",
+    noToken: "Not paired", noTokenText: "In Custom Launcher on your computer open ⚙ → 📱 Phone remote and scan the QR code.",
+    badToken: "Pairing expired", badTokenText: "The key was renewed on the computer. Scan the new QR code.",
+    offline: "Can't reach the computer", offlineText: "Is Custom Launcher running and is this phone on the same Wi-Fi?",
+    none: "Nothing found", sent: "Sent to the computer", failed: "Failed", locked: "Too many wrong attempts; try again later."
+  } : {
+    search: "Ara…", all: "Tümü", running: "Çalışan", vr: "🥽 VR", android: "🤖 Android",
+    start: "Başlat", stop: "Durdur", ready: "Hazır", notHere: "Bu bilgisayarda kullanılamaz",
+    noToken: "Eşleşme yok", noTokenText: "Bilgisayardaki Custom Launcher'da ⚙ → 📱 Telefondan kumanda'yı açıp QR kodu okutun.",
+    badToken: "Eşleşme geçersiz", badTokenText: "Anahtar bilgisayarda yenilenmiş. Yeni QR kodu okutun.",
+    offline: "Bilgisayara ulaşılamıyor", offlineText: "Custom Launcher açık mı, telefon aynı Wi-Fi'da mı?",
+    none: "Bir şey bulunamadı", sent: "Bilgisayara gönderildi", failed: "Olmadı", locked: "Çok fazla hatalı deneme; biraz sonra tekrar deneyin."
+  };
+  document.documentElement.lang = en ? "en" : "tr";
+  var $ = function (id) { return document.getElementById(id); };
+  $("q").placeholder = T.search;
+
+  // Anahtar: QR'daki #t=… → localStorage; adres çubuğundan silinir
+  var m = location.hash.match(/[#&]t=([A-Za-z0-9_-]{16,})/);
+  var token = null;
+  try { if (m) localStorage.setItem("cl-token", m[1]); token = localStorage.getItem("cl-token"); }
+  catch (e) { token = m ? m[1] : null; }
+  if (m) history.replaceState(null, "", location.pathname);
+
+  var items = [], filter = "all", busy = {}, timer = null, lastJson = "";
+
+  function toast(text) {
+    var t = $("toast"); t.textContent = text; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+  function state(cls, title) { var d = $("dot"); d.className = "dot " + cls; d.title = title || ""; }
+  function empty(title, text) {
+    $("list").innerHTML = "";
+    var e = document.createElement("div"); e.className = "empty";
+    var b = document.createElement("b"); b.textContent = title; e.appendChild(b);
+    e.appendChild(document.createTextNode(text || "")); $("list").appendChild(e);
+  }
+  function api(path, body) {
+    return fetch(path, {
+      method: body ? "POST" : "GET", cache: "no-store",
+      headers: Object.assign({ "X-Token": token || "" }, body ? { "Content-Type": "application/json" } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; });
+    });
+  }
+  function chips() {
+    var defs = [["all", T.all], ["running", T.running]];
+    var cats = {};
+    items.forEach(function (it) { if (it.category) cats[it.category] = 1; });
+    if (items.some(function (it) { return it.vr; })) defs.push(["vr", T.vr]);
+    if (items.some(function (it) { return it.android; })) defs.push(["android", T.android]);
+    Object.keys(cats).sort().forEach(function (c) { defs.push(["c:" + c, c]); });
+    var box = $("chips"); box.innerHTML = "";
+    defs.forEach(function (d) {
+      var c = document.createElement("button"); c.className = "chip" + (filter === d[0] ? " on" : "");
+      c.textContent = d[1]; c.onclick = function () { filter = d[0]; render(); }; box.appendChild(c);
+    });
+  }
+  function matches(it) {
+    var q = $("q").value.trim().toLocaleLowerCase();
+    if (q && (it.name + " " + (it.category || "")).toLocaleLowerCase().indexOf(q) < 0) return false;
+    if (filter === "running") return it.running;
+    if (filter === "vr") return it.vr;
+    if (filter === "android") return it.android;
+    if (filter.indexOf("c:") === 0) return it.category === filter.slice(2);
+    return true;
+  }
+  function render() {
+    chips();
+    var list = items.filter(matches);
+    list.sort(function (a, b) { return (b.running - a.running) || (b.favorite - a.favorite) || a.name.localeCompare(b.name); });
+    if (!list.length) { empty(T.none, ""); return; }
+    var box = $("list"); box.innerHTML = "";
+    list.forEach(function (it) {
+      var row = document.createElement("div");
+      row.className = "item" + (it.running ? " running" : "") + (!it.available ? " na" : (it.ready || it.running ? "" : " warn"));
+      var ico = document.createElement("div"); ico.className = "ico"; ico.textContent = it.icon || "•";
+      var meta = document.createElement("div"); meta.className = "meta";
+      var name = document.createElement("div"); name.className = "name"; name.textContent = it.name;
+      var sub = document.createElement("div"); sub.className = "sub";
+      var st = document.createElement("b");
+      st.textContent = it.running ? T.running : (it.available ? (it.status || T.ready) : T.notHere);
+      sub.appendChild(st); sub.appendChild(document.createTextNode(it.category ? "  ·  " + it.category : ""));
+      meta.appendChild(name); meta.appendChild(sub);
+      var btn = document.createElement("button");
+      btn.className = "act" + (it.running ? " stop" : "");
+      btn.textContent = it.running ? T.stop : T.start;
+      btn.disabled = !!busy[it.id] || (!it.running && !it.available);
+      btn.onclick = function () { act(it, it.running ? "stop" : "start"); };
+      row.appendChild(ico); row.appendChild(meta); row.appendChild(btn); box.appendChild(row);
+    });
+  }
+  function act(it, verb) {
+    busy[it.id] = true; render();
+    api("/api/action", { id: it.id, action: verb }).then(function (j) {
+      toast(j.ok ? T.sent : T.failed + (j.error ? ": " + j.error : ""));
+    }).catch(function () { toast(T.offline); }).then(function () {
+      setTimeout(function () { delete busy[it.id]; lastJson = ""; load(); }, 1200);
+    });
+  }
+  function load() {
+    if (!token) { state("off"); empty(T.noToken, T.noTokenText); return; }
+    api("/api/items").then(function (j) {
+      if (j._status === 401) { state("off"); empty(T.badToken, T.badTokenText); return; }
+      if (j._status === 429) { state("off"); empty(T.failed, T.locked); return; }
+      state("on");
+      var json = JSON.stringify(j.items || []);
+      if (json === lastJson && $("list").querySelector(".item")) return;  // değişiklik yok: dokunuşlar boşa gitmesin
+      lastJson = json; items = j.items || []; render();
+    }).catch(function () { state("off"); empty(T.offline, T.offlineText); });
+  }
+  function schedule() {
+    clearInterval(timer);
+    if (!document.hidden) { load(); timer = setInterval(load, 3000); }
+  }
+  $("q").addEventListener("input", render);
+  document.addEventListener("visibilitychange", schedule);
+  schedule();
+})();
+</script>
+</body>
+</html>

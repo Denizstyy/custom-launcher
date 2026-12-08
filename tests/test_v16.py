@@ -110,14 +110,19 @@ class SystemTests(unittest.TestCase):
         proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(5)"])
         try:
             time.sleep(0.3)
-            found = system.find_external({"py": sys.executable}, skip_pids=set())
+            import psutil
+
+            # macOS'ta çerçeve Python'u Python.app içindeki programa geçer; gerçek exe yolunu kullan
+            exe = psutil.Process(proc.pid).exe()
+            found = system.find_external({"py": exe}, skip_pids=set())
             self.assertIn("py", found)
-            none = system.find_external({"py": sys.executable}, skip_pids={proc.pid, os.getpid()} | set(found.values()))
+            none = system.find_external({"py": exe}, skip_pids={proc.pid, os.getpid()} | set(found.values()))
             self.assertNotEqual(none.get("py"), proc.pid)
         finally:
             proc.kill()
 
-    @unittest.skipIf(sys.platform.startswith("win"), "Linux autostart")
+    @unittest.skipIf(sys.platform.startswith("win") or sys.platform == "darwin",
+                     "Linux autostart (macOS LaunchAgent: test_macos)")
     def test_autostart_desktop_file(self):
         tmp = tempfile.mkdtemp()
         with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": tmp}):

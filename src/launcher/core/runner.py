@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from . import sandbox
+from . import android, sandbox
 from .errors import LauncherError, explain_exception, explain_exit_code
 from .history import History
 from .models import OS_LABELS, AppItem, Settings, Status, is_posix
@@ -402,6 +402,11 @@ def build_plan(item: AppItem, resolver: PathResolver, settings: Settings) -> Lau
     stop_command = exp(profile.stop_command) if profile.stop_command else None
     if profile.type == "url":
         url = exp(profile.target)
+    elif profile.type == "android":
+        cmds = android.commands(exp(profile.target), args, os_name, profile.android_via,
+                                exp(profile.adb_device) if profile.adb_device else None, profile.mirror)
+        steps.append(Step("main", _join_cmd(cmds.argv, os_name), argv=cmds.argv))
+        stop_command = stop_command or cmds.stop_command
     elif profile.type in SERVICE_TYPES:
         main_argv, start_cmd, default_stop, svc_cwd = service_commands(profile.type, exp(profile.target), profile.scope,
                                                                          args, os_name)

@@ -13,14 +13,11 @@ Each item has separate `linux` / `windows` / `macos` profiles, and the active OS
 - **Core:** Standard library only. The config, process engine and CLI also work without PySide6.
 - **Languages:** English and Turkish. Switch from the 🌐 button in the top bar, with `--lang en`, or with `"language"` in `settings.json`.
 
-### What's new (v1.9.0)
-- 🍎 macOS support: a macOS profile on cards, /Applications scan (with icons), macOS Steam and Heroic, /Volumes disks, Terminal, notifications, start at login
-- 🍎 A .dmg package for Apple Silicon; the install script (install.sh) works on macOS too
-- 🥽 VR games: SteamVR, Monado, WiVRn, ALVR, Meta Quest Link or Virtual Desktop starts and is awaited before a VR game
-- 🥽 VR headset detection, automatic VR tagging in the Steam scan, a 🥽 menu in the top bar and a "VR games only" filter
-- ⏻ Automatic dual-boot detection: the ⏻ button is hidden on single-OS computers (Settings → Advanced → Dual-boot)
-- 🎉 This "What's new" window: opens once after an update and lives in the ⚙ menu
-- The project moved to a new GitHub account: Denizstyy/custom-launcher; new versions are published automatically
+### What's new (v1.10.0)
+- 📱 Phone remote: see, start and stop your cards from your Android phone's browser (⚙ → 📱 Phone remote, pair with a QR code; add it to the home screen like an app)
+- 🤖 Android apps as cards: they open on a phone connected over USB/Wi-Fi (adb) or in Waydroid on Linux; optionally mirrored to the computer with scrcpy
+- 🤖 The full scan also finds Waydroid apps and the apps on a connected phone
+- The website no longer overflows on phones; missing release packages (e.g. the macOS .dmg) are added later
 
 All versions: [changelog](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). In the app: ⚙ → 🎉 What's new.
 
@@ -47,6 +44,7 @@ All versions: [changelog](https://custom-launcher.vercel.app/changelog) · [GitH
 - **Docker, Compose, systemd and SSH cards:** stopping runs `docker stop` / `compose down` / `systemctl stop`; the full scan finds containers, user services and `~/.ssh/config` hosts. Any command card can open in a terminal.
 - **Discord "Playing" status** (optional), **plugins** (`plugins/*.py`) and **10 ready-made templates** (＋ → Add from template).
 - **🥽 VR support:** headset and runtime detection; before a VR game starts, SteamVR / Monado / WiVRn / ALVR / Quest Link is started and awaited; the Steam scan tags VR games automatically; a "VR games only" filter.
+- **📱 Android:** phone remote (pair with a QR code, add to the home screen) and Android apps as cards (adb / Waydroid, screen via scrcpy).
 - **🍎 macOS:** scans `.app` apps in `/Applications` (with icons), macOS Steam and Heroic libraries, `/Volumes` drives, `.dmg` package.
 
 Full guide: **[custom-launcher.vercel.app/docs](https://custom-launcher.vercel.app/docs)** · Release history: **[/changelog](https://custom-launcher.vercel.app/changelog)**
@@ -241,6 +239,22 @@ When you launch a VR game, the launcher:
 
 The **🥽** menu in the top bar shows the headset, the installed runtimes and whether they are running; you can start a runtime by hand and list **VR games only** (the header shows **· 🥽 VR** while the filter is on). VR is off on macOS because SteamVR has no macOS version.
 
+### 📱 Android
+**Phone remote:** ⚙ → **📱 Phone remote** → "Turn on phone remote". Scan the QR code with your phone's camera; the page lists your cards with **Start / Stop**. **Add to Home screen** in the browser menu makes it open like an app. The phone must be on the same Wi-Fi. It works only on your local network and needs a secret key (inside the QR code). **Renew key** cuts off every paired phone. If Windows Firewall asks, allow "Private networks".
+
+**Android apps as cards:** pick the **🤖 Android app** type and enter the package name as the target (e.g. `com.spotify.music`; `package/.Activity` for a specific screen).
+| Opens on | Needs | Stop |
+|---|---|---|
+| Phone / tablet (USB or Wi-Fi) | [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (`adb`), USB debugging on the phone | `adb shell am force-stop` |
+| Show the screen on the computer | [scrcpy](https://github.com/Genymobile/scrcpy) 2.4+ | closes the scrcpy window |
+| Waydroid on Linux | [Waydroid](https://waydro.id) | `waydroid app stop` |
+
+With several devices connected, put the serial or `ip:port` in **Device**. **Scan the whole computer** also finds Waydroid apps and the apps on a connected phone.
+```json
+{ "id": "spotify", "name": "Spotify", "category": "Tool",
+  "profiles": { "linux": { "type": "android", "target": "com.spotify.music", "mirror": true } } }
+```
+
 ## 4. Configuring dual-boot drive paths
 
 In `config/settings.json` → `drives`, define each disk's root path as seen from both operating systems:
@@ -318,6 +332,8 @@ For Steam games, the tracked process is the `steam` command, not the game itself
 | `sort` | `"favorites"` | `favorites`, `name`, `usage` or `manual` (drag-and-drop ordering) |
 | `minimize_to_tray` | `true` | Keep running in the system tray when the window is closed |
 | `dual_boot` | `"auto"` | ⏻ button: `auto` (detect), `on` (always show), `off` (hide). There is no button on macOS. |
+| `remote_enabled` | `false` | 📱 Phone remote (local network, key required) |
+| `remote_port` | `47800` | Phone remote port |
 | `vr_runtime` | `"auto"` | Runtime started before VR games: `auto`, `steamvr`, `monado`, `wivrn`, `alvr`, `oculus`, `virtualdesktop` or `none` (don't start) |
 | `vr_headset_warning` | `true` | Log a warning when a VR game starts and no headset is visible on USB |
 | `reboot_target` | `""` | Boot entry name of the other OS (detected automatically if empty) |

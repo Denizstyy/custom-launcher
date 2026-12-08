@@ -21,6 +21,16 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.10.0" date="2026-12-08">
+      <description>
+        <ul>
+          <li>📱 Phone remote: see, start and stop your cards from your Android phone&#x27;s browser (⚙ → 📱 Phone remote, pair with a QR code; add it to the home screen like an app)</li>
+          <li>🤖 Android apps as cards: they open on a phone connected over USB/Wi-Fi (adb) or in Waydroid on Linux; optionally mirrored to the computer with scrcpy</li>
+          <li>🤖 The full scan also finds Waydroid apps and the apps on a connected phone</li>
+          <li>The website no longer overflows on phones; missing release packages (e.g. the macOS .dmg) are added later</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.9.0" date="2026-12-07">
       <description>
         <ul>

@@ -315,6 +315,22 @@ def _check_profile(profile: Profile, resolver: PathResolver) -> CheckResult:
             interp = _split(profile.interpreter, os_name)[0]
             if resolve_executable(interp, os_name) is None:
                 return CheckResult(Status.MISSING, _("Yorumlayıcı bulunamadı: {i}", "Interpreter not found: {i}", i=interp), warnings)
+    elif profile.type == "android":
+        from . import android
+
+        pkg, _activity = android.split_target(resolver.expand_text(profile.target))
+        if not android.PACKAGE_RE.match(profile.target.strip()):
+            return CheckResult(Status.ERROR, _("Geçersiz Android paket adı: {p} (ör. com.spotify.music)",
+                                               "Invalid Android package name: {p} (e.g. com.spotify.music)",
+                                               p=profile.target), warnings)
+        tool = android.commands(pkg, [], os_name, profile.android_via, profile.adb_device, profile.mirror).tool
+        if sandbox.which(tool) is None:
+            hint = {"adb": _("Android platform-tools'u kurun (adb).", "Install Android platform-tools (adb)."),
+                    "scrcpy": _("scrcpy'yi kurun ya da 'ekranı göster'i kapatın.",
+                                "Install scrcpy or turn off 'show screen'."),
+                    "waydroid": _("Waydroid'i kurun (yalnızca Linux).", "Install Waydroid (Linux only).")}[tool]
+            return CheckResult(Status.MISSING, _("'{c}' bulunamadı. {h}", "'{c}' not found. {h}", c=tool, h=hint),
+                               warnings)
     elif profile.type in ("docker", "compose", "systemd", "ssh"):
         need = {"docker": "docker", "compose": "docker", "systemd": "systemctl", "ssh": "ssh"}[profile.type]
         if profile.type == "systemd" and os_name != "linux":

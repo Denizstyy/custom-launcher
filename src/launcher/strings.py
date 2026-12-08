@@ -290,6 +290,40 @@ _STRINGS: dict[str, tuple[str, str]] = {
     "BOOT_RUNNING": ("{n} uygulama çalışıyor; yeniden başlatmayla kapanacaklar.", "{n} apps are running; they will be closed by the restart."),
     "BOOT_YES": ("{o}'a Yeniden Başlat", "Restart into {o}"),
     "BOOT_STARTING": ("{o}'a yeniden başlatılıyor…", "Restarting into {o}…"),
+    "ED_ANDROID_TITLE": ("🤖 Android", "🤖 Android"),
+    "ED_ANDROID_VIA": ("Nerede açılsın", "Open on"),
+    "ED_ANDROID_AUTO": ("Otomatik (bağlı telefon / Waydroid)", "Automatic (connected phone / Waydroid)"),
+    "ED_ANDROID_ADB": ("Telefon / tablet (adb, USB veya Wi-Fi)", "Phone / tablet (adb, USB or Wi-Fi)"),
+    "ED_ANDROID_DEVICE": ("Cihaz (adb seri no)", "Device (adb serial)"),
+    "ED_ANDROID_DEVICE_TIP": ("Birden çok cihaz bağlıysa hangisi: seri no veya ip:port. Boş: tek bağlı cihaz.",
+                              "Which device if several are connected: serial or ip:port. Empty: the only one."),
+    "ED_ANDROID_MIRROR": ("Ekranı bilgisayarda göster (scrcpy)", "Show the screen on the computer (scrcpy)"),
+    "ED_ANDROID_MIRROR_TIP": ("Uygulama scrcpy penceresinde açılır; fare ve klavyeyle kullanılır. "
+                              "Pencere açık kaldıkça kart 'Çalışıyor' görünür.",
+                              "The app opens in a scrcpy window you can use with mouse and keyboard. "
+                              "The card shows 'Running' while the window is open."),
+    "RM_MENU": ("📱 Telefondan kumanda", "📱 Phone remote"),
+    "RM_TITLE": ("📱 Telefondan kumanda", "📱 Phone remote"),
+    "RM_INTRO": ("Android telefonun (ya da tabletin) tarayıcısından kartları görüp başlatın ve durdurun. "
+                 "Telefon bu bilgisayarla aynı Wi-Fi ağında olmalı.",
+                 "See, start and stop your cards from your Android phone's (or tablet's) browser. "
+                 "The phone must be on the same Wi-Fi network as this computer."),
+    "RM_ENABLE": ("Telefondan kumandayı aç", "Turn on phone remote"),
+    "RM_PORT": ("Bağlantı noktası (port)", "Port"),
+    "RM_NOTE": ("Telefonun kamerasıyla QR kodu okutun. Açılan sayfada menüden \"Ana ekrana ekle\" deyince uygulama "
+                "gibi açılır. Windows güvenlik duvarı izin isterse \"Özel ağlar\"a izin verin. Bağlantı yalnızca yerel "
+                "ağdadır ve anahtar olmadan çalışmaz; bağlantıyı başkasıyla paylaşmayın.",
+                "Scan the QR code with your phone's camera. In the page's menu, \"Add to Home screen\" makes it open "
+                "like an app. If Windows Firewall asks, allow \"Private networks\". It works only on your local network "
+                "and needs the key; don't share the link."),
+    "RM_RENEW": ("Anahtarı yenile", "Renew key"),
+    "RM_RENEW_TIP": ("Eşleşmiş tüm telefonların erişimini keser; yeni QR kodu okutmanız gerekir.",
+                     "Cuts off every paired phone; you'll need to scan the new QR code."),
+    "RM_RENEW_CONFIRM": ("Eşleşmiş tüm telefonların erişimi kesilsin ve yeni anahtar oluşturulsun mu?",
+                         "Cut off every paired phone and create a new key?"),
+    "RM_STARTED": ("📱 Telefondan kumanda açık: {u}", "📱 Phone remote is on: {u}"),
+    "RM_PORT_BUSY": ("📱 Telefondan kumanda başlatılamadı (port {p}): {e}", "📱 Could not start the phone remote (port {p}): {e}"),
+    "RM_FROM_PHONE": ("📱 Telefondan: {a}", "📱 From phone: {a}"),
     "WN_MENU": ("🎉 Yenilikler", "🎉 What's new"),
     "WN_TITLE": ("Yenilikler — v{v}", "What's new — v{v}"),
     "WN_HEAD": ("🎉 Custom Launcher v{v} sürümüne güncellendi", "🎉 Custom Launcher was updated to v{v}"),

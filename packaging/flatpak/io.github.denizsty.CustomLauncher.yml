@@ -10,7 +10,7 @@ base-version: "6.9"
 command: custom-launcher
 finish-args:
   - --share=ipc
-  - --share=network            # güncelleme denetimi, ProtonDB, SteamGridDB, sağlık denetimleri
+  - --share=network            # güncelleme denetimi, ProtonDB, SteamGridDB, sağlık denetimleri, telefondan kumanda
   - --socket=wayland
   - --socket=fallback-x11
   - --device=all               # oyun kolu (/dev/input/js*)
@@ -44,4 +44,4 @@ modules:
     sources:
       - type: git
         url: https://github.com/Denizstyy/custom-launcher.git
-        tag: v1.9.0
+        tag: v1.10.0
