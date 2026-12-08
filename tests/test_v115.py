@@ -24,6 +24,12 @@ from launcher.core.schema import GROUP_SCHEMA, SETTINGS_SCHEMA, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 
+try:
+    import PySide6  # noqa: F401
+    HAS_QT = True
+except ImportError:
+    HAS_QT = False
+
 
 def _item(**kw):
     base = {"id": "oyun", "name": "Oyun", "category": "Oyun",
@@ -338,6 +344,7 @@ class ProfileScheduleTests(unittest.TestCase):
 # --------------------------------------------------------------------------- #
 # 10. Kısayol ve komut paleti
 # --------------------------------------------------------------------------- #
+@unittest.skipUnless(HAS_QT, "PySide6 gerekli")
 class HotkeyPaletteTests(unittest.TestCase):
     def test_parse(self):
         from launcher.ui.hotkey import parse
@@ -417,6 +424,7 @@ class WrappedTests(unittest.TestCase):
         self.assertEqual((w.days, w.longest_streak, w.busiest_month), (5, 3, "01"))
         self.assertEqual(wrapped.build("2026", {}, {}, [], {}).top, [])
 
+    @unittest.skipUnless(HAS_QT, "PySide6 gerekli")
     def test_render(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtWidgets import QApplication
