@@ -25,6 +25,20 @@ class Release:
 
 
 RELEASES: tuple[Release, ...] = (
+    Release("1.11.0", "2026-12-08", ("Oynama süresi, uzaktan açma, winget ve AUR", "Play time, remote wake, winget and AUR"), (
+        ("⏱ Steam oyunlarının toplam oynama süresi, son oynanma ve son 2 hafta kartlarda (Steam'in kendi kaydından, "
+         "internet gerekmez)",
+         "⏱ Total play time, last played and the last 2 weeks for Steam games on the cards (from Steam's own records, "
+         "no internet needed)"),
+        ("Yeni sıralamalar: en çok oynanan, son oynanan, uzun süredir açılmayan",
+         "New sort orders: most played, recently played, not played in a while"),
+        ("📡 Uyandır kartı (Wake-on-LAN): evdeki başka bir bilgisayarı uyandırın; telefondan kumandada da çalışır",
+         "📡 Wake up card (Wake-on-LAN): wake another computer at home; works from the phone remote too"),
+        ("📡 ⚙ → Bu bilgisayarı uzaktan aç: MAC adresi ve Wake-on-LAN'ı açma adımları",
+         "📡 ⚙ → Wake this computer remotely: MAC address and steps to turn on Wake-on-LAN"),
+        ("📦 winget ve AUR: yeni sürümler bu mağazalara kendiliğinden gönderilebilir",
+         "📦 winget and AUR: new versions can be submitted to these stores automatically"),
+    )),
     Release("1.10.0", "2026-12-08", ("Android", "Android"), (
         ("📱 Telefondan kumanda: Android telefonun tarayıcısından kartları görüp başlatın ve durdurun "
          "(⚙ → 📱 Telefondan kumanda, QR kodla eşleşme; ana ekrana uygulama gibi eklenebilir)",

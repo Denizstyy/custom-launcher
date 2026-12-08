@@ -194,6 +194,42 @@ class RemoteMixin:
         refresh()
         dlg.exec()
 
+    # ------------------------------------------------------------------ #
+    # 📡 Bu bilgisayarı uzaktan aç (Wake-on-LAN yardımcısı)
+    # ------------------------------------------------------------------ #
+    def show_wake_help(self) -> None:
+        from PySide6.QtWidgets import QApplication, QTextBrowser
+
+        from ..core import wol
+
+        iface = wol.this_computer(remote.lan_ip())
+        dlg = QDialog(self)
+        dlg.setWindowTitle(T.WK_TITLE)
+        dlg.resize(560, 600)
+        lay = QVBoxLayout(dlg)
+        body = QTextBrowser()
+        body.setOpenExternalLinks(True)
+        if iface is None:
+            info = f"<p><b>{T.WK_NO_IFACE}</b></p>"
+        else:
+            info = (f"<table cellpadding='4'><tr><td>{T.WK_MAC}</td><td><b style='font-size:15pt'>{iface.mac}</b></td></tr>"
+                    f"<tr><td>{T.WK_IP}</td><td>{iface.ipv4 or '-'}</td></tr>"
+                    f"<tr><td>{T.WK_BCAST}</td><td>{iface.broadcast or '255.255.255.255'}</td></tr>"
+                    f"<tr><td>{T.WK_IFACE}</td><td>{iface.name}</td></tr></table>")
+        steps = {"windows": T.WK_STEPS_WINDOWS, "linux": T.WK_STEPS_LINUX, "macos": T.WK_STEPS_MACOS}[self.ctx.os_name]
+        if self.ctx.os_name == "linux" and iface is not None:
+            steps = steps.replace("IFACE", iface.name)
+        body.setHtml(f"<p>{T.WK_INTRO}</p>{info}<h3>{T.WK_HOW}</h3>{steps}<h3>{T.WK_WAKE}</h3>{T.WK_WAKE_TEXT}")
+        lay.addWidget(body, 1)
+        buttons = QDialogButtonBox()
+        if iface is not None:
+            copy = buttons.addButton(T.WK_COPY, QDialogButtonBox.ButtonRole.ActionRole)
+            copy.clicked.connect(lambda: QApplication.clipboard().setText(iface.mac))
+        close = buttons.addButton(T.DLG_CLOSE, QDialogButtonBox.ButtonRole.RejectRole)
+        close.clicked.connect(dlg.reject)
+        lay.addWidget(buttons)
+        dlg.exec()
+
     def _save_remote_settings(self, enabled: bool, port: int) -> None:
         raw = self.ctx.config.raw_settings()
         raw["remote_enabled"] = enabled

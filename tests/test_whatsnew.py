@@ -78,5 +78,25 @@ class EverywhereTests(unittest.TestCase):
         self.assertEqual(root.find("releases/release").get("version"), __version__)
 
 
+class WingetGeneratorTests(unittest.TestCase):
+    def test_generates_next_version_from_template(self):
+        spec = importlib.util.spec_from_file_location("winget_manifests", ROOT / "scripts" / "winget_manifests.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as d:
+            files = mod.generate(__version__, "ab" * 32, Path(d), "2030-01-02")
+            texts = {f.name: f.read_text(encoding="utf-8") for f in files}
+        self.assertEqual(len(texts), 4)
+        inst = next(t for n, t in texts.items() if "installer" in n)
+        self.assertIn(f"PackageVersion: {__version__}", inst)
+        self.assertIn(f"/releases/download/v{__version__}/CustomLauncher-Setup.exe", inst)
+        self.assertIn("InstallerSha256: " + "AB" * 32, inst)
+        self.assertIn("ReleaseDate: 2030-01-02", inst)
+        tr = next(t for n, t in texts.items() if "tr-TR" in n)
+        self.assertIn(whatsnew.RELEASES[0].items[0][0].replace('"', "'"), tr)
+        with self.assertRaises(SystemExit):
+            mod.generate(__version__, "kisa", Path(d))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.12.0.schema.json
+PackageIdentifier: Denizsty.CustomLauncher
+PackageVersion: 1.10.0
+PackageLocale: tr-TR
+Publisher: Denizsty
+PackageName: Custom Launcher
+ShortDescription: Çift önyüklemeli bilgisayarlar için oyun, uygulama, sunucu ve betik başlatıcı
+Description: |-
+  Custom Launcher bilgisayarınızdaki programları ve oyunları bulur (bağlı Linux/Windows diski dahil),
+  sunucuları sağlık denetimiyle başlatır, VR oyunlarından önce VR ortamını açar, TV ve oyun kolu için
+  büyük ekran modu sunar. Türkçe ve İngilizce.
+Tags:
+  - baslatici
+  - oyun
+  - dual-boot
+  - steam
+  - oyun-kolu
+  - vr
+ReleaseNotes: |-
+  - 📱 Telefondan kumanda: Android telefonun tarayıcısından kartları görüp başlatın ve durdurun (⚙ → 📱 Telefondan kumanda, QR kodla eşleşme; ana ekrana uygulama gibi eklenebilir)
+  - 🤖 Android uygulamaları kart olarak: USB/Wi-Fi ile bağlı telefonda (adb) ya da Linux'ta Waydroid'de açılır; istenirse ekran scrcpy ile bilgisayarda gösterilir
+  - 🤖 Tam taramada Waydroid uygulamaları ve bağlı telefondaki uygulamalar da bulunur
+  - Site telefonda artık yana taşmıyor; eksik kalan sürüm paketleri (ör. macOS .dmg) sonradan eklenir
+ManifestType: locale
+ManifestVersion: 1.12.0

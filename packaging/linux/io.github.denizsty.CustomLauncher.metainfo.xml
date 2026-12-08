@@ -21,6 +21,17 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.11.0" date="2026-12-08">
+      <description>
+        <ul>
+          <li>⏱ Total play time, last played and the last 2 weeks for Steam games on the cards (from Steam&#x27;s own records, no internet needed)</li>
+          <li>New sort orders: most played, recently played, not played in a while</li>
+          <li>📡 Wake up card (Wake-on-LAN): wake another computer at home; works from the phone remote too</li>
+          <li>📡 ⚙ → Wake this computer remotely: MAC address and steps to turn on Wake-on-LAN</li>
+          <li>📦 winget and AUR: new versions can be submitted to these stores automatically</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.10.0" date="2026-12-08">
       <description>
         <ul>

@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
 PackageIdentifier: Denizsty.CustomLauncher
-PackageVersion: 1.9.0
+PackageVersion: 1.10.0
 PackageLocale: en-US
 Publisher: Denizsty
 PublisherUrl: https://github.com/Denizstyy
@@ -22,14 +22,11 @@ Tags:
   - steam
   - gamepad
   - vr
-ReleaseNotesUrl: https://github.com/Denizstyy/custom-launcher/releases/tag/v1.9.0
+ReleaseNotesUrl: https://github.com/Denizstyy/custom-launcher/releases/tag/v1.10.0
 ReleaseNotes: |-
-  - 🍎 macOS support: a macOS profile on cards, /Applications scan (with icons), macOS Steam and Heroic, /Volumes disks, Terminal, notifications, start at login
-  - 🍎 A .dmg package for Apple Silicon; the install script (install.sh) works on macOS too
-  - 🥽 VR games: SteamVR, Monado, WiVRn, ALVR, Meta Quest Link or Virtual Desktop starts and is awaited before a VR game
-  - 🥽 VR headset detection, automatic VR tagging in the Steam scan, a 🥽 menu in the top bar and a 'VR games only' filter
-  - ⏻ Automatic dual-boot detection: the ⏻ button is hidden on single-OS computers (Settings → Advanced → Dual-boot)
-  - 🎉 This 'What's new' window: opens once after an update and lives in the ⚙ menu
-  - The project moved to a new GitHub account: Denizstyy/custom-launcher; new versions are published automatically
+  - 📱 Phone remote: see, start and stop your cards from your Android phone's browser (⚙ → 📱 Phone remote, pair with a QR code; add it to the home screen like an app)
+  - 🤖 Android apps as cards: they open on a phone connected over USB/Wi-Fi (adb) or in Waydroid on Linux; optionally mirrored to the computer with scrcpy
+  - 🤖 The full scan also finds Waydroid apps and the apps on a connected phone
+  - The website no longer overflows on phones; missing release packages (e.g. the macOS .dmg) are added later
 ManifestType: defaultLocale
 ManifestVersion: 1.12.0

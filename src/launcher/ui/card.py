@@ -267,10 +267,27 @@ class AppCard(QFrame):
         self._dry_run = on
         self._refresh()
 
-    def set_stats(self, stats: ItemStats) -> None:
-        if stats.count == 0:
+    def set_stats(self, stats: ItemStats, play=None) -> None:
+        """play: playtime.PlayInfo (Steam kaydı dahil) — varsa oynama süresi ve son oynanma gösterilir."""
+        from ..core.playtime import format_hours
+        from ..i18n import get_language
+
+        steam = play is not None and play.from_steam
+        if stats.count == 0 and not steam:
             self.meta.setText(T.STATS_NEVER)
             self.meta.setToolTip("")
+            return
+        if stats.count == 0 or steam:
+            parts = [T.PLAY_TOTAL.format(d=format_hours(play.seconds, get_language())), _fmt_ago(play.last_played)]
+            if play.recent_minutes:
+                parts.append(T.PLAY_RECENT.format(d=format_hours(play.recent_minutes * 60, get_language())))
+            if stats.count:
+                parts.append(T.STATS_COUNT.format(n=stats.count))
+            self.meta.setText(" · ".join(parts))
+            self.meta.setToolTip(T.PLAY_TIP.format(
+                d=format_hours(play.seconds, get_language()),
+                l=play.last_played.strftime("%d.%m.%Y %H:%M") if play.last_played else "-",
+                r=format_hours(play.recent_minutes * 60, get_language()) if play.recent_minutes else "-"))
             return
         parts = [T.STATS_COUNT.format(n=stats.count), _fmt_ago(stats.last_run_dt)]
         if stats.avg_launch_ms is not None:

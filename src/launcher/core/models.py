@@ -22,7 +22,7 @@ def normalize_category(name: str) -> str:
 def category_label(name: str) -> str:
     """Kategorinin aktif dildeki görünen adı."""
     return _(name, CATEGORY_EN.get(name, name))
-PROFILE_TYPES = ("executable", "command", "url", "script", "docker", "compose", "systemd", "ssh", "android")
+PROFILE_TYPES = ("executable", "command", "url", "script", "docker", "compose", "systemd", "ssh", "android", "wol")
 OS_NAMES = ("linux", "windows", "macos")
 POSIX_OS = ("linux", "macos")
 OS_OVERRIDES = ("auto", *OS_NAMES)
@@ -106,6 +106,7 @@ class Profile:
     android_via: str | None = None         # android: auto | waydroid | adb
     adb_device: str | None = None          # android: adb seri no / ip:port (birden çok cihaz bağlıysa)
     mirror: bool = False                   # android: ekranı scrcpy penceresinde göster
+    broadcast: str | None = None           # wol: yayın adresi (boşsa otomatik)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Profile":
@@ -138,6 +139,7 @@ class Profile:
             android_via=data.get("android_via") or None,
             adb_device=data.get("adb_device") or None,
             mirror=bool(data.get("mirror", False)),
+            broadcast=data.get("broadcast") or None,
         )
 
 

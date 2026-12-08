@@ -52,6 +52,7 @@ _TYPE_LABELS = {
     "compose": ("Docker Compose (hedef: compose dosyası)", "Docker Compose (target: compose file)"),
     "systemd": ("systemd servisi (hedef: birim adı)", "systemd service (target: unit name)"),
     "ssh": ("SSH bağlantısı (hedef: kullanıcı@sunucu)", "SSH connection (target: user@host)"),
+    "wol": ("📡 Uyandır (Wake-on-LAN, hedef: MAC adresi)", "📡 Wake up (Wake-on-LAN, target: MAC address)"),
     "android": ("🤖 Android uygulaması (hedef: paket adı, ör. com.spotify.music)",
                 "🤖 Android app (target: package name, e.g. com.spotify.music)"),
 }

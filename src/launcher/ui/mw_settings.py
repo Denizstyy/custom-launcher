@@ -97,7 +97,9 @@ class SettingsMixin:
 
         section(T.VIEW_LAYOUT, "view", st.view, [("grid", T.VIEW_GRID), ("compact", T.VIEW_COMPACT), ("list", T.VIEW_LIST)])
         section(T.VIEW_SORT, "sort", st.sort, [("favorites", T.SORT_FAVORITES), ("name", T.SORT_NAME),
-                                               ("usage", T.SORT_USAGE), ("manual", T.SORT_MANUAL)])
+                                               ("usage", T.SORT_USAGE), ("playtime", T.SORT_PLAYTIME),
+                                               ("recent", T.SORT_RECENT), ("forgotten", T.SORT_FORGOTTEN),
+                                               ("manual", T.SORT_MANUAL)])
         section(T.VIEW_THEME, "theme", st.theme, [("dark", T.THEME_DARK), ("light", T.THEME_LIGHT), ("auto", T.THEME_AUTO)])
         section(T.VIEW_CARD_SIZE, "card_scale", st.card_scale, [(0.85, T.SIZE_SMALL), (1.0, T.SIZE_NORMAL), (1.2, T.SIZE_LARGE)])
         section(T.VIEW_ACCENT, "accent", st.accent, [(k, getattr(T, f"ACCENT_{k.upper()}")) for k in

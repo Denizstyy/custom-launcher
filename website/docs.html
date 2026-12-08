@@ -51,6 +51,8 @@
       <a href="#vr"><span lang="tr">VR oyunları</span><span lang="en">VR games</span></a>
       <a href="#macos"><span lang="tr">macOS</span><span lang="en">macOS</span></a>
       <a href="#android"><span lang="tr">Android</span><span lang="en">Android</span></a>
+      <a href="#playtime"><span lang="tr">Oynama süresi</span><span lang="en">Play time</span></a>
+      <a href="#wol"><span lang="tr">Uzaktan açma</span><span lang="en">Remote wake</span></a>
       <a href="#rules"><span lang="tr">Kurallar ve modlar</span><span lang="en">Rules and modes</span></a>
       <a href="#servers"><span lang="tr">Sunucular</span><span lang="en">Servers</span></a>
       <a href="#bigscreen"><span lang="tr">Büyük ekran</span><span lang="en">Big screen</span></a>
@@ -136,6 +138,12 @@ curl -fsSL https://raw.githubusercontent.com/Denizstyy/custom-launcher/main/inst
 <p lang="tr"><b>Android uygulamaları:</b> tür <code>android</code>, hedef paket adı (<code>com.spotify.music</code>). <code>adb</code> ile USB/Wi-Fi'daki telefonda açılır ve <code>am force-stop</code> ile durur; <code>"mirror": true</code> ekranı scrcpy penceresinde gösterir; Linux'ta <code>"android_via": "waydroid"</code> Waydroid kullanır. Birden çok cihaz için <code>"adb_device"</code>.</p><p lang="en"><b>Android apps:</b> type <code>android</code>, target is the package name (<code>com.spotify.music</code>). It opens on a USB/Wi-Fi phone with <code>adb</code> and stops with <code>am force-stop</code>; <code>"mirror": true</code> shows the screen in a scrcpy window; on Linux <code>"android_via": "waydroid"</code> uses Waydroid. Use <code>"adb_device"</code> for several devices.</p>
 <pre><code>{ "id": "spotify", "name": "Spotify", "category": "Tool",
   "profiles": { "windows": { "type": "android", "target": "com.spotify.music", "mirror": true } } }</code></pre>
+<h2 id="playtime"><span lang="tr">Oynama süresi</span><span lang="en">Play time</span></h2>
+<p lang="tr">Steam oyunlarında toplam süre, son oynanma ve son iki hafta kartta görünür. Bilgi Steam'in kendi kaydından (<code>userdata/*/config/localconfig.vdf</code>) okunur; internet ve API anahtarı gerekmez. ▦ menüsünde <b>En çok oynanan</b>, <b>Son oynanan</b>, <b>Uzun süredir açılmayan</b> sıralamaları var.</p><p lang="en">Steam games show total time, last played and the last two weeks on the card, read from Steam's own records (<code>userdata/*/config/localconfig.vdf</code>); no internet or API key needed. The ▦ menu adds <b>Most played</b>, <b>Recently played</b> and <b>Not played in a while</b> sorting.</p>
+<h2 id="wol"><span lang="tr">Uzaktan açma (Wake-on-LAN)</span><span lang="en">Remote wake (Wake-on-LAN)</span></h2>
+<p lang="tr"><b>📡 Uyandır</b> kartı (tür <code>wol</code>, hedef MAC adresi) evdeki başka bir bilgisayara uyandırma paketi gönderir; telefondan kumandada da çalışır. <b>⚙ → 📡 Bu bilgisayarı uzaktan aç</b> bu bilgisayarın MAC adresini ve Wake-on-LAN'ı açma adımlarını gösterir. Bir bilgisayar kendini uyandıramaz; paketi açık olan başka bir cihaz göndermelidir.</p><p lang="en">The <b>📡 Wake up</b> card (type <code>wol</code>, target is a MAC address) sends a wake-up packet to another computer at home; it works from the phone remote too. <b>⚙ → 📡 Wake this computer remotely</b> shows this computer's MAC address and how to turn on Wake-on-LAN. A computer can't wake itself; another device that is on must send the packet.</p>
+<pre><code>{ "id": "gaming-pc", "name": "Wake the gaming PC", "category": "Tool",
+  "profiles": { "linux": { "type": "wol", "target": "D8:BB:C1:12:34:56", "broadcast": "192.168.1.255" } } }</code></pre>
 <h2 id="rules"><span lang="tr">Kurallar ve modlar</span><span lang="en">Rules and modes</span></h2>
 
 <table><tbody>

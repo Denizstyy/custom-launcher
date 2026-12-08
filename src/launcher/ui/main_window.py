@@ -57,6 +57,7 @@ from .mw_shell import ShellMixin
 from .extras2 import V16Mixin
 from .mw_vr import VRMixin
 from .mw_remote import RemoteMixin
+from .mw_playtime import PlaytimeMixin
 from .mw_v18 import V18Mixin
 from ..core import system
 from ..core.monitor import UsageSampler
@@ -86,7 +87,7 @@ def fold(text: str) -> str:
 
 
 class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixin,
-                 V18Mixin, V16Mixin, VRMixin, RemoteMixin, ExtrasMixin, QMainWindow):
+                 V18Mixin, V16Mixin, VRMixin, RemoteMixin, PlaytimeMixin, ExtrasMixin, QMainWindow):
     def __init__(self, root: Path, dry_run: bool = False, app_dir: Path | None = None):
         super().__init__()
         self.bridge = RunnerBridge()
@@ -132,6 +133,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self._setup_v16()
         self._setup_vr()
         self._setup_remote()
+        self._setup_playtime()
         self._refresh_saved_filters()
         self.log_panel.command_entered.connect(self.send_console)
         self.log_panel.filter_changed.connect(self._update_console)
@@ -259,6 +261,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         cfg_menu.addAction(T.OPEN_CONFIG_DIR, lambda: self._safe_open(str(self.ctx.config.config_dir)))
         cfg_menu.addSeparator()
         cfg_menu.addAction(T.RM_MENU, self.show_remote)
+        cfg_menu.addAction(T.WK_MENU, self.show_wake_help)
         cfg_menu.addAction(T.WN_MENU, self.show_whatsnew)
         cfg_menu.addAction(T.ST_MENU, self.show_stats)
         cfg_menu.addSeparator()
@@ -516,7 +519,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
                 card.set_item(item)
             card.set_dry_run(self.dry_run)
             card.set_running(self.ctx.runner.is_running(item.id))
-            card.set_stats(self.ctx.history.get(item.id))
+            card.set_stats(self.ctx.history.get(item.id), self.play_info(item.id))
 
         self._rebuild_sidebar()
         self.log_panel.set_items({i.id: i.name for i in items})
@@ -610,6 +613,16 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
             ordered = sorted(self.ctx.items, key=lambda i: fold(i.name))
         elif sort == "usage":
             ordered = sorted(self.ctx.items, key=lambda i: (-self.ctx.history.get(i.id).count, fold(i.name)))
+        elif sort == "playtime":
+            ordered = sorted(self.ctx.items, key=lambda i: (-self.play_info(i.id).seconds, fold(i.name)))
+        elif sort in ("recent", "forgotten"):
+            def last(i):
+                dt = self.play_info(i.id).last_played
+                return dt.timestamp() if dt else None
+            played = [i for i in self.ctx.items if last(i) is not None]
+            never = sorted((i for i in self.ctx.items if last(i) is None), key=lambda i: fold(i.name))
+            played.sort(key=last, reverse=(sort == "recent"))
+            ordered = played + never
         else:
             ordered = sorted(self.ctx.items, key=lambda i: (not i.favorite, fold(i.name)))
         AppCard.drag_enabled = sort == "manual" and not words
@@ -719,7 +732,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
             self.recent_layout.addWidget(btn)
         self.recent_layout.addStretch(1)
         for item_id, card in self.cards.items():
-            card.set_stats(self.ctx.history.get(item_id))
+            card.set_stats(self.ctx.history.get(item_id), self.play_info(item_id))
 
     # ================================================================== #
     # Durumlar ve sürücüler
@@ -951,7 +964,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
             item = self.ctx.items_by_id.get(item_id)
             if item:
                 card.set_check(self.ctx.check(item))
-            card.set_stats(self.ctx.history.get(item_id))
+            card.set_stats(self.ctx.history.get(item_id), self.play_info(item_id))
             self._refresh_recent()
         name = self.ctx.items_by_id[item_id].name if item_id in self.ctx.items_by_id else item_id
         if message:
