@@ -21,6 +21,15 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.13.0" date="2026-12-08">
+      <description>
+        <ul>
+          <li>⬇ Updates install automatically: new versions download in the background and the launcher switches when it is idle in the tray or on the next start (can be turned off in Settings → General)</li>
+          <li>New versions are checked every 6 hours while the launcher runs, not only at startup</li>
+          <li>📲 The Android app checks for its own updates and offers to download the new APK</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.12.0" date="2026-12-08">
       <description>
         <ul>
@@ -61,18 +70,6 @@
           <li>⏻ Automatic dual-boot detection: the ⏻ button is hidden on single-OS computers (Settings → Advanced → Dual-boot)</li>
           <li>🎉 This &quot;What&#x27;s new&quot; window: opens once after an update and lives in the ⚙ menu</li>
           <li>The project moved to a new GitHub account: Denizstyy/custom-launcher; new versions are published automatically</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.8.0" date="2026-12-06">
-      <description>
-        <ul>
-          <li>📺 Big screen (TV) mode: fullscreen tiles, navigate with a gamepad or keyboard (F11, --bigscreen)</li>
-          <li>🐳 Docker, Compose, systemd and SSH cards; stopping runs the right command</li>
-          <li>Open in terminal option and a custom stop command for every command card</li>
-          <li>Discord &quot;Playing&quot; status (optional)</li>
-          <li>🧩 Plugins (plugins/*.py) and 10 ready-made templates</li>
-          <li>Linux AppImage that updates itself in the app</li>
         </ul>
       </description>
     </release>

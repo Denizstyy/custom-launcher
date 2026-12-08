@@ -1,4 +1,4 @@
 """Custom Launcher — dual-boot (Linux/Windows) uygulama başlatıcısı."""
 
-__version__ = "1.12.0"
+__version__ = "1.13.0"
 APP_NAME = "Custom Launcher"

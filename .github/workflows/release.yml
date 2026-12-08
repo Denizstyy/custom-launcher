@@ -16,9 +16,11 @@ permissions:
   contents: write
 
 # Aynı anda iki sürüm işi aynı etiketi oluşturmaya çalışmasın
+# PR'larda eski çalıştırma iptal edilir (yeni commit geldiyse eskisini beklemeye gerek yok);
+# main ve etiketlerde sürüm işleri yarıda kesilmesin diye sıraya girer.
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -201,10 +203,18 @@ jobs:
           gradle-version: "8.10.2"
       - name: APK oluştur
         run: |
-          VERSION=$(python3 -c 'import re,pathlib; print(re.search(r"__version__ = \"([^\"]+)\"", pathlib.Path("src/launcher/__init__.py").read_text()).group(1))')
-          gradle -p android assembleRelease -PappVersion="$VERSION" --no-daemon --stacktrace
+          gradle -p android assembleRelease --no-daemon --stacktrace
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk dist/CustomLauncher-Remote-Android.apk
+          # Telefondaki uygulamanın güncelleme denetimi bu dosyayı okur (android/version.properties)
+          python3 - <<'PY'
+          import json
+          props = dict(l.split("=", 1) for l in open("android/version.properties", encoding="utf-8").read().splitlines()
+                       if "=" in l and not l.startswith("#"))
+          json.dump({"versionCode": int(props["versionCode"]), "versionName": props["versionName"].strip()},
+                    open("dist/CustomLauncher-Remote-Android.json", "w"))
+          PY
+          cat dist/CustomLauncher-Remote-Android.json
           ls -l dist
       - name: APK imzasını doğrula
         run: |
@@ -213,7 +223,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: CustomLauncher-android
-          path: dist/CustomLauncher-Remote-Android.apk
+          path: |
+            dist/CustomLauncher-Remote-Android.apk
+            dist/CustomLauncher-Remote-Android.json
       - name: Sürümde bu paket eksik mi?
         id: missing
         if: needs.auto-release.outputs.current != ''
@@ -223,7 +235,7 @@ jobs:
           TAG: ${{ needs.auto-release.outputs.current }}
         run: |
           have=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')
-          for f in "CustomLauncher-Remote-Android.apk"; do
+          for f in "CustomLauncher-Remote-Android.json"; do
             if grep -qxF "$f" <<< "$have"; then echo "$f zaten sürümde; yüklenmeyecek."; exit 0; fi
           done
           echo "upload=true" >> "$GITHUB_OUTPUT"
@@ -232,7 +244,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.auto-release.outputs.tag || needs.auto-release.outputs.current || github.ref_name }}
-          files: dist/CustomLauncher-Remote-Android.apk
+          files: |
+            dist/CustomLauncher-Remote-Android.apk
+            dist/CustomLauncher-Remote-Android.json
 
   windows-exe:
     name: Windows exe

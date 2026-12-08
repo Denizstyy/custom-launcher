@@ -13,10 +13,10 @@ Her öğe için ayrı `linux` / `windows` / `macos` profili tanımlanır; açıl
 - **Çekirdek:** Yalnızca standart kütüphane. Config, süreç motoru ve CLI, PySide6 olmadan da çalışır.
 - **İki dil:** Türkçe ve İngilizce. Üst çubuktaki 🌐 butonundan, `--lang en` ile ya da `settings.json` → `"language"` ile değiştirilir.
 
-### Yenilikler (v1.12.0)
-- 📲 Android uygulaması (APK): telefona kurun, QR kodu uygulamanın kamerasıyla okutun, kartları başlatın / durdurun; her sürümle birlikte yayınlanır
-- Bilgisayara ulaşılamazsa uygulama "Tekrar dene / Yeniden eşleştir" ekranı gösterir
-- Telefondan kumanda penceresinde Android uygulamasının indirme bağlantısı
+### Yenilikler (v1.13.0)
+- ⬇ Güncellemeler otomatik kurulur: yeni sürüm arka planda indirilir, launcher tepside boştayken ya da bir sonraki açılışta yeni sürüme geçer (Ayarlar → Genel'den kapatılabilir)
+- Yeni sürüm denetimi yalnızca açılışta değil, launcher açık kaldıkça 6 saatte bir yapılır
+- 📲 Android uygulaması kendi güncellemesini denetler ve yeni APK'yı indirmeyi önerir
 
 Tüm sürümler: [sürüm geçmişi](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). Uygulamada: ⚙ → 🎉 Yenilikler.
 
@@ -91,7 +91,9 @@ python3 launcher.py
 ```
 
 ### Güncelleme
-Yeni sürüm çıktığında üst çubuktaki sürüm butonu yeşil **⬆ Güncelle** butonuna dönüşür; tıklayıp **Şimdi Güncelle** demeniz yeterli.
+**Güncellemeler otomatik kurulur.** Launcher açık kaldığı sürece 6 saatte bir yeni sürüme bakar; bulursa arka planda indirip kurar. Launcher tepside boştayken (hiçbir uygulama çalışmıyorken) sessizce yeni sürüme geçer; kullanırken ise bir sonraki açılışta ya da üst çubuktaki **↻ vX hazır** düğmesiyle. Kapatmak için Ayarlar → Genel → **Güncellemeleri otomatik kur** (ya da `"auto_update": false`); o zaman yeni sürüm yalnızca yeşil **⬆ Güncelle** düğmesiyle haber verilir.
+- **macOS (.app) ve Flatpak:** Bu kurulumlar uygulama içinden değiştirilemediği için yalnızca haber verilir; yeni sürümü sürüm sayfasından indirin.
+- **📲 Android uygulaması:** Kumanda ekranı bilgisayardan geldiği için yeni özelliklerin çoğu telefona kendiliğinden ulaşır. Uygulamanın kendisi değiştiğinde (günde bir denetlenir) "Yeni sürüm" penceresi çıkar ve APK'yı indirmeyi önerir.
 - **Linux (kurulum betiği / git):** Program `git` ile yeni sürüm etiketine ilerletilir. İzlenen dosyalarda yerel değişiklik varsa güncelleme yapılmaz, kodunuz silinmez.
 - **Windows (exe):** Yeni `CustomLauncher.exe` indirilir, boyutu ve SHA-256 özeti doğrulanır, eski exe'nin yerine konur. Exe'yi yazma izniniz olan bir klasörde (ör. Belgeler) tutun.
 - `apps.json`, `settings.json` ve kullanım geçmişiniz güncellemeden etkilenmez.
@@ -356,7 +358,8 @@ Steam ile başlatılan oyunlarda takip edilen süreç `steam` komutudur, oyunun 
 | `plugins_enabled` | `false` | `plugins/*.py` eklentilerini yükle (yalnızca güvendiğiniz kod) |
 
 Bu ayarların hepsi **⚙ → Ayarlar** (`Ctrl+,`) penceresinden de değiştirilebilir.
-| `check_updates` | `true` | Açılışta yeni sürümü denetle (en fazla 6 saatte bir) |
+| `check_updates` | `true` | Yeni sürümü denetle (açık kaldıkça 6 saatte bir) |
+| `auto_update` | `true` | Yeni sürümü sormadan indirip kur (exe, AppImage, kurulum betiği) |
 
 ## 8. Klasör yapısı
 

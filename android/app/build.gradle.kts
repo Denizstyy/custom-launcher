@@ -1,14 +1,17 @@
 import java.util.Base64
+import java.util.Properties
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
-// Sürüm, masaüstü uygulamasıyla aynı: gradle ... -PappVersion=1.12.0 (CI src/launcher/__init__.py'den okur)
-val appVersion = (findProperty("appVersion") as String?) ?: "0.0.1"
-val parts = appVersion.split(".").map { it.filter(Char::isDigit).ifEmpty { "0" }.toInt() } + listOf(0, 0, 0)
-val appVersionCode = parts[0] * 10000 + parts[1] * 100 + parts[2]
+// Uygulamanın kendi sürümü: android/version.properties (yalnızca Android kodu değişince artırılır)
+val versionProps = Properties().apply {
+    rootProject.file("version.properties").inputStream().use { load(it) }
+}
+val appVersion: String = versionProps.getProperty("versionName")
+val appVersionCode: Int = versionProps.getProperty("versionCode").toInt()
 
 // İmzalama: ANDROID_KEYSTORE_B64 + ANDROID_KEYSTORE_PASSWORD tanımlıysa kalıcı anahtar; yoksa hata ayıklama anahtarı
 val keystoreB64: String? = System.getenv("ANDROID_KEYSTORE_B64")?.takeIf { it.isNotBlank() }

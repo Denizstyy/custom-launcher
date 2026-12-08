@@ -748,6 +748,19 @@ _STRINGS: dict[str, tuple[str, str]] = {
     "HEALTH_WAIT": ("… Bekleniyor", "… Waiting"),
 
     "UPD_TITLE": ("Güncelleme", "Update"),
+    "UPD_AUTO_DOWNLOADING": ("⬇ v{v} indiriliyor…", "⬇ Downloading v{v}…"),
+    "UPD_AUTO_PERCENT": ("⬇ İndiriliyor %{p}", "⬇ Downloading {p}%"),
+    "UPD_AUTO_DONE": ("v{v} kuruldu; launcher bir sonraki açılışta yeni sürümle başlar (ya da ↻ düğmesine basın).",
+                      "v{v} is installed; the launcher starts with it next time (or press the ↻ button)."),
+    "UPD_AUTO_FAILED": ("Otomatik güncelleme yapılamadı: {e}. Üst çubuktaki ⬆ Güncelle düğmesiyle deneyin.",
+                        "Automatic update failed: {e}. Try the ⬆ Update button in the top bar."),
+    "UPD_READY": ("↻ v{v} hazır", "↻ v{v} ready"),
+    "UPD_READY_TIP": ("v{v} kuruldu. Şimdi yeni sürüme geçmek için tıklayın.", "v{v} is installed. Click to switch to it now."),
+    "SET_AUTO_UPDATE": ("Güncellemeleri otomatik kur", "Install updates automatically"),
+    "SET_AUTO_UPDATE_TIP": ("Yeni sürüm arka planda indirilip kurulur; launcher tepside boştayken ya da bir sonraki açılışta "
+                            "yeni sürüme geçer. macOS .app ve Flatpak kurulumlarında yalnızca haber verilir.",
+                            "New versions are downloaded and installed in the background; the launcher switches when it is "
+                            "idle in the tray or on the next start. macOS .app and Flatpak installs are only notified."),
     "UPD_TIP_CHECK": ("Güncellemeleri denetle", "Check for updates"),
     "UPD_TIP_AVAILABLE": ("Yeni sürüm hazır: v{v} (mevcut v{c}). Güncellemek için tıklayın.",
                           "New version available: v{v} (current v{c}). Click to update."),

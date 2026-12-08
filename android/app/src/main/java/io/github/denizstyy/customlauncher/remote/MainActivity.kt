@@ -15,7 +15,12 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.concurrent.thread
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -83,6 +88,50 @@ class MainActivity : AppCompatActivity() {
         })
 
         if (savedUrl() == null) showPair() else load()
+        checkForUpdate()
+    }
+
+    // ---------------------------------------------------------------- //
+    // Güncelleme denetimi (günde en fazla bir kez)
+    // ---------------------------------------------------------------- //
+    private fun checkForUpdate() {
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong("update_checked", 0) < UPDATE_INTERVAL_MS) return
+        thread(isDaemon = true, name = "update-check") {
+            val latest = runCatching { UpdateInfo.fetch(UPDATE_JSON_URL) }.getOrNull() ?: return@thread
+            prefs.edit().putLong("update_checked", now).apply()
+            if (latest.versionCode <= currentVersionCode()) return@thread
+            if (prefs.getLong("update_skipped", 0) == latest.versionCode) return@thread
+            runOnUiThread { offerUpdate(latest) }
+        }
+    }
+
+    private fun currentVersionCode(): Long {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        @Suppress("DEPRECATION")
+        return if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+    }
+
+    private fun offerUpdate(latest: UpdateInfo) {
+        if (isFinishing) return
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.update_title, latest.versionName))
+            .setMessage(R.string.update_text)
+            .setPositiveButton(R.string.update_download) { _, _ ->
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(latest.apkUrl)))
+            }
+            .setNeutralButton(R.string.update_skip) { _, _ ->
+                prefs.edit().putLong("update_skipped", latest.versionCode).apply()
+            }
+            .setNegativeButton(R.string.update_later, null)
+            .show()
+    }
+
+    companion object {
+        private const val RELEASES = "https://github.com/Denizstyy/custom-launcher/releases/latest/download/"
+        const val UPDATE_JSON_URL = RELEASES + "CustomLauncher-Remote-Android.json"
+        const val APK_URL = RELEASES + "CustomLauncher-Remote-Android.apk"
+        private const val UPDATE_INTERVAL_MS = 24L * 60 * 60 * 1000
     }
 
     // ---------------------------------------------------------------- //
@@ -158,6 +207,31 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun repair() {
             runOnUiThread { this@MainActivity.repair() }
+        }
+    }
+}
+
+/** Yayındaki son APK'nın sürümü (CI her sürümde CustomLauncher-Remote-Android.json üretir). */
+data class UpdateInfo(val versionCode: Long, val versionName: String, val apkUrl: String) {
+    companion object {
+        fun parse(json: String): UpdateInfo {
+            val o = JSONObject(json)
+            return UpdateInfo(o.getLong("versionCode"), o.getString("versionName"),
+                o.optString("apkUrl").ifBlank { MainActivity.APK_URL })
+        }
+
+        fun fetch(url: String): UpdateInfo {
+            val conn = URL(url).openConnection() as HttpURLConnection
+            conn.instanceFollowRedirects = true
+            conn.connectTimeout = 10_000
+            conn.readTimeout = 10_000
+            conn.setRequestProperty("User-Agent", "CustomLauncherApp")
+            try {
+                if (conn.responseCode != 200) error("HTTP ${conn.responseCode}")
+                return parse(conn.inputStream.bufferedReader().use { it.readText() })
+            } finally {
+                conn.disconnect()
+            }
         }
     }
 }
