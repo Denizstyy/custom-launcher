@@ -200,5 +200,24 @@ class LoginItemTests(unittest.TestCase):
         self.assertEqual(data["ProgramArguments"][-1], "--minimized")
 
 
+class ExternalBundleTests(unittest.TestCase):
+    def test_process_inside_app_bundle_matches(self):
+        class P:
+            def __init__(self, pid, exe):
+                self.info = {"pid": pid, "exe": exe}
+        with tempfile.TemporaryDirectory() as d:
+            app = make_app(Path(d), "Foo", {"CFBundleName": "Foo"})
+            inner = app / "Contents" / "MacOS" / "Foo"
+            inner.write_text("x")
+            other = Path(d) / "Bar"
+            other.write_text("x")
+            procs = [P(10, str(other)), P(11, str(inner))]
+            fake = mock.Mock(process_iter=lambda attrs: procs)
+            with mock.patch.dict("sys.modules", {"psutil": fake}):
+                self.assertEqual(system.find_external({"foo": str(app), "bar": str(other)}, set()),
+                                 {"foo": 11, "bar": 10})
+                self.assertEqual(system.find_external({"foo": str(app)}, {11}), {})
+
+
 if __name__ == "__main__":
     unittest.main()

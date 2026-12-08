@@ -49,6 +49,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "view": "grid",
     "sort": "favorites",
     "minimize_to_tray": True,
+    "remote_enabled": False,
+    "remote_port": 47800,
     "vr_runtime": "auto",
     "vr_headset_warning": True,
     "dual_boot": "auto",

@@ -56,6 +56,7 @@ from .mw_settings import SettingsMixin
 from .mw_shell import ShellMixin
 from .extras2 import V16Mixin
 from .mw_vr import VRMixin
+from .mw_remote import RemoteMixin
 from .mw_v18 import V18Mixin
 from ..core import system
 from ..core.monitor import UsageSampler
@@ -85,7 +86,7 @@ def fold(text: str) -> str:
 
 
 class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixin,
-                 V18Mixin, V16Mixin, VRMixin, ExtrasMixin, QMainWindow):
+                 V18Mixin, V16Mixin, VRMixin, RemoteMixin, ExtrasMixin, QMainWindow):
     def __init__(self, root: Path, dry_run: bool = False, app_dir: Path | None = None):
         super().__init__()
         self.bridge = RunnerBridge()
@@ -130,6 +131,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self._setup_extras()
         self._setup_v16()
         self._setup_vr()
+        self._setup_remote()
         self._refresh_saved_filters()
         self.log_panel.command_entered.connect(self.send_console)
         self.log_panel.filter_changed.connect(self._update_console)
@@ -256,6 +258,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         cfg_menu.addSeparator()
         cfg_menu.addAction(T.OPEN_CONFIG_DIR, lambda: self._safe_open(str(self.ctx.config.config_dir)))
         cfg_menu.addSeparator()
+        cfg_menu.addAction(T.RM_MENU, self.show_remote)
         cfg_menu.addAction(T.WN_MENU, self.show_whatsnew)
         cfg_menu.addAction(T.ST_MENU, self.show_stats)
         cfg_menu.addSeparator()
@@ -1019,6 +1022,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self.hidden_btn.setChecked(not self.ctx.settings.hide_unsupported)
         self.hidden_btn.blockSignals(False)
         self._apply_dualboot()
+        self._apply_remote()
         self._populate()
         self._show_report(report)
         self.statusBar().showMessage(T.STATUS_CONFIG_RELOADED.format(n=len(self.ctx.items)), 4000)

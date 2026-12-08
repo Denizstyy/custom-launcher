@@ -25,6 +25,20 @@ class Release:
 
 
 RELEASES: tuple[Release, ...] = (
+    Release("1.10.0", "2026-12-08", ("Android", "Android"), (
+        ("📱 Telefondan kumanda: Android telefonun tarayıcısından kartları görüp başlatın ve durdurun "
+         "(⚙ → 📱 Telefondan kumanda, QR kodla eşleşme; ana ekrana uygulama gibi eklenebilir)",
+         "📱 Phone remote: see, start and stop your cards from your Android phone's browser "
+         "(⚙ → 📱 Phone remote, pair with a QR code; add it to the home screen like an app)"),
+        ("🤖 Android uygulamaları kart olarak: USB/Wi-Fi ile bağlı telefonda (adb) ya da Linux'ta Waydroid'de "
+         "açılır; istenirse ekran scrcpy ile bilgisayarda gösterilir",
+         "🤖 Android apps as cards: they open on a phone connected over USB/Wi-Fi (adb) or in Waydroid on Linux; "
+         "optionally mirrored to the computer with scrcpy"),
+        ("🤖 Tam taramada Waydroid uygulamaları ve bağlı telefondaki uygulamalar da bulunur",
+         "🤖 The full scan also finds Waydroid apps and the apps on a connected phone"),
+        ("Site telefonda artık yana taşmıyor; eksik kalan sürüm paketleri (ör. macOS .dmg) sonradan eklenir",
+         "The website no longer overflows on phones; missing release packages (e.g. the macOS .dmg) are added later"),
+    )),
     Release("1.9.0", "2026-12-07", ("macOS ve VR", "macOS and VR"), (
         ("🍎 macOS desteği: kartlarda macOS profili, /Applications taraması (ikonlarla), macOS Steam ve Heroic, "
          "/Volumes diskleri, Terminal, bildirimler, oturum açılışında başlatma",

@@ -168,6 +168,7 @@ class ShellMixin:
         self._quitting = True
         if self.close():
             self._shutdown_v18()
+            self._shutdown_remote()
             QApplication.quit()
         else:
             self._quitting = False

@@ -310,23 +310,36 @@ def explain_fast_startup_failure(rc: int) -> LauncherError:
 # Launcher dışında açılmış uygulamalar (#33)
 # --------------------------------------------------------------------------- #
 def find_external(targets: dict[str, str], skip_pids: set[int]) -> dict[str, int]:
-    """targets: {öğe kimliği: hedef exe yolu}. Bu exe'lerden çalışan süreçleri bulur → {öğe: pid}."""
+    """targets: {öğe kimliği: hedef exe yolu}. Bu exe'lerden çalışan süreçleri bulur → {öğe: pid}.
+
+    macOS uygulama paketi (/Applications/Foo.app) hedefinde paketin içindeki program
+    (…/Foo.app/Contents/MacOS/Foo) eşleşir.
+    """
     try:
         import psutil
     except ImportError:
         return {}
     wanted: dict[str, str] = {}
+    bundles: list[tuple[str, str]] = []   # (paket kökü + "/Contents/", öğe)
     for item_id, path in targets.items():
         try:
-            wanted[os.path.normcase(os.path.realpath(path))] = item_id
+            real = os.path.normcase(os.path.realpath(path))
         except OSError:
             continue
+        if real.rstrip("/").lower().endswith(".app"):
+            bundles.append((real.rstrip("/").lower() + "/contents/", item_id))
+        else:
+            wanted[real] = item_id
     found: dict[str, int] = {}
     for proc in psutil.process_iter(["pid", "exe"]):
         exe = proc.info.get("exe")
         if not exe or proc.info["pid"] in skip_pids:
             continue
-        item_id = wanted.get(os.path.normcase(os.path.realpath(exe)))
+        real_exe = os.path.normcase(os.path.realpath(exe))
+        item_id = wanted.get(real_exe)
+        if item_id is None:
+            low = real_exe.lower()
+            item_id = next((iid for prefix, iid in bundles if low.startswith(prefix.lower())), None)
         if item_id and item_id not in found:
             found[item_id] = proc.info["pid"]
     return found

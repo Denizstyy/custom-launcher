@@ -32,6 +32,7 @@ from typing import Any
 
 from .games import _registry_rows, scan_games, to_alias_path
 from .models import DriveSpec
+from .android import scan as android_scan
 from .scanner import Candidate, _guess_windows_category, _split_windows_args, profile_key, scan_linux, scan_macos, scan_windows
 
 Progress = Callable[[str], None]
@@ -604,6 +605,8 @@ def full_scan(os_name: str, drives: dict[str, DriveSpec], progress: Progress | N
         root = Path(os.environ.get("SystemDrive", "C:") + "\\")
         results += step("Program Files taranıyor…", "Scanning Program Files…",
                         lambda: _folder_candidates(root, lambda exe: str(exe).replace("\\", "/"), "windows", "folder"))
+    results += step("Android uygulamaları taranıyor (Waydroid, bağlı telefon)…",
+                    "Scanning Android apps (Waydroid, connected phone)…", lambda: android_scan(os_name))
     results += step("Docker, systemd ve SSH taranıyor…", "Scanning Docker, systemd and SSH…",
                     lambda: scan_services(home, os_name))
     unique = _dedupe(results)

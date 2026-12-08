@@ -1,3 +1,4 @@
+import os
 import sys
 import tempfile
 import threading
@@ -82,7 +83,8 @@ class RunnerTests(unittest.TestCase):
     def test_env_and_working_dir(self):
         self.run_item({"type": "command", "target": "echo \"$OZEL:$LAUNCHER_ITEM_ID:$(pwd)\"",
                        "env": {"OZEL": "deger"}, "working_dir": str(self.tmp)})
-        self.assertIn(f"deger:t:{self.tmp}", self.rec.text("stdout"))
+        # macOS'ta /var → /private/var bağlantısı: pwd gerçek yolu yazar
+        self.assertIn(f"deger:t:{os.path.realpath(self.tmp)}", self.rec.text("stdout"))
 
     def test_missing_binary(self):
         self.run_item({"type": "executable", "target": "/yok/boyle/bir/program"})

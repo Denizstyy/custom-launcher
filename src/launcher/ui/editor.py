@@ -52,6 +52,8 @@ _TYPE_LABELS = {
     "compose": ("Docker Compose (hedef: compose dosyası)", "Docker Compose (target: compose file)"),
     "systemd": ("systemd servisi (hedef: birim adı)", "systemd service (target: unit name)"),
     "ssh": ("SSH bağlantısı (hedef: kullanıcı@sunucu)", "SSH connection (target: user@host)"),
+    "android": ("🤖 Android uygulaması (hedef: paket adı, ör. com.spotify.music)",
+                "🤖 Android app (target: package name, e.g. com.spotify.music)"),
 }
 
 
@@ -190,6 +192,21 @@ class ProfileEditor(QWidget):
         form.addRow("", self.terminal)
         form.addRow(T.ED_STOP_COMMAND, self.stop_command)
         form.addRow(T.ED_SCOPE, self.scope)
+        android_title = QLabel(T.ED_ANDROID_TITLE)
+        android_title.setObjectName("FormSection")
+        self.android_via = QComboBox()
+        for value, label in (("auto", T.ED_ANDROID_AUTO), ("adb", T.ED_ANDROID_ADB), ("waydroid", "Waydroid (Linux)")):
+            self.android_via.addItem(label, value)
+        self.adb_device = QComboBox()
+        self.adb_device.setEditable(True)
+        self.adb_device.setToolTip(T.ED_ANDROID_DEVICE_TIP)
+        self.adb_device.addItem("", "")
+        self.mirror = QCheckBox(T.ED_ANDROID_MIRROR)
+        self.mirror.setToolTip(T.ED_ANDROID_MIRROR_TIP)
+        form.addRow(android_title)
+        form.addRow(T.ED_ANDROID_VIA, self.android_via)
+        form.addRow(T.ED_ANDROID_DEVICE, self.adb_device)
+        form.addRow("", self.mirror)
         health_title = QLabel(T.ED_HEALTH_TITLE)
         health_title.setObjectName("FormSection")
         form.addRow(health_title)
@@ -255,6 +272,9 @@ class ProfileEditor(QWidget):
         self.terminal.setChecked(bool(raw.get("terminal")))
         self.stop_command.setText(raw.get("stop_command") or "")
         self.scope.setCurrentIndex(max(self.scope.findData(raw.get("scope") or "user"), 0))
+        self.android_via.setCurrentIndex(max(self.android_via.findData(raw.get("android_via") or "auto"), 0))
+        self.adb_device.setCurrentText(raw.get("adb_device") or "")
+        self.mirror.setChecked(bool(raw.get("mirror")))
         health = raw.get("health") or {}
         self.health_port.setValue(int(health.get("port") or 0))
         self.health_url.setText(health.get("url") or "")
@@ -316,6 +336,11 @@ class ProfileEditor(QWidget):
         put("terminal", self.terminal.isChecked())
         put("stop_command", self.stop_command.text().strip())
         put("scope", self.scope.currentData() if raw.get("type") == "systemd" and self.scope.currentData() != "user" else None)
+        is_android = raw.get("type") == "android"
+        via = self.android_via.currentData()
+        put("android_via", via if is_android and via != "auto" else None)
+        put("adb_device", self.adb_device.currentText().strip() if is_android else None)
+        put("mirror", self.mirror.isChecked() if is_android else None)
         health = dict(raw.get("health") or {})
         for key, value in (("port", self.health_port.value() or None), ("url", self.health_url.text().strip() or None),
                            ("restart", self.health_restart.isChecked() or None)):
