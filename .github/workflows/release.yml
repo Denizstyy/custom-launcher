@@ -16,9 +16,11 @@ permissions:
   contents: write
 
 # Aynı anda iki sürüm işi aynı etiketi oluşturmaya çalışmasın
+# PR'larda eski çalıştırma iptal edilir (yeni commit geldiyse eskisini beklemeye gerek yok);
+# main ve etiketlerde sürüm işleri yarıda kesilmesin diye sıraya girer.
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
