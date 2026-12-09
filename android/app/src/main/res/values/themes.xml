@@ -36,4 +36,22 @@
         <item name="android:textColor">@color/text</item>
         <item name="backgroundTint">@color/panel</item>
     </style>
+
+    <!-- Ana ekran widget'ı düğmesi (RemoteViews: yalnızca çerçeve özellikleri) -->
+    <style name="WidgetButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:background">@drawable/widget_button</item>
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:visibility">gone</item>
+    </style>
 </resources>

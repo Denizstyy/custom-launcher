@@ -1,6 +1,7 @@
 """🔗 Kart paylaşımı: bir kartı bağlantı / QR koda çevirir, bağlantıdan kart ekler.
 
 Bağlantı: https://custom-launcher.vercel.app/add#c=<base64url(zlib(JSON))>
+JSON: {"v": 1, "item": {...}} (tek kart) ya da {"v": 1, "group": {...}, "items": [...]} (grup / profil).
 Kartın verisi adresin # kısmındadır, yani hiçbir sunucuya gönderilmez. Site yalnızca kartı gösterir.
 
 Güvenlik: içe aktarılan kart her zaman kullanıcıya gösterilir ve onay ister. Kendiliğinden çalışmasın
@@ -36,41 +37,83 @@ def _clean(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 def encode(raw: dict[str, Any]) -> str:
-    data = json.dumps({"v": 1, "item": _clean(raw)}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    token = base64.urlsafe_b64encode(zlib.compress(data, 9)).decode("ascii").rstrip("=")
-    url = f"{SITE}#c={token}"
+    return _token({"v": 1, "item": _clean(raw)})
+
+
+def _token(payload: dict[str, Any]) -> str:
+    data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    url = f"{SITE}#c=" + base64.urlsafe_b64encode(zlib.compress(data, 9)).decode("ascii").rstrip("=")
     if len(url) > MAX_LEN:
-        raise LauncherError(_("Kart paylaşmak için çok büyük", "The card is too big to share"),
-                            _("Uzun komutları / betikleri kısaltın.", "Shorten long commands / scripts."), code="share_too_big")
+        raise LauncherError(_("Paylaşmak için çok büyük", "Too big to share"),
+                            _("Uzun komutları / betikleri kısaltın ya da daha az kart seçin.",
+                              "Shorten long commands / scripts or pick fewer cards."), code="share_too_big")
     return url
 
 
-def decode(text: str) -> dict[str, Any]:
-    """Bağlantıdan (ya da yalnızca koddan) kartın ham verisini çıkarır ve doğrular."""
-    from .schema import ITEM_SCHEMA, validate
+def encode_group(group: dict[str, Any], items: list[dict[str, Any]]) -> str:
+    """Grubu (profil) içindeki kartlarla birlikte tek bağlantıya çevirir."""
+    g = {k: v for k, v in group.items() if not k.startswith("_")}
+    return _token({"v": 1, "group": g, "items": [_clean(i) for i in items]})
 
+
+def _bad() -> LauncherError:
+    return LauncherError(_("Geçersiz paylaşım bağlantısı", "Invalid share link"),
+                         _("Bağlantıyı eksiksiz kopyaladığınızdan emin olun.", "Make sure you copied the whole link."),
+                         code="share_invalid")
+
+
+def _payload(text: str) -> dict[str, Any]:
     text = (text or "").strip()
     m = _LINK.search(text)
     token = m.group(1) if m else text
-    bad = LauncherError(_("Geçersiz paylaşım bağlantısı", "Invalid share link"),
-                        _("Bağlantıyı eksiksiz kopyaladığınızdan emin olun.", "Make sure you copied the whole link."),
-                        code="share_invalid")
     if not re.fullmatch(r"[A-Za-z0-9_-]{8,8000}", token):
-        raise bad
+        raise _bad()
     try:
-        raw = zlib.decompressobj().decompress(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)), 200_000)
+        raw = zlib.decompressobj().decompress(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)), 400_000)
         data = json.loads(raw.decode("utf-8"))
-        item = data["item"]
-    except (ValueError, KeyError, TypeError, zlib.error):
-        raise bad from None
+    except (ValueError, TypeError, zlib.error):
+        raise _bad() from None
+    if not isinstance(data, dict):
+        raise _bad()
+    return data
+
+
+def _valid_item(item: Any) -> dict[str, Any]:
+    from .schema import ITEM_SCHEMA, validate
+
     if not isinstance(item, dict):
-        raise bad
+        raise _bad()
     item = _clean(item)
     errs = validate(item, ITEM_SCHEMA)
     if errs:
         raise LauncherError(_("Paylaşılan kart bu sürümde geçersiz", "The shared card is not valid in this version"),
                             "\n".join(str(e) for e in errs[:5]), code="share_invalid")
     return item
+
+
+def decode(text: str) -> dict[str, Any]:
+    """Bağlantıdan (ya da yalnızca koddan) tek kartın ham verisini çıkarır ve doğrular."""
+    data = _payload(text)
+    if "item" not in data:
+        raise _bad()
+    return _valid_item(data["item"])
+
+
+def decode_any(text: str) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+    """(grup ya da None, kartlar). Tek kart bağlantısında grup None'dır."""
+    from .schema import GROUP_SCHEMA, validate
+
+    data = _payload(text)
+    if "item" in data:
+        return None, [_valid_item(data["item"])]
+    group, items = data.get("group"), data.get("items")
+    if not isinstance(group, dict) or not isinstance(items, list) or not items or len(items) > 40:
+        raise _bad()
+    items = [_valid_item(i) for i in items]
+    group = {k: v for k, v in group.items() if not k.startswith("_")}
+    if validate(group, GROUP_SCHEMA):
+        raise _bad()
+    return group, items
 
 
 def describe(item: dict[str, Any]) -> list[tuple[str, str]]:

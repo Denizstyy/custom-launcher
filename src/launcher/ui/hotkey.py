@@ -56,8 +56,9 @@ class _Filter(QAbstractNativeEventFilter):
 class GlobalHotkey:
     ID = 0x4C43  # "LC"
 
-    def __init__(self, spec: str, callback):
+    def __init__(self, spec: str, callback, hotkey_id: int | None = None):
         self.spec, self.callback = spec, callback
+        self.ID = hotkey_id or GlobalHotkey.ID
         self._filter: _Filter | None = None
         self._registered = False
 

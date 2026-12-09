@@ -60,6 +60,7 @@ from .mw_vr import VRMixin
 from .mw_remote import RemoteMixin
 from .mw_playtime import PlaytimeMixin
 from .mw_play import PlayMixin
+from .mw_more import MoreMixin
 from .mw_v18 import V18Mixin
 from ..core import system
 from ..core.monitor import UsageSampler
@@ -89,7 +90,7 @@ def fold(text: str) -> str:
 
 
 class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixin,
-                 V18Mixin, V16Mixin, VRMixin, RemoteMixin, PlaytimeMixin, PlayMixin, ExtrasMixin, QMainWindow):
+                 V18Mixin, V16Mixin, VRMixin, RemoteMixin, PlaytimeMixin, PlayMixin, MoreMixin, ExtrasMixin, QMainWindow):
     def __init__(self, root: Path, dry_run: bool = False, app_dir: Path | None = None):
         super().__init__()
         self.bridge = RunnerBridge()
@@ -158,6 +159,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self._setup_dualboot()
         self._setup_v18()
         self._setup_play()
+        self._setup_more()
 
         self.updates = UpdateController(self, self.update_btn, self.ctx.app_dir, self.ctx.data_dir,
                                         auto_check=self.ctx.settings.check_updates,
@@ -274,6 +276,9 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         cfg_menu.addAction(T.YW_MENU, self.show_wrapped)
         cfg_menu.addAction(T.SC_MENU, self.show_scheduler)
         cfg_menu.addAction(T.GM_MENU, self.show_game_mode)
+        cfg_menu.addAction(T.OV_MENU, self.toggle_overlay)
+        cfg_menu.addAction(T.SS_MENU, self.show_stream)
+        cfg_menu.addAction(T.SY_MENU, self.show_sync)
         cfg_menu.addSeparator()
         cfg_menu.addAction(T.BK_MENU, self.show_backups)
         cfg_menu.addAction(T.BK_EXPORT, self.export_config)
@@ -525,6 +530,7 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
                 card.saves_backup_requested.connect(self.backup_item_saves)
                 card.share_requested.connect(self.share_item)
                 card.perf_requested.connect(self.show_item_perf)
+                card.controller_requested.connect(self.pick_controller_profile)
                 card.saves_restore_requested.connect(self.restore_item_saves)
                 self.cards[item.id] = card
             else:
@@ -543,6 +549,9 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         if hasattr(self, "_v16"):
             self._refresh_saved_filters()
             QTimer.singleShot(500, self._load_protondb)
+        if hasattr(self, "_more_sig"):
+            self.reapply_store_info()
+            self._refresh_collections()
 
     def _supported(self, item) -> bool:
         return item.profile_for(self.ctx.os_name) is not None
@@ -608,6 +617,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         if self.category_filter and item.category != self.category_filter:
             return False
         if self.tag_filter and not self.tag_filter.intersection(item.tags):
+            return False
+        if getattr(self, "collection_ids", None) is not None and item.id not in self.collection_ids:
             return False
         if words:
             score = fuzzy_score(self.search.text(), item.name,
@@ -677,6 +688,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
             title = T.ALL
         if self.tag_filter:
             title += "  ·  " + ", ".join(f"#{t}" for t in sorted(self.tag_filter, key=fold))
+        if getattr(self, "_collection_name", ""):
+            title += f"  ·  🗂 {self._collection_name}"
         self.section_title.setText(title)
         suffix = f'  ·  "{self.search.text()}"' if words else ""
         if getattr(self, "vr_only", False):
@@ -693,6 +706,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
             self.empty_label.setText(T.NO_RESULTS)
         self.empty_label.setVisible(visible == 0)
         self.scroll.setVisible(visible > 0)
+        if hasattr(self, "_refresh_dashboard"):
+            self._refresh_dashboard()
 
     def _update_subtitle(self) -> None:
         self.subtitle.setText(T.SUBTITLE.format(
@@ -1098,6 +1113,8 @@ class MainWindow(ItemsMixin, SettingsMixin, ShellMixin, MonitorMixin, GroupsMixi
         self._apply_remote()
         if hasattr(self, "_gm"):
             self._apply_play_settings()
+        if hasattr(self, "_more_sig"):
+            self._apply_more_settings()
         self._populate()
         self._show_report(report)
         self.statusBar().showMessage(T.STATUS_CONFIG_RELOADED.format(n=len(self.ctx.items)), 4000)

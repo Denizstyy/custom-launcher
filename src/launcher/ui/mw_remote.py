@@ -83,7 +83,10 @@ class RemoteMixin:
             srv = remote.RemoteServer(st.remote_port, token, APP_DIR / "assets" / "remote",
                                       provider=lambda: self._remote_items, action=self._remote_request,
                                       pc=self._remote_pc if pc_on and hasattr(self, "_remote_pc") else None,
-                                      screen=self._remote_screen if screen_on and hasattr(self, "_remote_screen") else None)
+                                      screen=self._remote_screen if screen_on and hasattr(self, "_remote_screen") else None,
+                                      groups=self._remote_groups if hasattr(self, "_remote_groups") else None,
+                                      group_action=self._remote_group_action if hasattr(self, "_remote_group_action") else None,
+                                      stream=self._remote_stream if hasattr(self, "_remote_stream") else None)
             try:
                 srv.start()
             except OSError as exc:
@@ -115,6 +118,8 @@ class RemoteMixin:
                 "android": bool(profile and profile.type == "android"),
             })
         self._remote_items = out  # tek atama: sunucu thread'i her zaman tutarlı bir liste görür
+        if hasattr(self, "snapshot_remote_groups"):
+            self.snapshot_remote_groups()
 
     def _remote_request(self, item_id: str, verb: str) -> str | None:
         """Sunucu thread'inden çağrılır: yalnızca sinyal yayar."""

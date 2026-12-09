@@ -25,6 +25,30 @@ class Release:
 
 
 RELEASES: tuple[Release, ...] = (
+    Release("1.16.0", "2026-12-09", ("Oyun içi panel, telefonda oyna, bulut senkronu", "In-game panel, play on phone, cloud sync"), (
+        ("🕹 Oyun içi panel: oyunun üstünde ses, müzik, klip, ekran görüntüsü ve \"oyunu kapat\" (Windows'ta Ctrl+Alt+O)",
+         "🕹 In-game panel: volume, music, clips, screenshots and \"quit game\" over your game (Ctrl+Alt+O on Windows)"),
+        ("🎬 Son 30 saniyeyi kaydet: Windows'ta Xbox Game Bar, Linux'ta gpu-screen-recorder ile (Ctrl+Alt+R)",
+         "🎬 Save the last 30 seconds: Xbox Game Bar on Windows, gpu-screen-recorder on Linux (Ctrl+Alt+R)"),
+        ("🎮 Kontrolcü profilleri: oyun açıkken AntiMicroX profili yüklenir, oyun bitince kapanır",
+         "🎮 Controller profiles: an AntiMicroX profile is loaded while the game runs and removed when it ends"),
+        ("⬆ Steam'de güncelleme bekleyen oyunlar kartta işaretlenir",
+         "⬆ Games with a pending Steam update are marked on the card"),
+        ("⏱ HowLongToBeat süreleri ve 🏆 Steam başarım yüzdesi kartta (başarımlar için Steam API anahtarı gerekir)",
+         "⏱ HowLongToBeat times and 🏆 Steam achievement percentage on the card (achievements need a Steam API key)"),
+        ("📺 Telefonda oyna: Sunshine'ı başlatıp Moonlight ile bilgisayardaki oyunu telefonda oynayın",
+         "📺 Play on your phone: start Sunshine and play your computer's games on the phone with Moonlight"),
+        ("📲 Android: ana ekran widget'ı, sesli komut (\"Steam'i aç\"), birden çok bilgisayar, telefondan gruplar",
+         "📲 Android: home screen widget, voice commands (\"start Steam\"), multiple computers, groups from the phone"),
+        ("☁ Bulut senkronu: kartlar, gruplar ve ortak ayarlar OneDrive / Dropbox / Drive klasörüyle eşitlenir",
+         "☁ Cloud sync: cards, groups and shared settings sync through a OneDrive / Dropbox / Drive folder"),
+        ("🗂 Akıllı koleksiyonlar: \"son 7 günde oynananlar\", \"hiç oynanmamış\" gibi kendiliğinden güncellenen listeler",
+         "🗂 Smart collections: self-updating lists like \"played in the last 7 days\" and \"never played\""),
+        ("🏠 Ana sayfa paneli: kaldığın yerden devam et, haftalık süre, sıradaki zamanlayıcı kuralı",
+         "🏠 Home panel: continue where you left off, weekly play time, next scheduled rule"),
+        ("📈 Performans kaydına GPU kullanımı ve sıcaklığı eklendi; oyun moduna hazır uygulama listesi; gruplar da paylaşılabilir",
+         "📈 GPU usage and temperature in the performance log; a ready-made app list for game mode; groups can be shared too"),
+    )),
     Release("1.15.0", "2026-12-08", ("Oyun modu, zamanlayıcı ve paylaşım", "Game mode, scheduler and sharing"), (
         ("🎮 Oyun modu: oyun başlarken seçtiğiniz arka plan uygulamaları kapanır, güç planı yükselir; oyun bitince "
          "hepsi geri gelir (⚙ → Oyun modu ve performans)",

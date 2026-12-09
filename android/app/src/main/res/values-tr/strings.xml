@@ -19,4 +19,14 @@
     <string name="update_later">Sonra</string>
     <string name="update_skip">Bu sürümü atla</string>
     <string name="notif_channel">Launcher bildirimleri</string>
+    <string name="pc_title">Bilgisayarlar</string>
+    <string name="pc_add">➕ Bilgisayar ekle (QR okut)</string>
+    <string name="pc_remove">Kaldır…</string>
+    <string name="voice_prompt">Ör. “Steam\'i aç” deyin</string>
+    <string name="voice_unavailable">Bu telefonda konuşma tanıma yok</string>
+    <string name="widget_desc">Gruplarınızı ve favori kartlarınızı tek dokunuşla başlatın</string>
+    <string name="widget_sent">Bilgisayara gönderildi</string>
+    <string name="widget_failed">Bilgisayara ulaşılamadı</string>
+    <string name="widget_offline">Bilgisayara ulaşılamıyor — ⟳</string>
+    <string name="widget_empty">Henüz grup ya da favori yok. Launcher\'da bir grup ekleyin (＋ → Grup).</string>
 </resources>

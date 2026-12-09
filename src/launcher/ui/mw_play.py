@@ -54,6 +54,8 @@ class PlayMixin:
     def _setup_play(self) -> None:
         self._gm = gamemode.GameMode(self.ctx.os_name)
         self._perf: dict[str, gamemode.SessionPerf] = {}
+        self._hw: dict = {}
+        self._hw_busy = False
         self._play_sig = _PlaySignals(self)
         self._play_sig.screen_request.connect(self._grab_screen)
         self._play_sig.pc_done.connect(self._on_pc_done)
@@ -123,16 +125,32 @@ class PlayMixin:
     def _perf_tick(self) -> None:
         if not self._perf:
             return
-        temp = gamemode.cpu_temperature()
+        temp = self._hw.get("cpu_temp")
+        gpu = self._hw.get("gpu", (None, None))
         for item_id, perf in list(self._perf.items()):
             pid = self.ctx.runner.pid_of(item_id)
             usage = self._sampler.sample(pid) if pid else None
             if usage is not None:
                 perf.add(usage.cpu, usage.rss, temp)
+                perf.add_gpu(*gpu)
+        if not self._hw_busy:  # sensörler (nvidia-smi, LibreHardwareMonitor) yavaş olabilir: arka planda oku
+            self._hw_busy = True
+
+            def work() -> None:
+                try:
+                    self._hw = {"cpu_temp": gamemode.cpu_temperature(), "gpu": gamemode.gpu_sample()}
+                finally:
+                    self._hw_busy = False
+
+            threading.Thread(target=work, daemon=True, name="perf-sensors").start()
 
     @staticmethod
     def _perf_fmt(s: dict) -> dict:
         temp = f" · {s['peak_temp']:.0f} °C" if s.get("peak_temp") is not None else ""
+        if s.get("avg_gpu") is not None:
+            temp += f" · GPU %{s['avg_gpu']:.0f}/{s['peak_gpu']:.0f}"
+        if s.get("peak_gpu_temp") is not None:
+            temp += f" · GPU {s['peak_gpu_temp']:.0f} °C"
         return {"a": s.get("avg_cpu", 0), "p": s.get("peak_cpu", 0), "r": s.get("peak_ram_mb", 0), "t": temp}
 
     def show_item_perf(self, item_id: str) -> None:
@@ -176,7 +194,11 @@ class PlayMixin:
         names.setPlaceholderText("OneDrive\nchrome\nDiscord")
         lay.addWidget(names, 1)
         pick = QPushButton(T.GM_PICK)
-        lay.addWidget(pick)
+        presets = QPushButton(T.GM_PRESETS)
+        prow = QHBoxLayout()
+        prow.addWidget(pick)
+        prow.addWidget(presets)
+        lay.addLayout(prow)
         lay.addWidget(QLabel(T.GM_PERF_HEAD))
         mango = QCheckBox(T.GM_MANGOHUD_OPT)
         mango.setChecked(st.mangohud)
@@ -223,7 +245,14 @@ class PlayMixin:
             if path:
                 mirror.setText(path)
 
+        def do_presets() -> None:
+            have = set(gamemode.parse_names(names.toPlainText()))
+            extra = [n for n in gamemode.PRESETS.get(self.ctx.os_name, []) if gamemode.norm_name(n) not in have]
+            if extra:
+                names.setPlainText((names.toPlainText().strip() + "\n" + "\n".join(extra)).strip())
+
         pick.clicked.connect(do_pick)
+        presets.clicked.connect(do_presets)
         browse.clicked.connect(do_browse)
         buttons.accepted.connect(dlg.accept)
         buttons.rejected.connect(dlg.reject)
@@ -405,13 +434,16 @@ class PlayMixin:
         except LauncherError as err:
             show_error(self, T.SH_TITLE, err)
             return
+        self._show_share_dialog(url, T.SH_INTRO.format(n=raw.get("name", item_id)))
+
+    def _show_share_dialog(self, url: str, intro: str) -> None:
         from .mw_remote import qr_pixmap
 
         dlg = QDialog(self)
         dlg.setWindowTitle(T.SH_TITLE)
         dlg.resize(460, 600)
         lay = QVBoxLayout(dlg)
-        head = QLabel(T.SH_INTRO.format(n=raw.get("name", item_id)))
+        head = QLabel(intro)
         head.setWordWrap(True)
         head.setObjectName("WizardText")
         lay.addWidget(head)
@@ -440,20 +472,27 @@ class PlayMixin:
         if not ok or not text.strip():
             return
         try:
-            raw = share.decode(text)
+            group, items = share.decode_any(text)
         except LauncherError as err:
             show_error(self, T.SH_IMPORT_TITLE, err)
             return
-        lines = "".join(f"<li><b>{os_name}</b>: <code>{_esc(desc)}</code></li>" for os_name, desc in share.describe(raw))
+        raw = items[0]
+        lines = "".join(f"<li><b>{_esc(it.get('name', '?'))} · {os_name}</b>: <code>{_esc(desc)}</code></li>"
+                        for it in items for os_name, desc in share.describe(it))
         box = QMessageBox(self)
         box.setWindowTitle(T.SH_IMPORT_TITLE)
         box.setIcon(QMessageBox.Icon.Warning)
         box.setTextFormat(Qt.TextFormat.RichText)
-        box.setText(T.SH_CONFIRM.format(n=_esc(raw.get("name", "?")), l=lines))
+        title = T.SH_GROUP_NAME.format(g=_esc(group.get("name", "?")), n=len(items)) if group else _esc(raw.get("name", "?"))
+        box.setText(T.SH_CONFIRM.format(n=title, l=lines))
         add = box.addButton(T.SH_ADD, QMessageBox.ButtonRole.AcceptRole)
         box.addButton(T.DLG_CANCEL, QMessageBox.ButtonRole.RejectRole)
         box.exec()
         if box.clickedButton() is not add:
+            return
+        if group is not None:
+            self._config_write(lambda: self.ctx.config.add_group_bundle(group, items))
+            self.statusBar().showMessage(T.SH_ADDED.format(n=group.get("name", "")), 5000)
             return
         raw["id"] = self.ctx.config.unique_id(raw.get("id") or "kart")
         self._config_write(lambda: self.ctx.config.add_items([raw]))
@@ -554,6 +593,10 @@ class PlayMixin:
             (T.ADD_SCAN_GAMES, lambda: self.scan_items("games")), (T.BIG_OPEN, self.open_bigscreen),
             (T.RELOAD_TIP.split("(")[0].strip(), self.reload_config), (T.HELP_MENU, self.show_help),
         ]
+        if hasattr(self, "toggle_overlay"):
+            cmds += [(T.OV_MENU, self.toggle_overlay), (T.CL_CMD, self.save_clip), (T.SS_MENU, self.show_stream),
+                     (T.SY_MENU, self.show_sync), (T.CO_ADD, lambda: self.edit_collection(None)),
+                     (T.OV_SHOT, self.take_screenshot)]
         if hasattr(self, "reboot_to_other_os") and self.power_btn.isVisible():
             cmds.append((self.power_btn.toolTip(), self.reboot_to_other_os))
         return cmds

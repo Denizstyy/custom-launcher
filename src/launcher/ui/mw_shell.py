@@ -162,6 +162,10 @@ class ShellMixin:
             self.open_quick()
         elif message == "bigscreen":
             self.open_bigscreen()
+        elif message == "overlay" and hasattr(self, "toggle_overlay"):
+            self.toggle_overlay()
+        elif message == "clip" and hasattr(self, "save_clip"):
+            self.save_clip()
         else:
             self.show_from_tray()
 
@@ -171,6 +175,7 @@ class ShellMixin:
             self._shutdown_v18()
             self._shutdown_remote()
             self._shutdown_play()
+            self._shutdown_more()
             QApplication.quit()
         else:
             self._quitting = False

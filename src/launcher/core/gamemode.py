@@ -223,8 +223,28 @@ class GameMode:
 # --------------------------------------------------------------------------- #
 # Performans
 # --------------------------------------------------------------------------- #
+def lhm_cpu_temperature(run=None) -> float | None:
+    """Windows: LibreHardwareMonitor açıksa onun WMI sensörlerinden en sıcak CPU değeri."""
+    if sys.platform != "win32" and run is None:
+        return None
+    run = run or (lambda cmd: subprocess.run(cmd, capture_output=True, text=True, timeout=6,
+                                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
+    ps = ("Get-CimInstance -Namespace root/LibreHardwareMonitor -ClassName Sensor -ErrorAction SilentlyContinue | "
+          "Where-Object { $_.SensorType -eq 'Temperature' -and $_.Identifier -match 'cpu' } | "
+          "ForEach-Object { $_.Value }")
+    try:
+        out = run(["powershell", "-NoProfile", "-Command", ps])
+        vals = [float(x.replace(",", ".")) for x in (out.stdout or "").split() if x.strip()]
+    except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
+        return None
+    vals = [v for v in vals if 0 < v < 130]
+    return max(vals) if vals else None
+
+
 def cpu_temperature() -> float | None:
-    """En sıcak CPU sensörü (°C). Windows/macOS'te psutil desteklemez → None."""
+    """En sıcak CPU sensörü (°C). Windows'ta LibreHardwareMonitor açıksa ondan, macOS'te yok → None."""
+    if sys.platform == "win32":
+        return lhm_cpu_temperature()
     if psutil is None or not hasattr(psutil, "sensors_temperatures"):
         return None
     try:
@@ -248,6 +268,18 @@ class SessionPerf:
     cpu_peak: float = 0.0
     rss_peak: int = 0
     temp_peak: float | None = None
+    gpu_sum: float = 0.0
+    gpu_samples: int = 0
+    gpu_peak: float = 0.0
+    gpu_temp_peak: float | None = None
+
+    def add_gpu(self, util: float | None, temp: float | None) -> None:
+        if util is not None:
+            self.gpu_samples += 1
+            self.gpu_sum += util
+            self.gpu_peak = max(self.gpu_peak, util)
+        if temp is not None:
+            self.gpu_temp_peak = max(self.gpu_temp_peak or 0.0, temp)
 
     def add(self, cpu: float, rss: int, temp: float | None = None) -> None:
         self.samples += 1
@@ -264,7 +296,55 @@ class SessionPerf:
                "peak_ram_mb": round(self.rss_peak / (1024 * 1024)), "samples": self.samples}
         if self.temp_peak is not None:
             out["peak_temp"] = round(self.temp_peak, 1)
+        if self.gpu_samples:
+            out["avg_gpu"] = round(self.gpu_sum / self.gpu_samples, 1)
+            out["peak_gpu"] = round(self.gpu_peak, 1)
+        if self.gpu_temp_peak is not None:
+            out["peak_gpu_temp"] = round(self.gpu_temp_peak, 1)
         return out
+
+
+# Oyun modunda sık kapatılan arka plan uygulamaları (hazır seçim)
+PRESETS = {
+    "windows": ["OneDrive", "Dropbox", "GoogleDriveFS", "Teams", "ms-teams", "Slack", "Zoom", "chrome", "msedge",
+                "firefox", "Spotify", "EpicGamesLauncher", "EADesktop", "upc", "Battle.net", "AdobeCollabSync",
+                "CCXProcess", "PhoneExperienceHost"],
+    "linux": ["dropbox", "insync", "teams-for-linux", "slack", "zoom", "chrome", "chromium", "firefox", "spotify",
+              "baloo_file", "tracker-miner-fs-3", "packagekitd"],
+    "macos": ["Dropbox", "Slack", "zoom.us", "Google Chrome", "Spotify"],
+}
+
+
+def gpu_sample(run=None, which=shutil.which, linux: bool | None = None) -> tuple[float | None, float | None]:
+    """(GPU kullanımı %, GPU sıcaklığı °C). NVIDIA (nvidia-smi, iki OS) ya da Linux'ta AMD/Intel (sysfs)."""
+    run = run or (lambda cmd: subprocess.run(cmd, capture_output=True, text=True, timeout=4,
+                                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
+    if which("nvidia-smi"):
+        try:
+            out = run(["nvidia-smi", "--query-gpu=utilization.gpu,temperature.gpu", "--format=csv,noheader,nounits"])
+            line = (out.stdout or "").strip().splitlines()[0]
+            util, temp = (float(x) for x in line.split(",")[:2])
+            return util, temp
+        except (OSError, subprocess.SubprocessError, ValueError, IndexError, AttributeError):
+            pass
+    if sys.platform.startswith("linux") if linux is None else linux:
+        from pathlib import Path
+
+        for card in sorted(Path("/sys/class/drm").glob("card[0-9]")):
+            dev = card / "device"
+            try:
+                util = float((dev / "gpu_busy_percent").read_text().strip())
+            except (OSError, ValueError):
+                continue
+            temp = None
+            for t in dev.glob("hwmon/hwmon*/temp1_input"):
+                try:
+                    temp = float(t.read_text().strip()) / 1000
+                    break
+                except (OSError, ValueError):
+                    pass
+            return util, temp
+    return None, None
 
 
 def mangohud_env(os_name: str, profile_type: str, enabled: bool) -> dict[str, str]:

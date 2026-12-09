@@ -371,3 +371,12 @@ QTreeWidget::indicator { width: 15px; height: 15px; border-radius: 4px; border: 
 QTreeWidget::indicator:hover { border-color: #8b5cf6; }
 QTreeWidget::indicator:checked { background: #8b5cf6; border-color: #a78bfa; }
 QTreeWidget::indicator:disabled { background: #eef0f5; border-color: #d9dce4; }
+
+/* v1.16: mağaza bilgisi rozeti, ana panel, koleksiyonlar */
+#InfoBadge { border-radius: 9px; padding: 2px 8px; font-size: 8pt; font-weight: 700; background: rgba(139, 92, 246, 0.16); color: #6d28d9; }
+#InfoBadge[update="true"] { background: rgba(96, 165, 250, 0.18); color: #1d4ed8; }
+#HomeDash { background: #ffffff; border: 1px solid #d4d8e2; border-radius: 16px; }
+#HomeDash QLabel { background: transparent; }
+#HomeDash QLabel#DashTitle { font-size: 15pt; font-weight: 800; color: #1f2937; }
+#HomeDash QLabel#DashSub { color: #6b7280; }
+#HomeDash QLabel#DashCover { border-radius: 12px; background: #eef0f6; }

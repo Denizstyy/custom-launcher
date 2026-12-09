@@ -69,6 +69,14 @@
     justify-content: center; padding: 12px; }
   .shot.on { display: flex; }
   .shot img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+  .groups { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; scrollbar-width: none; }
+  .groups button { flex: none; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--text); font-size: 15px; font-weight: 600; }
+  .groups button.on { border-color: var(--run); color: var(--run); }
+  .mic { width: 44px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-size: 20px; }
+  .mic.on { background: var(--accent); color: #fff; }
+  .searchrow { display: flex; gap: 8px; margin-top: 10px; }
+  .searchrow input[type=search] { margin-top: 0; }
 </style>
 </head>
 <body>
@@ -76,15 +84,18 @@
   <div class="top">
     <img src="/icon.png" alt="">
     <h1>Custom Launcher</h1>
+    <button class="chip" id="pcs" hidden>💻</button>
     <button class="chip" id="repair" hidden></button>
     <span class="dot" id="dot" title=""></span>
   </div>
-  <input type="search" id="q" autocomplete="off">
+  <div class="searchrow"><input type="search" id="q" autocomplete="off"><button class="mic" id="mic" hidden>🎙</button></div>
+  <div class="groups" id="groups"></div>
   <div class="chips" id="chips"></div>
   <div class="pc" id="pc">
     <button data-a="volume_down">🔉</button><button data-a="mute">🔇</button><button data-a="volume_up">🔊</button>
     <button data-a="lock">🔒</button><button data-a="sleep">🌙</button><button data-a="shutdown" class="danger">⏻</button>
-    <button id="shotBtn" hidden>🖥</button>
+    <button data-a="previous">⏮</button><button data-a="play_pause">⏯</button><button data-a="next">⏭</button>
+    <button id="shotBtn" hidden>🖥</button><button id="streamBtn" hidden>📺</button>
   </div>
 </header>
 <div class="shot" id="shot"><img id="shotImg" alt=""></div>
@@ -102,7 +113,11 @@
     offline: "Can't reach the computer", offlineText: "Is Custom Launcher running and is this phone on the same Wi-Fi?",
     repair: "🔗 Pair again", none: "Nothing found", sent: "Sent to the computer", failed: "Failed", locked: "Too many wrong attempts; try again later.",
     confirmShutdown: "Shut down the computer in 60 seconds?", cancelShutdown: "Cancel shutdown?", pcOff: "Turn this on in the launcher: 📱 Phone remote",
-    pcTitles: { volume_down: "Volume down", mute: "Mute", volume_up: "Volume up", lock: "Lock", sleep: "Sleep", shutdown: "Shut down" }, shot: "Screen"
+    pcTitles: { volume_down: "Volume down", mute: "Mute", volume_up: "Volume up", lock: "Lock", sleep: "Sleep", shutdown: "Shut down",
+      previous: "Previous", play_pause: "Play / pause", next: "Next" }, shot: "Screen",
+    stream: "Play on phone (Sunshine → Moonlight)", noSunshine: "Sunshine is not installed on the computer",
+    streamStarted: "Sunshine started — open Moonlight", openMoonlight: "Open Moonlight?",
+    listening: "Listening…", heard: "Heard", notFound: "No match for", voiceHelp: "Say e.g. “start Steam” or “stop Discord”"
   } : {
     search: "Ara…", all: "Tümü", running: "Çalışan", vr: "🥽 VR", android: "🤖 Android",
     start: "Başlat", stop: "Durdur", ready: "Hazır", notHere: "Bu bilgisayarda kullanılamaz",
@@ -111,7 +126,11 @@
     offline: "Bilgisayara ulaşılamıyor", offlineText: "Custom Launcher açık mı, telefon aynı Wi-Fi'da mı?",
     repair: "🔗 Yeniden eşleştir", none: "Bir şey bulunamadı", sent: "Bilgisayara gönderildi", failed: "Olmadı", locked: "Çok fazla hatalı deneme; biraz sonra tekrar deneyin.",
     confirmShutdown: "Bilgisayar 60 saniye sonra kapatılsın mı?", cancelShutdown: "Kapatma iptal edilsin mi?", pcOff: "Launcher'da 📱 Telefondan kumanda'dan açın",
-    pcTitles: { volume_down: "Sesi kıs", mute: "Sessiz", volume_up: "Sesi aç", lock: "Kilitle", sleep: "Uyut", shutdown: "Kapat" }, shot: "Ekran"
+    pcTitles: { volume_down: "Sesi kıs", mute: "Sessiz", volume_up: "Sesi aç", lock: "Kilitle", sleep: "Uyut", shutdown: "Kapat",
+      previous: "Önceki", play_pause: "Oynat / duraklat", next: "Sonraki" }, shot: "Ekran",
+    stream: "Telefonda oyna (Sunshine → Moonlight)", noSunshine: "Bilgisayarda Sunshine kurulu değil",
+    streamStarted: "Sunshine başladı — Moonlight'ı açın", openMoonlight: "Moonlight açılsın mı?",
+    listening: "Dinliyorum…", heard: "Duyulan", notFound: "Eşleşme yok:", voiceHelp: "Ör. “Steam'i aç” ya da “Discord'u kapat” deyin"
   };
   document.documentElement.lang = en ? "en" : "tr";
   var $ = function (id) { return document.getElementById(id); };
@@ -137,6 +156,9 @@
   if (app) {
     $("repair").hidden = false; $("repair").textContent = T.repair;
     $("repair").onclick = function () { app.repair(); };
+    if (typeof app.computers === "function") {  // 💻 birden çok bilgisayar arasında geçiş
+      $("pcs").hidden = false; $("pcs").onclick = function () { app.computers(); };
+    }
   }
   function empty(title, text, withRepair) {
     $("list").innerHTML = "";
@@ -231,6 +253,74 @@
       seq = j.seq;
     }).catch(function () {});
   }
+  // --- 👥 Gruplar (modlar / profiller) ---
+  var groups = [];
+  function renderGroups() {
+    var box = $("groups"); box.innerHTML = "";
+    groups.forEach(function (g) {
+      var b = document.createElement("button"); b.className = g.running ? "on" : "";
+      b.textContent = (g.running ? "■ " : (g.icon || "▶") + " ") + g.name;
+      b.onclick = function () {
+        api("/api/group", { id: g.id, action: g.running ? "stop" : "start" }).then(function (j) {
+          toast(j.ok ? T.sent : T.failed); setTimeout(function () { lastJson = ""; load(); }, 1500);
+        }).catch(function () { toast(T.offline); });
+      };
+      box.appendChild(b);
+    });
+    box.hidden = !groups.length;
+  }
+  // --- 📺 Telefonda oyna ---
+  $("streamBtn").title = T.stream;
+  $("streamBtn").onclick = function () {
+    api("/api/stream", {}).then(function (j) {
+      if (j.error === "no_sunshine") { toast(T.noSunshine); return; }
+      if (!j.ok) { toast(T.failed); return; }
+      toast(T.streamStarted);
+      if (app && typeof app.openMoonlight === "function") setTimeout(function () { app.openMoonlight(); }, 800);
+    }).catch(function () { toast(T.offline); });
+  };
+  // --- 🎙 Sesli komut: "Steam'i aç", "Discord'u kapat", "oyun modunu başlat" ---
+  function fold(t) {
+    return (t || "").toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’]/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  var STOP_WORDS = /\b(kapat|durdur|stop|close|quit|kill|bitir)\b/;
+  function voiceCommand(text) {
+    var t = fold(text);
+    if (!t) return;
+    var verb = STOP_WORDS.test(t) ? "stop" : "start";
+    var rest = t.replace(/\b(kapat|durdur|stop|close|quit|kill|bitir|ac|baslat|calistir|start|open|launch|run|play|oynat|i|u|yi|yu|nu|ni|le|la|the|lutfen|please)\b/g, " ").trim();
+    function score(name) {
+      var n = fold(name);
+      if (!n || !rest) return 0;
+      if (rest === n) return 100;
+      if (rest.indexOf(n) >= 0 || n.indexOf(rest) >= 0) return 60 + Math.min(n.length, rest.length);
+      var words = n.split(" "), hit = words.filter(function (w) { return w.length > 2 && rest.indexOf(w) >= 0; }).length;
+      return hit ? 20 * hit : 0;
+    }
+    var best = null, bestScore = 0;
+    items.forEach(function (it) { var s = score(it.name); if (s > bestScore) { best = { kind: "item", it: it }; bestScore = s; } });
+    groups.forEach(function (g) { var s = score(g.name) + 1; if (s > bestScore) { best = { kind: "group", it: g }; bestScore = s; } });
+    if (!best || bestScore < 20) { toast(T.notFound + " “" + text + "”"); return; }
+    toast(T.heard + ": “" + text + "” → " + best.it.name);
+    if (best.kind === "group") api("/api/group", { id: best.it.id, action: verb }).catch(function () {});
+    else act(best.it, verb);
+  }
+  window.clVoice = voiceCommand;           // Android uygulaması tanıdığı metni buraya verir
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if ((app && typeof app.listen === "function") || Rec) {
+    $("mic").hidden = false; $("mic").title = T.voiceHelp;
+    $("mic").onclick = function () {
+      if (app && typeof app.listen === "function") { app.listen(en ? "en-US" : "tr-TR"); return; }
+      var r = new Rec(); r.lang = en ? "en-US" : "tr-TR"; r.interimResults = false; r.maxAlternatives = 1;
+      $("mic").classList.add("on"); toast(T.listening);
+      r.onresult = function (e) { voiceCommand(e.results[0][0].transcript); };
+      r.onend = function () { $("mic").classList.remove("on"); };
+      r.onerror = function () { $("mic").classList.remove("on"); toast(T.failed); };
+      r.start();
+    };
+  }
+
   // --- 🖥 Bilgisayar kontrolü ---
   Array.prototype.forEach.call(document.querySelectorAll("#pc button[data-a]"), function (b) {
     var a = b.getAttribute("data-a"); b.title = T.pcTitles[a] || a;
@@ -267,6 +357,10 @@
       $("pc").classList.toggle("on", !!j.pc || !!j.screen);
       Array.prototype.forEach.call(document.querySelectorAll("#pc button[data-a]"), function (b) { b.hidden = !j.pc; });
       $("shotBtn").hidden = !j.screen;
+      $("streamBtn").hidden = !j.stream;
+      $("pc").classList.toggle("on", !!j.pc || !!j.screen || !!j.stream);
+      var gj = JSON.stringify(j.groups || []);
+      if (gj !== JSON.stringify(groups)) { groups = j.groups || []; renderGroups(); }
       if (seq === null) seq = j.seq || 0;  // açılışta eski bildirimleri tekrar gösterme
       else if ((j.seq || 0) > seq) pollEvents();
       var json = JSON.stringify(j.items || []);
