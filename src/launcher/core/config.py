@@ -364,6 +364,47 @@ class ConfigManager:
         if errs:
             raise ConfigError(_("Geçersiz değerler", "Invalid values"), "\n".join(f"• {e}" for e in errs), code="invalid")
 
+    def raw_apps(self) -> dict[str, Any] | None:
+        """apps.json'un ham hâli (eşitleme için kopya)."""
+        with self._lock:
+            return copy.deepcopy(self._raw_apps) if self._raw_apps is not None else None
+
+    def replace_apps(self, data: dict[str, Any], label: str = "sync") -> None:
+        """apps.json'u bütünüyle değiştirir (☁ eşitleme). Önceki hâl geri alınabilir."""
+        from .schema import APPS_ROOT_SCHEMA
+
+        errs = validate(data, APPS_ROOT_SCHEMA)
+        if errs:
+            raise ConfigError(_("Eşitlenen apps.json geçersiz", "The synced apps.json is invalid"),
+                              "\n".join(map(str, errs[:5])), code="invalid")
+        with self._lock:
+            self._require_writable()
+            self._raw_apps = copy.deepcopy(data)
+            self._write(label)
+
+    def add_group_bundle(self, group: dict[str, Any], items: list[dict[str, Any]]) -> str:
+        """Paylaşılan grubu kartlarıyla ekler; kart kimlikleri çakışırsa grup yeni kimlikleri kullanır."""
+        with self._lock:
+            data = self._require_writable()
+            mapping: dict[str, str] = {}
+            for raw in items:
+                raw = copy.deepcopy(raw)
+                old = raw.get("id") or raw.get("name", "")
+                raw["id"] = self.unique_id(old)
+                self._check_raw(raw, ITEM_SCHEMA, raw["id"])
+                data.setdefault("items", []).append(raw)
+                mapping[old] = raw["id"]
+            g = copy.deepcopy(group)
+            g["id"] = self.unique_id(g.get("id") or g.get("name", "grup"), "groups")
+            g["items"] = [mapping.get(i, i) for i in g.get("items", []) if i in mapping]
+            g["stop"] = [mapping[i] for i in g.get("stop", []) if i in mapping]
+            if not g["stop"]:
+                g.pop("stop")
+            self._check_raw(g, GROUP_SCHEMA, g["id"])
+            data.setdefault("groups", []).append(g)
+            self._write("add")
+            return g["id"]
+
     def add_items(self, raws: list[dict[str, Any]]) -> list[str]:
         """Yeni öğeler ekler (kimlik çakışırsa -2, -3… eklenir); eklenen kimlikleri döndürür."""
         with self._lock:

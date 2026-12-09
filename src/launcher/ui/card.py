@@ -80,6 +80,7 @@ class AppCard(QFrame):
     saves_backup_requested = Signal(str)
     saves_restore_requested = Signal(str)
     share_requested = Signal(str)       # 🔗 bağlantı / QR ile paylaş
+    controller_requested = Signal(str)  # 🎮 kontrolcü profili seç
     perf_requested = Signal(str)        # 📈 son oturumun performans özeti
 
     # Ana pencere tarafından atanır: öğenin aktif OS'teki çözülmüş hedefi (exe ikonu için)
@@ -170,6 +171,10 @@ class AppCard(QFrame):
         status_row.addWidget(self.health_badge)
         status_row.addWidget(self.external_badge)
         status_row.addWidget(self.protondb_badge)
+        self.info_badge = QLabel()          # ⬆ güncelleme · ⏱ HLTB · 🏆 başarım
+        self.info_badge.setObjectName("InfoBadge")
+        self.info_badge.hide()
+        status_row.addWidget(self.info_badge)
         status_row.addStretch(1)
         status_row.addWidget(self.usage)
         root.addLayout(status_row)
@@ -372,6 +377,7 @@ class AppCard(QFrame):
         menu.addAction(T.MENU_OPEN_FOLDER, lambda: self.open_folder_requested.emit(self.item.id))
         menu.addAction(T.SH_MENU, lambda: self.share_requested.emit(self.item.id))
         menu.addAction(T.PF_MENU, lambda: self.perf_requested.emit(self.item.id))
+        menu.addAction(T.CP_MENU, lambda: self.controller_requested.emit(self.item.id))
         menu.addSeparator()
         fav = menu.addAction(T.FAV_REMOVE if self.item.favorite else T.FAV_ADD)
         fav.triggered.connect(lambda: self.favorite_toggled.emit(self.item.id, not self.item.favorite))
@@ -407,6 +413,31 @@ class AppCard(QFrame):
         self.protondb_badge.setToolTip(T.PDB_TIP)
         self.protondb_badge.show()
         self._repolish(self.protondb_badge)
+
+    def set_info(self, update: str | None = None, hltb=None, ach=None, played_h: float | None = None) -> None:
+        """Mağaza bilgisi rozeti: Steam güncellemesi, HowLongToBeat süresi, başarım yüzdesi."""
+        parts, tips = [], []
+        if update == "update":
+            parts.append("⬆")
+            tips.append(T.INFO_UPDATE)
+        elif update == "updating":
+            parts.append("⬇")
+            tips.append(T.INFO_UPDATING)
+        if hltb is not None and hltb.main:
+            parts.append(f"⏱ {hltb.main:g}{T.INFO_H}")
+            tips.append(T.INFO_HLTB.format(m=hltb.main, e=hltb.extra, c=hltb.complete,
+                                           p=f"{played_h:.1f}" if played_h is not None else "-"))
+        if ach is not None and ach.total:
+            parts.append(f"🏆 {ach.percent}%")
+            tips.append(T.INFO_ACH.format(d=ach.done, t=ach.total))
+        if not parts:
+            self.info_badge.hide()
+            return
+        self.info_badge.setText(" ".join(parts))
+        self.info_badge.setToolTip("\n".join(tips))
+        self.info_badge.setProperty("update", "true" if update else "false")
+        self.info_badge.show()
+        self._repolish(self.info_badge)
 
     def set_health(self, state: str | None, tooltip: str = "") -> None:
         """state: 'ok' | 'bad' | 'wait' | None"""

@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.speech.RecognizerIntent
 import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
@@ -26,6 +27,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -54,6 +56,14 @@ class MainActivity : AppCompatActivity() {
 
     private val scanner = registerForActivityResult(ScanContract()) { result ->
         result.contents?.let { pairWith(it) }
+    }
+
+    /** 🎙 Sesli komut: tanınan metin sayfadaki window.clVoice(…) işlevine verilir. */
+    private val speech = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val text = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (!text.isNullOrBlank()) {
+            web.evaluateJavascript("window.clVoice && window.clVoice(${JSONObject.quote(text)})", null)
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -178,11 +188,14 @@ class MainActivity : AppCompatActivity() {
             return
         }
         prefs.edit().putString("url", url).apply()
+        Computers.remember(prefs, url)
         urlInput.text = null
         load()
+        GroupsWidget.refreshAll(this)
     }
 
     private fun repair() {
+        savedUrl()?.let { Computers.forget(prefs, it) }
         prefs.edit().remove("url").apply()
         web.clearHistory()
         web.loadUrl("about:blank")
@@ -255,8 +268,88 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Sayfadaki JavaScript'e açılan işlevler: "Yeniden eşleştir" ve bildirim göster. */
+    // ------------------------------------------------------------------ //
+    // 💻 Birden çok bilgisayar
+    // ------------------------------------------------------------------ //
+    private fun showComputers() {
+        val list = Computers.list(prefs)
+        val current = savedUrl()
+        val labels = list.map { (if (it.second == current) "✓  " else "     ") + it.first }.toMutableList()
+        labels.add(getString(R.string.pc_add))
+        AlertDialog.Builder(this)
+            .setTitle(R.string.pc_title)
+            .setItems(labels.toTypedArray()) { _, which ->
+                if (which == list.size) {
+                    showPair()
+                } else {
+                    prefs.edit().putString("url", list[which].second).apply()
+                    load()
+                    GroupsWidget.refreshAll(this)
+                }
+            }
+            .setNeutralButton(R.string.pc_remove) { _, _ -> removeComputer() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun removeComputer() {
+        val list = Computers.list(prefs)
+        if (list.isEmpty()) return
+        AlertDialog.Builder(this)
+            .setTitle(R.string.pc_remove)
+            .setItems(list.map { it.first }.toTypedArray()) { _, which ->
+                val url = list[which].second
+                val wasCurrent = url == savedUrl()
+                if (wasCurrent) prefs.edit().remove("url").commit()
+                Computers.forget(prefs, url)
+                if (wasCurrent) {
+                    val next = Computers.list(prefs).firstOrNull()?.second
+                    if (next != null) {
+                        prefs.edit().putString("url", next).apply()
+                        load()
+                    } else {
+                        showPair()
+                    }
+                }
+                GroupsWidget.refreshAll(this)
+            }
+            .show()
+    }
+
+    private fun startListening(lang: String) {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_prompt))
+        try {
+            speech.launch(intent)
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.voice_unavailable, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun openMoonlight() {
+        val launch = packageManager.getLaunchIntentForPackage("com.limelight")
+        startActivity(launch ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.limelight")))
+    }
+
+    /** Sayfadaki JavaScript'e açılan işlevler. */
     inner class Bridge {
+        @JavascriptInterface
+        fun computers() {
+            runOnUiThread { showComputers() }
+        }
+
+        @JavascriptInterface
+        fun listen(lang: String) {
+            runOnUiThread { startListening(lang) }
+        }
+
+        @JavascriptInterface
+        fun openMoonlight() {
+            runOnUiThread { this@MainActivity.openMoonlight() }
+        }
+
         @JavascriptInterface
         fun repair() {
             runOnUiThread { this@MainActivity.repair() }
@@ -313,4 +406,48 @@ object PairingLink {
 object BuildConfigVersion {
     fun name(activity: AppCompatActivity): String =
         runCatching { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName }.getOrNull() ?: "?"
+}
+
+
+/** 💻 Kayıtlı bilgisayarlar: [{"name": "192.168.1.5", "url": "http://…/#t=…"}] (SharedPreferences "pcs"). */
+object Computers {
+    fun list(prefs: android.content.SharedPreferences): List<Pair<String, String>> {
+        val raw = prefs.getString("pcs", null)
+        val out = mutableListOf<Pair<String, String>>()
+        if (raw != null) {
+            runCatching {
+                val arr = org.json.JSONArray(raw)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    out.add(o.optString("name", "?") to o.getString("url"))
+                }
+            }
+        }
+        // Eski sürümden kalan tek eşleşme de listede görünsün
+        val current = prefs.getString("url", null)
+        if (current != null && out.none { it.second == current }) out.add(0, nameOf(current) to current)
+        return out
+    }
+
+    fun nameOf(url: String): String {
+        val u = Uri.parse(url)
+        return u.host ?: url
+    }
+
+    private fun save(prefs: android.content.SharedPreferences, list: List<Pair<String, String>>) {
+        val arr = org.json.JSONArray()
+        list.forEach { arr.put(JSONObject().put("name", it.first).put("url", it.second)) }
+        prefs.edit().putString("pcs", arr.toString()).apply()
+    }
+
+    fun remember(prefs: android.content.SharedPreferences, url: String) {
+        val host = Uri.parse(url).host
+        val list = list(prefs).filter { Uri.parse(it.second).host != host }.toMutableList()
+        list.add(0, nameOf(url) to url)
+        save(prefs, list)
+    }
+
+    fun forget(prefs: android.content.SharedPreferences, url: String) {
+        save(prefs, list(prefs).filter { it.second != url })
+    }
 }

@@ -21,4 +21,14 @@
     <string name="update_later">Later</string>
     <string name="update_skip">Skip this version</string>
     <string name="notif_channel">Launcher notifications</string>
+    <string name="pc_title">Computers</string>
+    <string name="pc_add">➕ Add a computer (scan QR)</string>
+    <string name="pc_remove">Remove…</string>
+    <string name="voice_prompt">Say e.g. “start Steam”</string>
+    <string name="voice_unavailable">Speech recognition is not available on this phone</string>
+    <string name="widget_desc">Start your groups and favorite cards with one tap</string>
+    <string name="widget_sent">Sent to the computer</string>
+    <string name="widget_failed">Could not reach the computer</string>
+    <string name="widget_offline">Computer unreachable — tap ⟳</string>
+    <string name="widget_empty">No groups or favorites yet. Add a group in the launcher (＋ → Group).</string>
 </resources>

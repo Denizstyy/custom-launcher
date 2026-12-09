@@ -13,18 +13,18 @@ Each item has separate `linux` / `windows` / `macos` profiles, and the active OS
 - **Core:** Standard library only. The config, process engine and CLI also work without PySide6.
 - **Languages:** English and Turkish. Switch from the 🌐 button in the top bar, with `--lang en`, or with `"language"` in `settings.json`.
 
-### What's new (v1.15.0)
-- 🎮 Game mode: background apps you pick are closed and the power plan is raised while you play; everything comes back when the game ends (⚙ → Game mode & performance)
-- 📈 Performance log: average / peak CPU, RAM and temperature of each game session; MangoHud overlay on Linux
-- 💾 Save backups are also copied to a cloud folder or a disk shared by both operating systems
-- 🛒 New stores: Xbox / Game Pass, Amazon Games, itch.io and GOG on Linux (Minigalaxy)
-- 📱 From your phone: notifications, volume, screen lock, sleep, shutdown and screenshots; access away from home with Tailscale
-- 👥 Profiles: groups can stop other cards first and turn on game mode
-- ⏰ Scheduler: start / stop groups and cards, sleep or shut down the computer at set times
-- ⌨ Command palette: the Ctrl+K search now finds commands too; on Windows Ctrl+Alt+Space opens it from anywhere
-- 🖼 Background: a blurred backdrop from the last played game's cover (Settings → General)
-- 🔗 Card sharing: send a card as a link or QR code; add it with ＋ → Add from link
-- 🎁 Year in review: see your most played games this year as a shareable image
+### What's new (v1.16.0)
+- 🕹 In-game panel: volume, music, clips, screenshots and "quit game" over your game (Ctrl+Alt+O on Windows)
+- 🎬 Save the last 30 seconds: Xbox Game Bar on Windows, gpu-screen-recorder on Linux (Ctrl+Alt+R)
+- 🎮 Controller profiles: an AntiMicroX profile is loaded while the game runs and removed when it ends
+- ⬆ Games with a pending Steam update are marked on the card
+- ⏱ HowLongToBeat times and 🏆 Steam achievement percentage on the card (achievements need a Steam API key)
+- 📺 Play on your phone: start Sunshine and play your computer's games on the phone with Moonlight
+- 📲 Android: home screen widget, voice commands ("start Steam"), multiple computers, groups from the phone
+- ☁ Cloud sync: cards, groups and shared settings sync through a OneDrive / Dropbox / Drive folder
+- 🗂 Smart collections: self-updating lists like "played in the last 7 days" and "never played"
+- 🏠 Home panel: continue where you left off, weekly play time, next scheduled rule
+- 📈 GPU usage and temperature in the performance log; a ready-made app list for game mode; groups can be shared too
 
 All versions: [changelog](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). In the app: ⚙ → 🎉 What's new.
 

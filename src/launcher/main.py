@@ -59,6 +59,10 @@ def main() -> int:
                                "Configuration root (holds config/ and data/). Default: user directory"))
     parser.add_argument("--quick", action="store_true",
                         help=_("Hızlı başlatıcıyı aç (sistem kısayoluna atayın)", "Open the quick launcher (bind it to a system shortcut)"))
+    parser.add_argument("--overlay", action="store_true",
+                        help=_("Oyun içi paneli aç / kapat (sistem kısayoluna atayın)", "Toggle the in-game panel (bind it to a system shortcut)"))
+    parser.add_argument("--clip", action="store_true",
+                        help=_("Son 30 saniyeyi kaydet (sistem kısayoluna atayın)", "Save the last 30 seconds (bind it to a system shortcut)"))
     parser.add_argument("--minimized", action="store_true",
                         help=_("Pencereyi açmadan sistem tepsisinde başla (otomatik başlatma için)",
                                "Start in the system tray without opening the window (for autostart)"))
@@ -106,4 +110,4 @@ def main() -> int:
                 e=exc), file=sys.stderr)
         return 1
     return run_gui(root, APP_DIR, dry_run=args.dry_run, quick=args.quick, minimized=args.minimized,
-                   bigscreen=args.bigscreen)
+                   bigscreen=args.bigscreen, action="overlay" if args.overlay else "clip" if args.clip else None)

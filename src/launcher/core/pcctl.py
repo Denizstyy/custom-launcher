@@ -12,7 +12,9 @@ import subprocess
 import sys
 from typing import Callable
 
-ACTIONS = ("volume_up", "volume_down", "mute", "lock", "sleep", "shutdown", "cancel_shutdown")
+ACTIONS = ("volume_up", "volume_down", "mute", "play_pause", "next", "previous", "lock", "sleep", "shutdown",
+           "cancel_shutdown")
+MEDIA = {"play_pause": (0xB3, "play-pause"), "next": (0xB0, "next"), "previous": (0xB1, "previous")}
 SHUTDOWN_DELAY_S = 60
 
 Run = Callable[[list[str]], bool]
@@ -84,6 +86,16 @@ def commands(action: str, os_name: str) -> list[list[str]]:
 
 def perform(action: str, os_name: str, run: Run = _run, which=shutil.which) -> bool:
     if action not in ACTIONS:
+        return False
+    if action in MEDIA:
+        vk, verb = MEDIA[action]
+        if os_name == "windows":
+            return _win_key(vk) if sys.platform == "win32" else False
+        if os_name == "linux":
+            return bool(which("playerctl")) and run(["playerctl", verb])
+        if os_name == "macos":
+            key = {"play_pause": "playpause", "next": "next track", "previous": "previous track"}[action]
+            return run(["osascript", "-e", f'tell application "Music" to {key}'])
         return False
     if action in ("volume_up", "volume_down", "mute"):
         if os_name == "windows":

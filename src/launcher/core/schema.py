@@ -110,6 +110,7 @@ ITEM_SCHEMA: dict[str, Any] = {
         "close_before": {"type": "array", "items": {"type": "string", "minLength": 1}},
         "requires_network": {"type": "boolean"},
         "daily_limit_minutes": {"type": "integer", "minimum": 0},
+        "controller_profile": {"type": "string"},
         "profiles": {
             "type": "object",
             "minProperties": 1,
@@ -221,6 +222,44 @@ SETTINGS_SCHEMA: dict[str, Any] = {
         "remote_screen": {"type": "boolean"},
         "remote_notify": {"type": "boolean"},
         "quick_hotkey": {"type": "string", "pattern": r"^((ctrl|alt|shift|win)\+)*[a-z0-9]+$|^$"},
+        "overlay_hotkey": {"type": "string", "pattern": r"^((ctrl|alt|shift|win)\+)*[a-z0-9]+$|^$"},
+        "clip_hotkey": {"type": "string", "pattern": r"^((ctrl|alt|shift|win)\+)*[a-z0-9]+$|^$"},
+        "clips": {"type": "boolean"},
+        "hltb": {"type": "boolean"},
+        "steam_api_key": {"type": "string", "pattern": r"^[A-Fa-f0-9]*$"},
+        "steam_id": {"type": "string", "pattern": r"^(\d{17})?$"},
+        "sync_dir": {"type": "string"},
+        "home_dashboard": {"type": "boolean"},
+        "collections": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["name", "rule"],
+                "additionalProperties": False,
+                "patternProperties": _COMMENT,
+                "properties": {
+                    "id": {"type": "string"},
+                    "name": {"type": "string", "minLength": 1},
+                    "icon": {"type": "string"},
+                    "rule": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "category": {"type": "string"},
+                            "tags_all": {"type": "array", "items": {"type": "string"}},
+                            "tags_any": {"type": "array", "items": {"type": "string"}},
+                            "favorite": {"type": "boolean"},
+                            "vr": {"type": "boolean"},
+                            "never_played": {"type": "boolean"},
+                            "played_within": {"type": "number", "minimum": 0},
+                            "not_played_for": {"type": "number", "minimum": 0},
+                            "min_hours": {"type": "number", "minimum": 0},
+                            "top": {"type": "integer", "minimum": 1},
+                        },
+                    },
+                },
+            },
+        },
         "schedules": {
             "type": "array",
             "items": {

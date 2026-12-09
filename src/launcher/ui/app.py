@@ -33,12 +33,12 @@ def _early_settings(root: Path) -> dict:
 
 
 def run_gui(root: Path, app_dir: Path, dry_run: bool = False, quick: bool = False, minimized: bool = False,
-            bigscreen: bool = False) -> int:
+            bigscreen: bool = False, action: str | None = None) -> int:
     QApplication.setApplicationName(APP_NAME)
     # Wayland app-id → .desktop eşleşmesi (Flatpak'ta uygulama kimliği kullanılır)
     QApplication.setDesktopFileName(os.environ.get("FLATPAK_ID") or "custom-launcher")
     app = QApplication.instance() or QApplication(sys.argv)
-    if send_to_running("quick" if quick else "bigscreen" if bigscreen else "show"):
+    if send_to_running(action or ("quick" if quick else "bigscreen" if bigscreen else "show")):
         return 0  # zaten açık; mevcut pencere öne getirildi
 
     app.setQuitOnLastWindowClosed(False)  # pencere tepsiye küçülünce uygulama kapanmasın
@@ -49,7 +49,7 @@ def run_gui(root: Path, app_dir: Path, dry_run: bool = False, quick: bool = Fals
     early = _early_settings(root)
     theme = early.get("theme", "dark")
     apply_theme(app, app_dir, theme, early.get("accent", "purple"), float(early.get("font_scale", 1.0)))
-    animate = bool(early.get("animations", True)) and not quick and not minimized and not bigscreen
+    animate = bool(early.get("animations", True)) and not quick and not minimized and not bigscreen and not action
 
     splash = None
     if animate:

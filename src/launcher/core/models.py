@@ -164,6 +164,7 @@ class AppItem:
     close_before: list[str] = field(default_factory=list)   # başlatmadan önce durdurulacak öğeler
     requires_network: bool = False
     daily_limit_minutes: int = 0                            # 0 = sınırsız
+    controller_profile: str = ""                            # 🎮 AntiMicroX profili (.amgp), oyun açıkken yüklenir
     profiles: dict[str, Profile] = field(default_factory=dict)
 
     @classmethod
@@ -186,6 +187,7 @@ class AppItem:
             close_before=list(data.get("close_before") or []),
             requires_network=bool(data.get("requires_network", False)),
             daily_limit_minutes=int(data.get("daily_limit_minutes") or 0),
+            controller_profile=str(data.get("controller_profile") or ""),
             profiles={
                 os_name: Profile.from_dict(p)
                 for os_name, p in (data.get("profiles") or {}).items()
@@ -300,6 +302,15 @@ class Settings:
     remote_notify: bool = True     # 📱 bildirimleri telefona da gönder
     quick_hotkey: str = "ctrl+alt+space"  # komut paletini her yerden açan kısayol (Windows; boş = kapalı)
     schedules: list[dict[str, Any]] = field(default_factory=list)  # ⏰ genel zamanlayıcı kuralları
+    overlay_hotkey: str = "ctrl+alt+o"   # 🕹 oyun içi panel (Windows'ta her yerden; boş = kapalı)
+    clips: bool = False            # 🎬 Linux: oyun boyunca son 30 sn'yi bellekte tut (gpu-screen-recorder)
+    clip_hotkey: str = "ctrl+alt+r"      # 🎬 son 30 sn'yi kaydet (Windows'ta her yerden)
+    hltb: bool = True              # ⏱ HowLongToBeat sürelerini kartta göster
+    steam_api_key: str = ""        # 🏆 Steam başarımları için (steamcommunity.com/dev/apikey)
+    steam_id: str = ""             # 🏆 SteamID64 (17 haneli)
+    sync_dir: str = ""             # ☁ kartları ve ortak ayarları bu klasörle eşitle
+    collections: list[dict[str, Any]] = field(default_factory=list)  # 🗂 akıllı koleksiyonlar
+    home_dashboard: bool = True    # 🏠 kartların üstünde "kaldığın yerden devam et" paneli
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Settings":
@@ -371,4 +382,13 @@ class Settings:
             remote_notify=bool(data.get("remote_notify", defaults.remote_notify)),
             quick_hotkey=str(data.get("quick_hotkey", defaults.quick_hotkey) or ""),
             schedules=[r for r in data.get("schedules") or [] if isinstance(r, dict)],
+            overlay_hotkey=str(data.get("overlay_hotkey", defaults.overlay_hotkey) or ""),
+            clips=bool(data.get("clips", defaults.clips)),
+            clip_hotkey=str(data.get("clip_hotkey", defaults.clip_hotkey) or ""),
+            hltb=bool(data.get("hltb", defaults.hltb)),
+            steam_api_key=str(data.get("steam_api_key", "") or ""),
+            steam_id=str(data.get("steam_id", "") or ""),
+            sync_dir=str(data.get("sync_dir", "") or ""),
+            collections=[c for c in data.get("collections") or [] if isinstance(c, dict)],
+            home_dashboard=bool(data.get("home_dashboard", defaults.home_dashboard)),
         )

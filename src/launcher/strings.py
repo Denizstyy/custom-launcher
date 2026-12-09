@@ -623,11 +623,11 @@ _STRINGS: dict[str, tuple[str, str]] = {
     "HELP_TEXT": ("<b>Genel</b><br>Ctrl+K hızlı başlatıcı · Ctrl+N yeni öğe · Ctrl+F ara · F5 yeniden yükle · Ctrl+L log · Ctrl+, ayarlar · Ctrl+Z geri al<br><br>"
                   "<b>Kartlar</b><br>← → ↑ ↓ gezin · Enter başlat / öne getir · Boşluk seç · Ctrl+tık çoklu seçim · F favori · E / F2 düzenle · Delete sil · Esc seçimi bırak<br>"
                   "Çift tık: çalışıyorsa pencereyi öne getirir · Sağ tık: tüm işlemler · Elle sıralamada sürükle-bırak<br><br>"
-                  "<b>Komut satırı</b><br>--quick · --reboot-other · --check · --list · --run ID · --update · --lang tr|en",
+                  "<b>Komut satırı</b><br>--quick · --overlay · --clip · --reboot-other · --check · --list · --run ID · --update · --lang tr|en",
                   "<b>General</b><br>Ctrl+K quick launcher · Ctrl+N new item · Ctrl+F search · F5 reload · Ctrl+L log · Ctrl+, settings · Ctrl+Z undo<br><br>"
                   "<b>Cards</b><br>← → ↑ ↓ navigate · Enter launch / bring to front · Space select · Ctrl+click multi-select · F favorite · E / F2 edit · Delete remove · Esc clear selection<br>"
                   "Double-click: brings the window to front if running · Right-click: all actions · Drag & drop in manual sort<br><br>"
-                  "<b>Command line</b><br>--quick · --reboot-other · --check · --list · --run ID · --update · --lang tr|en"),
+                  "<b>Command line</b><br>--quick · --overlay · --clip · --reboot-other · --check · --list · --run ID · --update · --lang tr|en"),
 
     # --- v1.6 ---
     "ACCENT_PURPLE": ("Mor", "Purple"), "ACCENT_BLUE": ("Mavi", "Blue"), "ACCENT_GREEN": ("Yeşil", "Green"),
@@ -958,6 +958,138 @@ _STRINGS: dict[str, tuple[str, str]] = {
     "PC_A_SLEEP": ("Uyut", "Sleep"),
     "PC_A_SHUTDOWN": ("Kapat", "Shut down"),
     "PC_A_CANCEL_SHUTDOWN": ("Kapatmayı iptal et", "Cancel shutdown"),
+    # --- v1.16: oyun içi panel, klip, kontrolcü ---
+    "OV_MENU": ("🕹 Oyun içi panel", "🕹 In-game panel"),
+    "OV_CLOSE": ("Kapat (Esc)", "Close (Esc)"),
+    "OV_GAME": ("{n} · {h} sa {m} dk", "{n} · {h} h {m} min"),
+    "OV_NO_GAME": ("Açık oyun yok", "No game running"),
+    "OV_PREV": ("Önceki parça", "Previous track"),
+    "OV_PLAY": ("Oynat / duraklat", "Play / pause"),
+    "OV_NEXT": ("Sonraki parça", "Next track"),
+    "OV_CLIP": ("Son 30 saniyeyi kaydet", "Save the last 30 seconds"),
+    "OV_SHOT": ("📷 Ekran görüntüsü", "📷 Screenshot"),
+    "OV_SHOT_SAVED": ("Kaydedildi: {p}", "Saved: {p}"),
+    "OV_PALETTE": ("Komut paleti", "Command palette"),
+    "OV_LAUNCHER": ("🏠 Launcher", "🏠 Launcher"),
+    "OV_STOP": ("■ Oyunu kapat", "■ Quit game"),
+    "OV_HINT": ("Kenarlıksız pencere modundaki oyunların üstünde görünür. Windows: Ctrl+Alt+O · Linux: "
+                "'custom-launcher --overlay' komutunu bir kısayola atayın.",
+                "Shows over games in borderless window mode. Windows: Ctrl+Alt+O · Linux: bind "
+                "'custom-launcher --overlay' to a shortcut."),
+    "OV_HOTKEY": ("Oyun içi panel kısayolu", "In-game panel shortcut"),
+    "CL_TITLE": ("🎬 Klip", "🎬 Clip"),
+    "CL_CMD": ("🎬 Son 30 saniyeyi kaydet", "🎬 Save the last 30 seconds"),
+    "CL_HOTKEY": ("Klip kaydetme kısayolu", "Save clip shortcut"),
+    "CL_BUFFER_ON": ("🎬 Son {s} saniye arka planda tutuluyor (klip için)", "🎬 Keeping the last {s} seconds (for clips)"),
+    "CL_SAVED": ("Klip kaydedildi: {p}", "Clip saved: {p}"),
+    "CL_SENT": ("Xbox Game Bar'a gönderildi (Win+Alt+G). Game Bar'da arka planda kayıt açık olmalı.",
+                "Sent to Xbox Game Bar (Win+Alt+G). Background recording must be on in Game Bar."),
+    "CL_FAILED": ("Klip kaydedilemedi", "Could not save the clip"),
+    "CL_UNAVAILABLE": ("Klip için Linux'ta gpu-screen-recorder kurulu olmalı.", "On Linux, clips need gpu-screen-recorder installed."),
+    "CL_NOT_RECORDING": ("Klip arabelleği kapalı: Ayarlar → Gelişmiş → 'Oyunlarda son 30 sn'yi tut'u açın ve bir oyun başlatın.",
+                         "The clip buffer is off: turn on Settings → Advanced → 'Keep the last 30 s in games' and start a game."),
+    "SET_CLIPS": ("Oyunlarda son 30 saniyeyi tut (klip için, gpu-screen-recorder)", "Keep the last 30 seconds in games (for clips, gpu-screen-recorder)"),
+    "SET_CLIPS_TIP": ("Oyun açıkken ekran bellekte tutulur; klip kaydedince ~/Videos/Clips içine yazılır.",
+                      "While a game runs the screen is buffered in memory; saving a clip writes it to ~/Videos/Clips."),
+    "CP_MENU": ("🎮 Kontrolcü profili…", "🎮 Controller profile…"),
+    "CP_TITLE": ("🎮 Kontrolcü profili", "🎮 Controller profile"),
+    "CP_TEXT": ("{n} açıkken yüklenecek AntiMicroX profili:\n{p}\n\nSteam oyunlarında Steam Input'u kullanabilirsiniz; "
+                "bu seçenek Steam dışı oyunlar için.",
+                "AntiMicroX profile loaded while {n} runs:\n{p}\n\nFor Steam games you can use Steam Input; "
+                "this is for non-Steam games."),
+    "CP_NONE": ("(yok)", "(none)"),
+    "CP_PICK": ("Profil seç…", "Pick profile…"),
+    "CP_CLEAR": ("Kaldır", "Remove"),
+    "CP_ON": ("🎮 Kontrolcü profili yüklendi: {p}", "🎮 Controller profile loaded: {p}"),
+    "CP_FAIL": ("🎮 Kontrolcü profili yüklenemedi: {e}", "🎮 Could not load the controller profile: {e}"),
+    "CP_MISSING": ("profil dosyası bulunamadı", "profile file not found"),
+    "CP_NO_AMX": ("AntiMicroX kurulu değil", "AntiMicroX is not installed"),
+    # --- mağaza bilgisi ---
+    "INFO_UPDATE": ("⬆ Steam'de güncelleme bekliyor", "⬆ Update pending in Steam"),
+    "INFO_UPDATING": ("⬇ Steam güncelliyor", "⬇ Steam is updating"),
+    "INFO_H": (" sa", " h"),
+    "INFO_HLTB": ("⏱ HowLongToBeat: ana hikâye {m} sa · ekstralarla {e} sa · %100 {c} sa\nSen: {p} sa",
+                  "⏱ HowLongToBeat: main story {m} h · with extras {e} h · 100% {c} h\nYou: {p} h"),
+    "INFO_ACH": ("🏆 Başarımlar: {d}/{t}", "🏆 Achievements: {d}/{t}"),
+    "SET_HLTB": ("Oyun kartlarında HowLongToBeat süresini göster", "Show HowLongToBeat times on game cards"),
+    "SET_STEAM_KEY": ("Steam Web API anahtarı", "Steam Web API key"),
+    "SET_STEAM_ID": ("SteamID64", "SteamID64"),
+    "SET_STEAM_ID_TIP": ("17 haneli kimlik (steamid.io). Başarımlar için Steam profiliniz 'herkese açık' olmalı.",
+                         "17-digit ID (steamid.io). Your Steam profile must be public for achievements."),
+    # --- telefonda oyna ---
+    "SS_MENU": ("📺 Telefonda oyna (Moonlight)", "📺 Play on your phone (Moonlight)"),
+    "SS_TITLE": ("📺 Telefonda oyna", "📺 Play on your phone"),
+    "SS_MISSING": ("Bilgisayardaki oyunu telefonda oynamak için bilgisayara <b>Sunshine</b>, telefona <b>Moonlight</b> "
+                   "kurulur. Sunshine bulunamadı: <a href='{u}'>Sunshine'ı indirin</a>, kurun ve bu pencereyi yeniden açın.",
+                   "To play your computer's games on your phone, install <b>Sunshine</b> on the computer and <b>Moonlight</b> "
+                   "on the phone. Sunshine was not found: <a href='{u}'>download Sunshine</a>, install it and reopen this window."),
+    "SS_STEPS": ("Sunshine: <b>{state}</b><ol><li><b>Sunshine'ı başlat</b>'a basın.</li><li>Telefona Moonlight kurun "
+                 "(<a href='{a}'>Android</a> · <a href='{i}'>iPhone</a>), aynı Wi-Fi'da bu bilgisayarı seçin.</li>"
+                 "<li>Moonlight bir PIN gösterir: <a href='{w}'>Sunshine sayfasında</a> PIN'i girin (ilk seferde kullanıcı "
+                 "adı / şifre oluşturulur).</li><li>Moonlight'ta <b>Desktop</b> ya da oyunu seçin.</li></ol>"
+                 "Ev dışından: Tailscale açıkken Moonlight'ta bilgisayarın Tailscale adresini ekleyin. Telefondaki kumandada "
+                 "<b>📺</b> düğmesi Sunshine'ı uzaktan da başlatır.",
+                 "Sunshine: <b>{state}</b><ol><li>Press <b>Start Sunshine</b>.</li><li>Install Moonlight on the phone "
+                 "(<a href='{a}'>Android</a> · <a href='{i}'>iPhone</a>) and pick this computer on the same Wi-Fi.</li>"
+                 "<li>Moonlight shows a PIN: enter it on the <a href='{w}'>Sunshine page</a> (the first time you create a "
+                 "username / password).</li><li>Pick <b>Desktop</b> or a game in Moonlight.</li></ol>"
+                 "Away from home: with Tailscale on, add the computer's Tailscale address in Moonlight. The <b>📺</b> button "
+                 "in the phone remote can also start Sunshine remotely."),
+    "SS_ON": ("çalışıyor", "running"),
+    "SS_OFF": ("kapalı", "stopped"),
+    "SS_START": ("Sunshine'ı başlat", "Start Sunshine"),
+    "SS_WEB": ("Sunshine sayfası (PIN)", "Sunshine page (PIN)"),
+    "SS_DOWNLOAD": ("Sunshine'ı indir", "Download Sunshine"),
+    "SS_FAILED": ("Sunshine başlatılamadı", "Could not start Sunshine"),
+    "SS_STARTED": ("📺 Sunshine başlatıldı (telefonda Moonlight ile bağlanın)", "📺 Sunshine started (connect with Moonlight on the phone)"),
+    "RM_GROUP_LOG": ("📱 Telefondan: {a} — {g}", "📱 From phone: {a} — {g}"),
+    # --- bulut senkronu ---
+    "SY_MENU": ("☁ Bulut senkronu", "☁ Cloud sync"),
+    "SY_TITLE": ("☁ Bulut senkronu", "☁ Cloud sync"),
+    "SY_INTRO": ("Kartlarınızı, gruplarınızı ve tema gibi ortak ayarlarınızı bilgisayarlar (ve dual-boot'ta iki işletim "
+                 "sistemi) arasında eşitler. OneDrive / Dropbox / Google Drive klasörü ya da iki tarafın da gördüğü bir disk "
+                 "seçin. Diskler, port ve eşleşme anahtarı gibi bilgisayara özgü ayarlar eşitlenmez. Dakikada bir denetlenir; "
+                 "en son değişiklik kazanır, önceki hâl Ctrl+Z ile geri alınabilir.",
+                 "Syncs your cards, groups and shared settings like the theme between computers (and both operating systems "
+                 "with dual-boot). Pick a OneDrive / Dropbox / Google Drive folder or a disk both sides can see. "
+                 "Machine-specific settings like drives, port and pairing key are not synced. Checked every minute; the "
+                 "latest change wins and the previous state can be undone with Ctrl+Z."),
+    "SY_HINT": ("ör. ~/OneDrive ya da ${OYUNLAR}", "e.g. ~/OneDrive or ${GAMES}"),
+    "SY_LAST": ("Son eşitleme: {d} · {t}", "Last sync: {d} · {t}"),
+    "SY_EMPTY": ("Bu klasörde henüz eşitleme yok.", "No sync in this folder yet."),
+    "SY_NOW": ("Şimdi eşitle", "Sync now"),
+    "SY_PULLED": ("☁ {d} bilgisayarındaki değişiklikler alındı", "☁ Changes from {d} were applied"),
+    "SY_FAILED": ("☁ Eşitleme olmadı: {e}", "☁ Sync failed: {e}"),
+    # --- koleksiyonlar ---
+    "CO_TITLE": ("KOLEKSİYONLAR", "COLLECTIONS"),
+    "CO_ADD": ("＋ Akıllı koleksiyon", "＋ Smart collection"),
+    "CO_EDIT": ("🗂 Akıllı koleksiyon", "🗂 Smart collection"),
+    "CO_ANY": ("(hepsi)", "(any)"),
+    "CO_CATEGORY": ("Kategori", "Category"),
+    "CO_TAGS_ALL": ("Etiketlerin hepsi", "All of these tags"),
+    "CO_TAGS_ANY": ("Etiketlerden biri", "Any of these tags"),
+    "CO_FAV": ("Yalnızca favoriler", "Favorites only"),
+    "CO_VR": ("Yalnızca VR", "VR only"),
+    "CO_NEVER": ("Hiç oynanmamış", "Never played"),
+    "CO_WITHIN": ("Son … günde oynanan", "Played in the last …"),
+    "CO_NOTFOR": ("… gündür oynanmayan", "Not played for …"),
+    "CO_MINH": ("En az", "At least"),
+    "CO_TOP": ("En çok oynanan ilk", "Top most played"),
+    "CO_DAYS": (" gün", " days"),
+    "CO_HOURS": (" saat", " hours"),
+    # --- ana sayfa paneli ---
+    "DB_CONTINUE": ("KALDIĞIN YERDEN DEVAM ET", "CONTINUE WHERE YOU LEFT OFF"),
+    "DB_SUB": ("Toplam {h} sa · son: {w}", "Total {h} h · last: {w}"),
+    "DB_WEEK": ("Bu hafta  {b}\n{h} sa", "This week  {b}\n{h} h"),
+    "DB_UPDATES": ("⬆ {n} oyun güncelleme bekliyor", "⬆ {n} games have updates"),
+    "DB_OPT": ("Kartların üstünde \"Kaldığın yerden devam et\" paneli", "\"Continue where you left off\" panel above the cards"),
+    # --- diğer ---
+    "GM_PRESETS": ("＋ Sık kullanılanlardan ekle", "＋ Add common apps"),
+    "SH_GROUP_INTRO": ("<b>{n}</b> grubunu ({c} kartla birlikte) bu bağlantıyla ya da QR kodla paylaşın. Alan kişi "
+                       "＋ → <b>Bağlantıdan ekle</b> ile ekler.",
+                       "Share the <b>{n}</b> group (with its {c} cards) with this link or QR code. The recipient adds it "
+                       "with ＋ → <b>Add from link</b>."),
+    "SH_GROUP_NAME": ("{g} grubu ({n} kart)", "{g} group ({n} cards)"),
 }
 
 

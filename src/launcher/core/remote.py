@@ -97,10 +97,14 @@ class RemoteServer:
     def __init__(self, port: int, token: str, static_dir: Path,
                  provider: Callable[[], list[dict]], action: Callable[[str, str], str | None],
                  host: str = "0.0.0.0", pc: Callable[[str], str | None] | None = None,
-                 screen: Callable[[], bytes | None] | None = None):
+                 screen: Callable[[], bytes | None] | None = None,
+                 groups: Callable[[], list[dict]] | None = None,
+                 group_action: Callable[[str, str], str | None] | None = None,
+                 stream: Callable[[], str | None] | None = None):
         self.port, self.token, self.static_dir = port, token, static_dir
         self.provider, self.action, self.host = provider, action, host
         self.pc, self.screen = pc, screen
+        self.groups, self.group_action, self.stream = groups, group_action, stream
         self._events: collections.deque[dict] = collections.deque(maxlen=MAX_EVENTS)
         self._seq = 0
         self._fails: dict[str, list[float]] = {}
@@ -216,7 +220,9 @@ class _Handler(BaseHTTPRequestHandler):
             if self._authorized():
                 _ev, seq = self.srv.events_since(0)
                 self._json(200, {"items": self.srv.provider(), "pc": self.srv.pc is not None,
-                                 "screen": self.srv.screen is not None, "seq": seq})
+                                 "screen": self.srv.screen is not None, "seq": seq,
+                                 "groups": self.srv.groups() if self.srv.groups else [],
+                                 "stream": self.srv.stream is not None})
         elif path == "/api/events":
             if self._authorized():
                 try:
@@ -250,10 +256,34 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
-        if path not in ("/api/action", "/api/pc"):
+        if path not in ("/api/action", "/api/pc", "/api/group", "/api/stream"):
             self._json(404, {"error": "not_found"})
             return
         if not self._authorized():
+            return
+        if path == "/api/stream":
+            if self.srv.stream is None:
+                self._json(403, {"error": "disabled"})
+                return
+            err = self.srv.stream()
+            self._json(200 if err is None else 409, {"ok": err is None, "error": err})
+            return
+        if path == "/api/group":
+            try:
+                data = self._body()
+                gid, verb = str(data["id"]), str(data["action"])
+            except (ValueError, KeyError, TypeError):
+                self._json(400, {"error": "bad_request"})
+                return
+            if verb not in ACTIONS:
+                self._json(400, {"error": "bad_action"})
+                return
+            known = self.srv.groups() if self.srv.groups else []
+            if self.srv.group_action is None or not any(g.get("id") == gid for g in known):
+                self._json(404, {"error": "unknown_group"})
+                return
+            err = self.srv.group_action(gid, verb)
+            self._json(200 if err is None else 409, {"ok": err is None, "error": err})
             return
         if path == "/api/pc":
             from .pcctl import ACTIONS as PC_ACTIONS

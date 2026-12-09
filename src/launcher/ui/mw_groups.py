@@ -42,6 +42,8 @@ class GroupsMixin:
             menu.addAction(T.GRP_START, lambda _=False, g=group.id: self.launch_group(g))
             menu.addAction(T.GRP_STOP, lambda _=False, g=group.id: self.stop_group(g))
             menu.addSeparator()
+            if hasattr(self, "share_group"):
+                menu.addAction(T.SH_MENU, lambda _=False, g=group.id: self.share_group(g))
             menu.addAction(T.MENU_EDIT, lambda _=False, g=group.id: self.edit_group(g))
             menu.addAction(T.MENU_DELETE, lambda _=False, g=group.id: self._config_write(
                 lambda: self.ctx.config.delete_group(g)))

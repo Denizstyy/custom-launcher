@@ -168,6 +168,16 @@ class SettingsDialog(QDialog):
         self.hotkey.setToolTip(T.HK_TIP)
         if os_name == "windows":
             f.addRow(T.HK_LABEL, self.hotkey)
+        self.overlay_hotkey = QLineEdit(raw.get("overlay_hotkey", "ctrl+alt+o"))
+        self.clip_hotkey = QLineEdit(raw.get("clip_hotkey", "ctrl+alt+r"))
+        for w in (self.overlay_hotkey, self.clip_hotkey):
+            w.setToolTip(T.HK_TIP)
+        if os_name == "windows":
+            f.addRow(T.OV_HOTKEY, self.overlay_hotkey)
+            f.addRow(T.CL_HOTKEY, self.clip_hotkey)
+        self.home_dashboard = QCheckBox(T.DB_OPT)
+        self.home_dashboard.setChecked(bool(raw.get("home_dashboard", True)))
+        f.addRow("", self.home_dashboard)
         self.animations = check(T.SET_ANIMATIONS, raw.get("animations", True))
         self.tray = check(T.SET_TRAY, raw.get("minimize_to_tray", True))
         self.notifications = check(T.SET_NOTIFICATIONS, raw.get("notifications", True))
@@ -263,6 +273,22 @@ class SettingsDialog(QDialog):
         f3.addRow("", self.discord)
         f3.addRow(T.SET_DISCORD_ID, self.discord_id)
         f3.addRow("", self.plugins)
+        self.hltb = QCheckBox(T.SET_HLTB)
+        self.hltb.setChecked(bool(raw.get("hltb", True)))
+        self.clips = QCheckBox(T.SET_CLIPS)
+        self.clips.setChecked(bool(raw.get("clips", False)))
+        self.clips.setToolTip(T.SET_CLIPS_TIP)
+        self.steam_key = QLineEdit(raw.get("steam_api_key", ""))
+        self.steam_key.setEchoMode(QLineEdit.EchoMode.Password)
+        self.steam_key.setPlaceholderText("steamcommunity.com/dev/apikey")
+        self.steam_id = QLineEdit(raw.get("steam_id", ""))
+        self.steam_id.setPlaceholderText("7656119…")
+        self.steam_id.setToolTip(T.SET_STEAM_ID_TIP)
+        f3.addRow("", self.hltb)
+        if os_name == "linux":
+            f3.addRow("", self.clips)
+        f3.addRow(T.SET_STEAM_KEY, self.steam_key)
+        f3.addRow(T.SET_STEAM_ID, self.steam_id)
         tabs.addTab(adv, T.SET_TAB_ADVANCED)
 
         self.error = QLabel()
@@ -290,6 +316,11 @@ class SettingsDialog(QDialog):
             "auto_update": self.auto_update.isChecked(),
             "background": self.background.currentData(),
             "quick_hotkey": self.hotkey.text().strip().lower().replace(" ", ""),
+            "overlay_hotkey": self.overlay_hotkey.text().strip().lower().replace(" ", ""),
+            "clip_hotkey": self.clip_hotkey.text().strip().lower().replace(" ", ""),
+            "home_dashboard": self.home_dashboard.isChecked(), "hltb": self.hltb.isChecked(),
+            "clips": self.clips.isChecked(), "steam_api_key": self.steam_key.text().strip(),
+            "steam_id": "".join(c for c in self.steam_id.text() if c.isdigit()),
             "hide_unsupported": self.hide_unsupported.isChecked(),
             "accent": self.accent.currentData(), "font_scale": float(self.font_scale.currentData()),
             "card_scale": float(self.card_scale.currentData()),

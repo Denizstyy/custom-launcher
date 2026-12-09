@@ -13,18 +13,18 @@ Her öğe için ayrı `linux` / `windows` / `macos` profili tanımlanır; açıl
 - **Çekirdek:** Yalnızca standart kütüphane. Config, süreç motoru ve CLI, PySide6 olmadan da çalışır.
 - **İki dil:** Türkçe ve İngilizce. Üst çubuktaki 🌐 butonundan, `--lang en` ile ya da `settings.json` → `"language"` ile değiştirilir.
 
-### Yenilikler (v1.15.0)
-- 🎮 Oyun modu: oyun başlarken seçtiğiniz arka plan uygulamaları kapanır, güç planı yükselir; oyun bitince hepsi geri gelir (⚙ → Oyun modu ve performans)
-- 📈 Performans kaydı: oyun oturumunun ortalama / en yüksek CPU, RAM ve sıcaklığı; Linux'ta MangoHud katmanı
-- 💾 Save yedekleri bulut klasörüne ya da iki işletim sisteminin ortak diskine de kopyalanır
-- 🛒 Yeni mağazalar: Xbox / Game Pass, Amazon Games, itch.io ve Linux'ta GOG (Minigalaxy)
-- 📱 Telefondan: bildirimler, ses, ekran kilidi, uyku, kapatma ve ekran görüntüsü; Tailscale ile ev dışından erişim
-- 👥 Profiller: gruplar başlamadan önce başka kartları durdurabilir ve oyun modunu açabilir
-- ⏰ Zamanlayıcı: belirli saatlerde grup / kart başlat-durdur, bilgisayarı uyut ya da kapat
-- ⌨ Komut paleti: Ctrl+K'daki arama artık komutları da bulur; Windows'ta Ctrl+Alt+Space ile her yerden açılır
-- 🖼 Arka plan: son oynanan oyunun kapağından bulanık arka plan (Ayarlar → Genel)
-- 🔗 Kart paylaşımı: kartı bağlantı ya da QR kod olarak gönderin; ＋ → Bağlantıdan ekle ile eklenir
-- 🎁 Yıllık özet: bu yıl en çok oynadıklarınızı paylaşılabilir bir görsel olarak görün
+### Yenilikler (v1.16.0)
+- 🕹 Oyun içi panel: oyunun üstünde ses, müzik, klip, ekran görüntüsü ve "oyunu kapat" (Windows'ta Ctrl+Alt+O)
+- 🎬 Son 30 saniyeyi kaydet: Windows'ta Xbox Game Bar, Linux'ta gpu-screen-recorder ile (Ctrl+Alt+R)
+- 🎮 Kontrolcü profilleri: oyun açıkken AntiMicroX profili yüklenir, oyun bitince kapanır
+- ⬆ Steam'de güncelleme bekleyen oyunlar kartta işaretlenir
+- ⏱ HowLongToBeat süreleri ve 🏆 Steam başarım yüzdesi kartta (başarımlar için Steam API anahtarı gerekir)
+- 📺 Telefonda oyna: Sunshine'ı başlatıp Moonlight ile bilgisayardaki oyunu telefonda oynayın
+- 📲 Android: ana ekran widget'ı, sesli komut ("Steam'i aç"), birden çok bilgisayar, telefondan gruplar
+- ☁ Bulut senkronu: kartlar, gruplar ve ortak ayarlar OneDrive / Dropbox / Drive klasörüyle eşitlenir
+- 🗂 Akıllı koleksiyonlar: "son 7 günde oynananlar", "hiç oynanmamış" gibi kendiliğinden güncellenen listeler
+- 🏠 Ana sayfa paneli: kaldığın yerden devam et, haftalık süre, sıradaki zamanlayıcı kuralı
+- 📈 Performans kaydına GPU kullanımı ve sıcaklığı eklendi; oyun moduna hazır uygulama listesi; gruplar da paylaşılabilir
 
 Tüm sürümler: [sürüm geçmişi](https://custom-launcher.vercel.app/changelog) · [GitHub Releases](https://github.com/Denizstyy/custom-launcher/releases). Uygulamada: ⚙ → 🎉 Yenilikler.
 
